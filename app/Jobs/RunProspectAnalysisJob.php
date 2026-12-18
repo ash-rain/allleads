@@ -9,6 +9,7 @@ use App\Models\LeadActivity;
 use App\Models\LeadProspectAnalysis;
 use App\Models\User;
 use App\Notifications\ProspectAnalysisFailedNotification;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -45,11 +46,14 @@ class RunProspectAnalysisJob implements ShouldQueue
 
         $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new ProspectScoringAgent($this->lead, $this->lead->business))->prompt(
-            $this->buildUserPrompt(),
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 120,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new ProspectScoringAgent($this->lead, $this->lead->business))->prompt(
+                $this->buildUserPrompt(),
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 120,
+            )
         );
 
         $analysis->update([

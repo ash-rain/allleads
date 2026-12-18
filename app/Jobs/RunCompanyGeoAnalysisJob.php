@@ -6,6 +6,7 @@ use App\Ai\Agents\GeoAnalysisAgent;
 use App\Models\AiSetting;
 use App\Models\Business;
 use App\Models\GeoAnalysis;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -40,11 +41,14 @@ class RunCompanyGeoAnalysisJob implements ShouldQueue
 
         $setting = $this->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new GeoAnalysisAgent($this->url, $this->business))->prompt(
-            "Analyze {$this->url} for GEO readiness. Brand: {$brandName}",
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 180,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new GeoAnalysisAgent($this->url, $this->business))->prompt(
+                "Analyze {$this->url} for GEO readiness. Brand: {$brandName}",
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 180,
+            )
         );
 
         $analysis->update([

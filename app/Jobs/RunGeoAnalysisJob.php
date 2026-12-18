@@ -9,6 +9,7 @@ use App\Models\LeadActivity;
 use App\Models\LeadGeoAnalysis;
 use App\Models\User;
 use App\Notifications\GeoAnalysisFailedNotification;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -45,13 +46,16 @@ class RunGeoAnalysisJob implements ShouldQueue
 
         $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new GeoAnalysisAgent($this->lead, $this->lead->business))->prompt(
-            $this->lead->website
-                ? "Analyze {$this->lead->website} for GEO readiness. Brand: {$this->lead->title}"
-                : "Analyze brand '{$this->lead->title}' for GEO readiness (no website).",
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 180,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new GeoAnalysisAgent($this->lead, $this->lead->business))->prompt(
+                $this->lead->website
+                    ? "Analyze {$this->lead->website} for GEO readiness. Brand: {$this->lead->title}"
+                    : "Analyze brand '{$this->lead->title}' for GEO readiness (no website).",
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 180,
+            )
         );
 
         $analysis->update([

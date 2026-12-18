@@ -11,6 +11,7 @@ use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
 use App\Notifications\DraftFailedNotification;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -37,11 +38,14 @@ class GenerateColdEmailJob implements ShouldQueue
     {
         $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new ColdEmailAgent($this->lead, $setting))->prompt(
-            $this->buildUserPrompt(),
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 300,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new ColdEmailAgent($this->lead, $setting))->prompt(
+                $this->buildUserPrompt(),
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 300,
+            )
         );
 
         EmailDraft::create([

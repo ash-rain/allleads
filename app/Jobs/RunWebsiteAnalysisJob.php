@@ -9,6 +9,7 @@ use App\Models\LeadActivity;
 use App\Models\LeadWebsiteAnalysis;
 use App\Models\User;
 use App\Notifications\WebsiteAnalysisFailedNotification;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -45,13 +46,16 @@ class RunWebsiteAnalysisJob implements ShouldQueue
 
         $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new WebsiteAnalysisAgent($this->lead, $this->lead->business))->prompt(
-            $this->lead->website
-                ? "Analyze the website {$this->lead->website} for B2B sales intelligence."
-                : "Analyze business '{$this->lead->title}' (no website) for B2B sales intelligence.",
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 120,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new WebsiteAnalysisAgent($this->lead, $this->lead->business))->prompt(
+                $this->lead->website
+                    ? "Analyze the website {$this->lead->website} for B2B sales intelligence."
+                    : "Analyze business '{$this->lead->title}' (no website) for B2B sales intelligence.",
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 120,
+            )
         );
 
         $analysis->update([

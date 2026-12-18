@@ -6,6 +6,7 @@ use App\Ai\Agents\TrendAnalysisAgent;
 use App\Models\AiSetting;
 use App\Models\Business;
 use App\Models\TrendAnalysis;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -38,11 +39,14 @@ class RunCompanyTrendAnalysisJob implements ShouldQueue
 
         $setting = $this->business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
-        $result = (new TrendAnalysisAgent($this->topic, $this->business))->prompt(
-            "Analyze market trends for: {$this->topic}",
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 120,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new TrendAnalysisAgent($this->topic, $this->business))->prompt(
+                "Analyze market trends for: {$this->topic}",
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 120,
+            )
         );
 
         $analysis->update([

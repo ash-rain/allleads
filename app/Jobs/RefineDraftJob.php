@@ -8,6 +8,7 @@ use App\Models\EmailDraft;
 use App\Models\LeadActivity;
 use App\Models\User;
 use App\Notifications\DraftFailedNotification;
+use App\Services\Ai\AiProviderContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -34,11 +35,14 @@ class RefineDraftJob implements ShouldQueue
         $business = $this->draft->lead?->business;
         $setting = $business ? $business->aiSettingOrCreate() : AiSetting::singleton();
 
-        $result = (new DraftRefinementAgent($this->draft, $setting))->prompt(
-            "Current draft:\n{$this->draft->body}\n\nRequested change:\n{$this->instruction}",
-            provider: $setting->provider,
-            model: $setting->model,
-            timeout: $setting->timeout ?? 60,
+        $result = AiProviderContext::using(
+            $setting,
+            fn () => (new DraftRefinementAgent($this->draft, $setting))->prompt(
+                "Current draft:\n{$this->draft->body}\n\nRequested change:\n{$this->instruction}",
+                provider: $setting->provider,
+                model: $setting->model,
+                timeout: $setting->timeout ?? 60,
+            )
         );
 
         // Save a version snapshot of the current body before overwriting.
