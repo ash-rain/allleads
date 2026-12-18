@@ -13,7 +13,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 
 class RegisterBusiness extends RegisterTenant
@@ -27,132 +31,217 @@ class RegisterBusiness extends RegisterTenant
     {
         return $schema
             ->schema([
-                Section::make(__('business.register_from_url_section'))
-                    ->description(__('business.register_from_url_description'))
-                    ->schema([
-                        TextInput::make('website_url')
-                            ->label(__('business.website_url'))
-                            ->url()
-                            ->maxLength(255)
-                            ->placeholder('https://yourcompany.com')
-                            ->live(onBlur: true)
-                            ->columnSpanFull(),
+                Wizard::make([
+                    Step::make(__('business.register_step_ai'))
+                        ->description(__('business.register_step_ai_description'))
+                        ->schema($this->aiSettingsFields()),
 
-                        Actions::make([
-                            Action::make('generate_from_url')
-                                ->label(__('business.generate_from_website'))
-                                ->icon('heroicon-o-sparkles')
-                                ->color('primary')
-                                ->action(function ($get, $set): void {
-                                    $url = $get('website_url');
+                    Step::make(__('business.register_step_business'))
+                        ->schema([
+                            Section::make(__('business.register_from_url_section'))
+                                ->description(__('business.register_from_url_description'))
+                                ->schema([
+                                    TextInput::make('website_url')
+                                        ->label(__('business.website_url'))
+                                        ->url()
+                                        ->maxLength(255)
+                                        ->placeholder('https://yourcompany.com')
+                                        ->live(onBlur: true)
+                                        ->columnSpanFull(),
 
-                                    if (empty($url)) {
-                                        Notification::make()
-                                            ->title(__('business.register_url_required'))
-                                            ->warning()
-                                            ->send();
+                                    Actions::make([
+                                        Action::make('generate_from_url')
+                                            ->label(__('business.generate_from_website'))
+                                            ->icon('heroicon-o-sparkles')
+                                            ->color('primary')
+                                            ->action(function ($get, $set): void {
+                                                $url = $get('website_url');
 
-                                        return;
-                                    }
+                                                if (empty($url)) {
+                                                    Notification::make()
+                                                        ->title(__('business.register_url_required'))
+                                                        ->warning()
+                                                        ->send();
 
-                                    $this->generateFromUrl($url, $set);
-                                }),
+                                                    return;
+                                                }
+
+                                                $this->generateFromUrl($url, $set);
+                                            }),
+                                    ]),
+                                ])
+                                ->columnSpanFull(),
+
+                            Section::make(__('business.section_identity'))
+                                ->schema([
+                                    TextInput::make('name')
+                                        ->label(__('business.business_name'))
+                                        ->maxLength(255)
+                                        ->required(),
+
+                                    TextInput::make('industry')
+                                        ->label(__('business.industry'))
+                                        ->maxLength(255),
+
+                                    Select::make('company_size')
+                                        ->label(__('business.company_size'))
+                                        ->options([
+                                            '1-10' => __('business.size_1_10'),
+                                            '11-50' => __('business.size_11_50'),
+                                            '51-200' => __('business.size_51_200'),
+                                            '201+' => __('business.size_201_plus'),
+                                        ]),
+
+                                    TextInput::make('tag_color')
+                                        ->label(__('business.tag_color'))
+                                        ->type('color')
+                                        ->default('#3b82f6'),
+                                ])
+                                ->columns(2)
+                                ->columnSpanFull(),
+
+                            Section::make(__('business.section_what_we_do'))
+                                ->schema([
+                                    Textarea::make('description')
+                                        ->label(__('business.business_description'))
+                                        ->rows(3)
+                                        ->columnSpanFull(),
+
+                                    Textarea::make('key_services')
+                                        ->label(__('business.key_services'))
+                                        ->rows(3)
+                                        ->columnSpanFull(),
+
+                                    Textarea::make('unique_selling_points')
+                                        ->label(__('business.unique_selling_points'))
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+                                ])
+                                ->columnSpanFull()
+                                ->collapsible(),
+
+                            Section::make(__('business.section_target_market'))
+                                ->schema([
+                                    Textarea::make('target_audience')
+                                        ->label(__('business.target_audience'))
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+
+                                    TextInput::make('geographic_focus')
+                                        ->label(__('business.geographic_focus'))
+                                        ->maxLength(255)
+                                        ->columnSpanFull(),
+                                ])
+                                ->columnSpanFull()
+                                ->collapsible()
+                                ->collapsed(),
+
+                            Section::make(__('business.section_sales_context'))
+                                ->schema([
+                                    Textarea::make('value_proposition')
+                                        ->label(__('business.value_proposition'))
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+
+                                    Textarea::make('common_pain_points')
+                                        ->label(__('business.common_pain_points'))
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+
+                                    TextInput::make('call_to_action')
+                                        ->label(__('business.call_to_action'))
+                                        ->maxLength(255)
+                                        ->columnSpanFull(),
+                                ])
+                                ->columnSpanFull()
+                                ->collapsible()
+                                ->collapsed(),
                         ]),
-                    ])
+                ])
+                    ->submitAction($this->getRegisterFormAction())
                     ->columnSpanFull(),
-
-                Section::make(__('business.section_identity'))
-                    ->schema([
-                        TextInput::make('name')
-                            ->label(__('business.business_name'))
-                            ->maxLength(255)
-                            ->required(),
-
-                        TextInput::make('industry')
-                            ->label(__('business.industry'))
-                            ->maxLength(255),
-
-                        Select::make('company_size')
-                            ->label(__('business.company_size'))
-                            ->options([
-                                '1-10' => __('business.size_1_10'),
-                                '11-50' => __('business.size_11_50'),
-                                '51-200' => __('business.size_51_200'),
-                                '201+' => __('business.size_201_plus'),
-                            ]),
-
-                        TextInput::make('tag_color')
-                            ->label(__('business.tag_color'))
-                            ->type('color')
-                            ->default('#3b82f6'),
-                    ])
-                    ->columns(2)
-                    ->columnSpanFull(),
-
-                Section::make(__('business.section_what_we_do'))
-                    ->schema([
-                        Textarea::make('description')
-                            ->label(__('business.business_description'))
-                            ->rows(3)
-                            ->columnSpanFull(),
-
-                        Textarea::make('key_services')
-                            ->label(__('business.key_services'))
-                            ->rows(3)
-                            ->columnSpanFull(),
-
-                        Textarea::make('unique_selling_points')
-                            ->label(__('business.unique_selling_points'))
-                            ->rows(2)
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible(),
-
-                Section::make(__('business.section_target_market'))
-                    ->schema([
-                        Textarea::make('target_audience')
-                            ->label(__('business.target_audience'))
-                            ->rows(2)
-                            ->columnSpanFull(),
-
-                        TextInput::make('geographic_focus')
-                            ->label(__('business.geographic_focus'))
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible()
-                    ->collapsed(),
-
-                Section::make(__('business.section_sales_context'))
-                    ->schema([
-                        Textarea::make('value_proposition')
-                            ->label(__('business.value_proposition'))
-                            ->rows(2)
-                            ->columnSpanFull(),
-
-                        Textarea::make('common_pain_points')
-                            ->label(__('business.common_pain_points'))
-                            ->rows(2)
-                            ->columnSpanFull(),
-
-                        TextInput::make('call_to_action')
-                            ->label(__('business.call_to_action'))
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible()
-                    ->collapsed(),
             ]);
+    }
+
+    /**
+     * @return array<int, Component>
+     */
+    private function aiSettingsFields(): array
+    {
+        return [
+            Select::make('ai.provider')
+                ->label(__('ai.active_provider'))
+                ->options([
+                    'openrouter' => 'OpenRouter (free models)',
+                    'groq' => 'Groq',
+                    'gemini' => 'Google Gemini',
+                ])
+                ->default(config('ai.default', 'openrouter'))
+                ->live()
+                ->afterStateUpdated(fn (Set $set) => $set('ai.model', null))
+                ->required(),
+
+            Select::make('ai.model')
+                ->label(__('ai.model'))
+                ->options(function ($get): array {
+                    $models = config('ai.meta.'.($get('ai.provider') ?? 'openrouter').'.models', []);
+
+                    return array_combine($models, $models);
+                })
+                ->searchable()
+                ->required(),
+
+            TextInput::make('ai.openrouter_api_key')
+                ->label(__('ai.openrouter_api_key'))
+                ->password()
+                ->revealable()
+                ->visible(fn ($get): bool => $get('ai.provider') === 'openrouter')
+                ->helperText(__('ai.openrouter_api_key_help')),
+
+            TextInput::make('ai.groq_api_key')
+                ->label(__('ai.groq_api_key'))
+                ->password()
+                ->revealable()
+                ->visible(fn ($get): bool => $get('ai.provider') === 'groq')
+                ->helperText(__('ai.groq_api_key_help')),
+
+            TextInput::make('ai.gemini_api_key')
+                ->label(__('ai.gemini_api_key'))
+                ->password()
+                ->revealable()
+                ->visible(fn ($get): bool => $get('ai.provider') === 'gemini')
+                ->helperText(__('ai.gemini_api_key_help')),
+
+            Select::make('ai.language')
+                ->label(__('ai.language'))
+                ->options([
+                    'English' => 'English',
+                    'Bulgarian' => 'Bulgarian',
+                    'German' => 'German',
+                    'French' => 'French',
+                    'Spanish' => 'Spanish',
+                ])
+                ->default('English')
+                ->required(),
+        ];
+    }
+
+    /** @return array<int, Action> */
+    protected function getFormActions(): array
+    {
+        return [];
     }
 
     protected function handleRegistration(array $data): Business
     {
+        $aiData = array_filter($data['ai'] ?? [], fn ($value) => filled($value));
+        unset($data['ai']);
+
         $business = Business::create($data);
 
         $business->users()->attach(auth()->user(), ['role' => 'owner']);
+
+        $business->aiSettingOrCreate()->update($aiData);
 
         return $business;
     }
@@ -191,12 +280,8 @@ class RegisterBusiness extends RegisterTenant
      */
     private function extractWithAi(string $url, array $scrapedData): array
     {
-        // Try to use the first available business's AI settings, or fall back to defaults
-        $user = auth()->user();
-        $existingBusiness = $user->businesses()->first();
-        $aiSetting = $existingBusiness
-            ? $existingBusiness->aiSettingOrCreate()
-            : AiSetting::singleton();
+        $aiSetting = new AiSetting(array_filter($this->data['ai'] ?? [], fn ($value) => filled($value)));
+        $aiSetting->timeout = $aiSetting->timeout ?: 90;
 
         $provider = AiProviderFactory::makeWithFallback($aiSetting);
 
