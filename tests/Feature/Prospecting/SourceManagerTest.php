@@ -1,11 +1,15 @@
 <?php
 
 use App\DataTransferObjects\NormalisedBusiness;
+use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\Models\Business;
+use App\Models\IntegrationSetting;
 use App\Models\Lead;
 use App\Models\User;
 use App\Services\Prospecting\SourceManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
@@ -46,6 +50,78 @@ it('deduplicates businesses by phone number', function (): void {
     expect($result)->toHaveCount(1);
     // Should keep the one with more data (has website)
     expect($result->first()->website)->toBe('https://acme-dentist.co.uk');
+});
+
+it('uses per-business integration settings to enable prospecting sources', function (): void {
+    config()->set('services.foursquare.api_key', null);
+
+    IntegrationSetting::create([
+        'business_id' => $this->business->id,
+        'foursquare_enabled' => true,
+        'foursquare_api_key' => 'fsq-user-key',
+        'openstreetmap_enabled' => true,
+    ]);
+
+    $sources = (new SourceManager)->enabledSources($this->business->fresh());
+
+    expect(collect($sources)->map->identifier()->all())->toBe(['foursquare', 'osm']);
+});
+
+it('honours disabled integrations', function (): void {
+    config()->set('services.foursquare.api_key', 'platform-key');
+
+    IntegrationSetting::create([
+        'business_id' => $this->business->id,
+        'foursquare_enabled' => false,
+        'openstreetmap_enabled' => false,
+    ]);
+
+    expect((new SourceManager)->enabledSources($this->business->fresh()))->toBeEmpty();
+});
+
+it('uses the business-owned keys for external prospecting requests', function (): void {
+    Http::fake([
+        'https://api.foursquare.com/*' => Http::response(['results' => []]),
+        'https://overpass-api.de/*' => Http::response(['elements' => []]),
+    ]);
+
+    IntegrationSetting::create([
+        'business_id' => $this->business->id,
+        'foursquare_api_key' => 'fsq-user-key',
+        'openstreetmap_api_key' => 'osm-user-key',
+    ]);
+
+    (new SourceManager)->search(
+        $this->business->fresh(),
+        new ProspectingSearchCriteria('dentist', 51.5, -0.1, 5),
+    );
+
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/v3/places/search')
+        && $request->hasHeader('Authorization', 'fsq-user-key'));
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://overpass-api.de/api/interpreter')
+        && $request->hasHeader('Authorization', 'Bearer osm-user-key'));
+});
+
+it('falls back to the platform Foursquare key after a business key is cleared', function (): void {
+    config()->set('services.foursquare.api_key', 'platform-key');
+
+    Http::fake([
+        'https://api.foursquare.com/*' => Http::response(['results' => []]),
+        'https://overpass-api.de/*' => Http::response(['elements' => []]),
+    ]);
+
+    IntegrationSetting::create([
+        'business_id' => $this->business->id,
+        'foursquare_api_key' => '',
+    ]);
+
+    (new SourceManager)->search(
+        $this->business->fresh(),
+        new ProspectingSearchCriteria('dentist', 51.5, -0.1, 5),
+    );
+
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/')
+        && $request->hasHeader('Authorization', 'platform-key'));
 });
 
 it('deduplicates businesses by name and proximity', function (): void {

@@ -6,6 +6,7 @@ use App\Contracts\ProspectingSource;
 use App\DataTransferObjects\NormalisedBusiness;
 use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\Models\Business;
+use App\Models\IntegrationSetting;
 use App\Models\Lead;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -34,19 +35,40 @@ class SourceManager
      */
     public function enabledSources(Business $business): array
     {
+        $settings = $business->integrationSetting;
+
         return collect($this->sources)
-            ->filter(function (ProspectingSource $source) {
-                // Skip sources that need an API key if none is configured
-                if (! $source->requiresApiKey()) {
-                    return true;
+            ->filter(function (ProspectingSource $source) use ($settings) {
+                if ($settings && ! $settings->isEnabled($source->identifier())) {
+                    return false;
                 }
 
-                // For BYOK sources, check if the business has configured a key
-                // (future: check business settings for per-source API keys)
-                return false;
+                if ($source->requiresApiKey()) {
+                    $key = $settings?->apiKeyFor($source->identifier());
+
+                    return filled($key) || filled(config("services.{$source->identifier()}.api_key"));
+                }
+
+                return true;
             })
+            ->map(fn (ProspectingSource $source) => $this->configuredSource($source, $settings))
             ->values()
             ->all();
+    }
+
+    private function configuredSource(ProspectingSource $source, ?IntegrationSetting $settings): ProspectingSource
+    {
+        if ($source instanceof FoursquareSource) {
+            $apiKey = $settings?->apiKeyFor('foursquare');
+
+            return new FoursquareSource(filled($apiKey) ? $apiKey : null);
+        }
+
+        if ($source instanceof OpenStreetMapSource) {
+            return new OpenStreetMapSource($settings?->apiKeyFor('osm'));
+        }
+
+        return $source;
     }
 
     /**

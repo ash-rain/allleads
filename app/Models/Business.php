@@ -73,6 +73,12 @@ class Business extends Model
         return $this->hasOne(AiSetting::class);
     }
 
+    /** @return HasOne<IntegrationSetting, $this> */
+    public function integrationSetting(): HasOne
+    {
+        return $this->hasOne(IntegrationSetting::class);
+    }
+
     // ─── Helpers ────────────────────────────────────────────────────────────
 
     /** Whether the essential fields are configured. */
@@ -113,6 +119,11 @@ class Business extends Model
             'personalisation' => 'medium',
             'opener_style' => 'question',
         ]);
+    }
+
+    public function integrationSettingOrCreate(): IntegrationSetting
+    {
+        return $this->integrationSetting()->firstOrCreate([]);
     }
 
     private function buildPromptContext(): string

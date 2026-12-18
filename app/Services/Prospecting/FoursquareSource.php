@@ -17,6 +17,8 @@ class FoursquareSource implements ProspectingSource
 
     private const MAX_PAGES = 4; // 200 results max
 
+    public function __construct(private readonly ?string $apiKey = null) {}
+
     public function identifier(): string
     {
         return 'foursquare';
@@ -29,12 +31,12 @@ class FoursquareSource implements ProspectingSource
 
     public function requiresApiKey(): bool
     {
-        return false; // Platform-level key, not BYOK
+        return true;
     }
 
     public function search(ProspectingSearchCriteria $criteria): ProspectingSearchResult
     {
-        $apiKey = config('services.foursquare.api_key');
+        $apiKey = $this->apiKey ?? config('services.foursquare.api_key');
 
         if (empty($apiKey)) {
             Log::warning('Foursquare API key not configured');
@@ -57,10 +59,13 @@ class FoursquareSource implements ProspectingSource
                 $params['cursor'] = $cursor;
             }
 
-            $response = Http::withHeaders([
-                'Authorization' => $apiKey,
-                'Accept' => 'application/json',
-            ])->get(self::BASE_URL, $params);
+            $response = Http::timeout(30)
+                ->connectTimeout(10)
+                ->withHeaders([
+                    'Authorization' => $apiKey,
+                    'Accept' => 'application/json',
+                ])
+                ->get(self::BASE_URL, $params);
 
             if ($response->failed()) {
                 Log::error('Foursquare API error', [

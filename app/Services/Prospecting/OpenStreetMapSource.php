@@ -52,6 +52,8 @@ class OpenStreetMapSource implements ProspectingSource
         'veterinary' => ['amenity' => 'veterinary'],
     ];
 
+    public function __construct(private readonly ?string $apiKey = null) {}
+
     public function identifier(): string
     {
         return 'osm';
@@ -82,7 +84,7 @@ class OpenStreetMapSource implements ProspectingSource
     }
 
     /**
-     * @return array{string, string}|null
+     * @return array<string, string>|null
      */
     private function resolveTag(string $searchQuery): ?array
     {
@@ -103,6 +105,9 @@ class OpenStreetMapSource implements ProspectingSource
         return null;
     }
 
+    /**
+     * @param  array<string, string>  $tag
+     */
     private function buildOverpassQuery(array $tag, ProspectingSearchCriteria $criteria): string
     {
         $key = array_key_first($tag);
@@ -144,13 +149,18 @@ class OpenStreetMapSource implements ProspectingSource
 
     private function executeQuery(string $query): ProspectingSearchResult
     {
-        $response = Http::timeout(35)
+        $request = Http::timeout(35)
+            ->connectTimeout(10)
             ->retry(3, 5000, throw: false)
             ->withHeaders([
                 'User-Agent' => 'AllLeads/1.0 (prospecting)',
-            ])
-            ->asForm()
-            ->post(self::OVERPASS_URL, ['data' => $query]);
+            ]);
+
+        if (filled($this->apiKey)) {
+            $request = $request->withToken($this->apiKey);
+        }
+
+        $response = $request->asForm()->post(self::OVERPASS_URL, ['data' => $query]);
 
         if ($response->failed()) {
             Log::error('Overpass API error', [
