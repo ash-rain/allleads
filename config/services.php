@@ -39,4 +39,16 @@ return [
         'api_key' => env('FOURSQUARE_API_KEY'),
     ],
 
+    'osm' => [
+        'endpoints' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', env('OVERPASS_ENDPOINTS', implode(',', [
+                'https://maps.vk.com/osm/tools/overpass/api/interpreter',
+                'https://ovp.dresel.systems/api/interpreter',
+                'https://overpass-api.de/api/interpreter',
+                'https://overpass.private.coffee/api/interpreter',
+            ]))),
+        ))),
+    ],
+
 ];

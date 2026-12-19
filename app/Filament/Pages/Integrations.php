@@ -190,7 +190,7 @@ class Integrations extends Page
         return $request
             ->withHeaders(['User-Agent' => 'AllLeads/1.0 (integration-test)'])
             ->asForm()
-            ->post('https://overpass-api.de/api/interpreter', [
+            ->post((string) config('services.osm.endpoints.0'), [
                 'data' => '[out:json][timeout:10];node(1);out;',
             ]);
     }

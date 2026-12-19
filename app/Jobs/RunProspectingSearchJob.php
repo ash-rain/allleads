@@ -83,7 +83,9 @@ class RunProspectingSearchJob implements ShouldQueue
      */
     private function applyFilters(ProspectingSession $session): void
     {
-        $filters = $session->filters ?? [];
+        /** @var array<string, mixed>|null $filters */
+        $filters = $session->filters;
+        $filters ??= [];
 
         if (empty($filters)) {
             return;
@@ -105,6 +107,20 @@ class RunProspectingSearchJob implements ShouldQueue
                 ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
         }
 
+        if (isset($filters['min_reviews'])) {
+            $query->clone()
+                ->whereNotNull('review_count')
+                ->where('review_count', '<', $filters['min_reviews'])
+                ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
+        }
+
+        if (isset($filters['max_reviews'])) {
+            $query->clone()
+                ->whereNotNull('review_count')
+                ->where('review_count', '>', $filters['max_reviews'])
+                ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
+        }
+
         if (isset($filters['has_website']) && $filters['has_website'] === true) {
             $session->results()
                 ->where('status', ProspectingResult::STATUS_NEW)
@@ -123,6 +139,27 @@ class RunProspectingSearchJob implements ShouldQueue
             $session->results()
                 ->where('status', ProspectingResult::STATUS_NEW)
                 ->whereNull('phone')
+                ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
+        }
+
+        if (isset($filters['has_phone']) && $filters['has_phone'] === false) {
+            $session->results()
+                ->where('status', ProspectingResult::STATUS_NEW)
+                ->whereNotNull('phone')
+                ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
+        }
+
+        if (isset($filters['has_email']) && $filters['has_email'] === true) {
+            $session->results()
+                ->where('status', ProspectingResult::STATUS_NEW)
+                ->whereNull('email')
+                ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
+        }
+
+        if (! empty($filters['categories']) && is_array($filters['categories'])) {
+            $session->results()
+                ->where('status', ProspectingResult::STATUS_NEW)
+                ->whereNotIn('category', $filters['categories'])
                 ->update(['status' => ProspectingResult::STATUS_DISMISSED]);
         }
     }

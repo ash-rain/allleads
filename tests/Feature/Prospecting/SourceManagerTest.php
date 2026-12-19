@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\IntegrationSetting;
 use App\Models\Lead;
 use App\Models\User;
+use App\Services\Prospecting\OpenStreetMapSource;
 use App\Services\Prospecting\SourceManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -80,9 +81,11 @@ it('honours disabled integrations', function (): void {
 });
 
 it('uses the business-owned keys for external prospecting requests', function (): void {
+    $overpassEndpoint = (string) config('services.osm.endpoints.0');
+
     Http::fake([
         'https://api.foursquare.com/*' => Http::response(['results' => []]),
-        'https://overpass-api.de/*' => Http::response(['elements' => []]),
+        $overpassEndpoint => Http::response(['elements' => []]),
     ]);
 
     IntegrationSetting::create([
@@ -98,16 +101,17 @@ it('uses the business-owned keys for external prospecting requests', function ()
 
     Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/v3/places/search')
         && $request->hasHeader('Authorization', 'fsq-user-key'));
-    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://overpass-api.de/api/interpreter')
+    Http::assertSent(fn (Request $request): bool => $request->url() === $overpassEndpoint
         && $request->hasHeader('Authorization', 'Bearer osm-user-key'));
 });
 
 it('falls back to the platform Foursquare key after a business key is cleared', function (): void {
     config()->set('services.foursquare.api_key', 'platform-key');
+    $overpassEndpoint = (string) config('services.osm.endpoints.0');
 
     Http::fake([
         'https://api.foursquare.com/*' => Http::response(['results' => []]),
-        'https://overpass-api.de/*' => Http::response(['elements' => []]),
+        $overpassEndpoint => Http::response(['elements' => []]),
     ]);
 
     IntegrationSetting::create([
@@ -122,6 +126,104 @@ it('falls back to the platform Foursquare key after a business key is cleared', 
 
     Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/')
         && $request->hasHeader('Authorization', 'platform-key'));
+});
+
+it('fails over to another Overpass endpoint after a connection timeout', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+        'https://overpass-backup.test/api/interpreter',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::failedConnection('Connection timed out'),
+        'https://overpass-backup.test/*' => Http::response([
+            'elements' => [[
+                'type' => 'node',
+                'id' => 123,
+                'lat' => 51.5,
+                'lon' => -0.1,
+                'tags' => ['name' => 'Fallback Dental', 'amenity' => 'dentist'],
+            ]],
+        ]),
+    ]);
+
+    $result = (new OpenStreetMapSource)->search(
+        new ProspectingSearchCriteria('dentist', 51.5, -0.1, 5),
+    );
+
+    expect($result->businesses)
+        ->toHaveCount(1)
+        ->and($result->businesses[0]->title)->toBe('Fallback Dental');
+
+    Http::assertSentCount(2);
+});
+
+it('fails over when an Overpass endpoint returns an HTTP 200 error page', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+        'https://overpass-backup.test/api/interpreter',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::response(
+            '<html><body><strong>Error</strong>: database unavailable</body></html>',
+        ),
+        'https://overpass-backup.test/*' => Http::response(['elements' => []]),
+    ]);
+
+    $result = (new OpenStreetMapSource)->search(
+        new ProspectingSearchCriteria('restaurant', 51.5, -0.1, 5),
+    );
+
+    expect($result->totalFound)->toBe(0);
+
+    Http::assertSentCount(2);
+});
+
+it('uses industrial tags for manufacturing searches', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::response(['elements' => []]),
+    ]);
+
+    (new OpenStreetMapSource)->search(
+        new ProspectingSearchCriteria('manufacturing', 42.6191296, 25.3933333, 10),
+    );
+
+    Http::assertSent(fn (Request $request): bool => str_contains(
+        (string) $request['data'],
+        '["man_made"="works"]',
+    ));
+});
+
+it('reports OSM as unused when every Overpass endpoint fails', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+    ]);
+    IntegrationSetting::create([
+        'business_id' => $this->business->id,
+        'foursquare_enabled' => false,
+        'openstreetmap_enabled' => true,
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::failedConnection('Connection timed out'),
+    ]);
+
+    $result = (new SourceManager)->search(
+        $this->business->fresh(),
+        new ProspectingSearchCriteria('dentist', 51.5, -0.1, 5),
+    );
+
+    expect($result['businesses'])->toBeEmpty()
+        ->and($result['sources_used'])->not->toContain('osm');
 });
 
 it('deduplicates businesses by name and proximity', function (): void {

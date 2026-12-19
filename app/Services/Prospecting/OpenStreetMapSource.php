@@ -6,12 +6,15 @@ use App\Contracts\ProspectingSource;
 use App\DataTransferObjects\NormalisedBusiness;
 use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\DataTransferObjects\ProspectingSearchResult;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class OpenStreetMapSource implements ProspectingSource
 {
-    private const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+    private const OVERPASS_QUERY_TIMEOUT = 20;
+
+    private const REQUEST_TIMEOUT = 25;
 
     /**
      * Common search terms mapped to OSM amenity/shop/office tags.
@@ -41,6 +44,9 @@ class OpenStreetMapSource implements ProspectingSource
         'plumber' => ['craft' => 'plumber'],
         'electrician' => ['craft' => 'electrician'],
         'carpenter' => ['craft' => 'carpenter'],
+        'manufacturing' => ['man_made' => 'works'],
+        'manufacturer' => ['man_made' => 'works'],
+        'factory' => ['man_made' => 'works'],
         'baker' => ['shop' => 'bakery'],
         'butcher' => ['shop' => 'butcher'],
         'supermarket' => ['shop' => 'supermarket'],
@@ -113,9 +119,10 @@ class OpenStreetMapSource implements ProspectingSource
         $key = array_key_first($tag);
         $value = $tag[$key];
         $radius = min($criteria->radiusMetres(), 50_000); // Overpass safe cap: 50km
+        $timeout = self::OVERPASS_QUERY_TIMEOUT;
 
         return <<<OVERPASS
-        [out:json][timeout:30];
+        [out:json][timeout:{$timeout}];
         (
             node["{$key}"="{$value}"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
             way["{$key}"="{$value}"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
@@ -127,12 +134,11 @@ class OpenStreetMapSource implements ProspectingSource
     private function searchByName(ProspectingSearchCriteria $criteria): ProspectingSearchResult
     {
         $escapedName = addslashes($criteria->query);
-        $radius = $criteria->radiusMetres();
-
         $radius = min($criteria->radiusMetres(), 50_000); // Overpass safe cap: 50km
+        $timeout = self::OVERPASS_QUERY_TIMEOUT;
 
         $query = <<<OVERPASS
-        [out:json][timeout:30];
+        [out:json][timeout:{$timeout}];
         (
             node["name"~"{$escapedName}",i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
             node["name"~"{$escapedName}",i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
@@ -149,29 +155,87 @@ class OpenStreetMapSource implements ProspectingSource
 
     private function executeQuery(string $query): ProspectingSearchResult
     {
-        $request = Http::timeout(35)
-            ->connectTimeout(10)
-            ->retry(3, 5000, throw: false)
-            ->withHeaders([
-                'User-Agent' => 'AllLeads/1.0 (prospecting)',
-            ]);
+        $lastFailure = null;
 
-        if (filled($this->apiKey)) {
-            $request = $request->withToken($this->apiKey);
+        foreach ($this->endpoints() as $endpoint) {
+            $request = Http::timeout(self::REQUEST_TIMEOUT)
+                ->connectTimeout(5)
+                ->withHeaders([
+                    'User-Agent' => 'AllLeads/1.0 (prospecting)',
+                ]);
+
+            if (filled($this->apiKey)) {
+                $request = $request->withToken($this->apiKey);
+            }
+
+            try {
+                $response = $request->asForm()->post($endpoint, ['data' => $query]);
+            } catch (ConnectionException $exception) {
+                $lastFailure = $exception;
+
+                Log::warning('Overpass endpoint connection failed', [
+                    'endpoint' => $endpoint,
+                    'error' => $exception->getMessage(),
+                ]);
+
+                continue;
+            }
+
+            if ($response->failed()) {
+                $lastFailure = new \RuntimeException(
+                    "Overpass endpoint {$endpoint} returned HTTP {$response->status()}",
+                );
+
+                Log::warning('Overpass endpoint request failed', [
+                    'endpoint' => $endpoint,
+                    'status' => $response->status(),
+                    'body' => mb_substr($response->body(), 0, 500),
+                ]);
+
+                continue;
+            }
+
+            $payload = $response->json();
+
+            if (! is_array($payload)
+                || ! array_key_exists('elements', $payload)
+                || ! is_array($payload['elements'])
+                || filled($payload['remark'] ?? null)) {
+                $lastFailure = new \RuntimeException(
+                    "Overpass endpoint {$endpoint} returned an invalid response",
+                );
+
+                Log::warning('Overpass endpoint returned an invalid response', [
+                    'endpoint' => $endpoint,
+                    'status' => $response->status(),
+                    'content_type' => $response->header('Content-Type'),
+                    'body' => mb_substr($response->body(), 0, 500),
+                ]);
+
+                continue;
+            }
+
+            return $this->resultFromResponse($payload['elements']);
         }
 
-        $response = $request->asForm()->post(self::OVERPASS_URL, ['data' => $query]);
+        throw $lastFailure ?? new \RuntimeException('No Overpass endpoints are configured');
+    }
 
-        if ($response->failed()) {
-            Log::error('Overpass API error', [
-                'status' => $response->status(),
-                'body' => mb_substr($response->body(), 0, 500),
-            ]);
+    /**
+     * @return array<string>
+     */
+    private function endpoints(): array
+    {
+        return array_values(array_filter(
+            array_map('strval', config('services.osm.endpoints', [])),
+        ));
+    }
 
-            return new ProspectingSearchResult(businesses: [], totalFound: 0, source: $this->identifier());
-        }
-
-        $elements = $response->json('elements') ?? [];
+    /**
+     * @param  array<array<string, mixed>>  $elements
+     */
+    private function resultFromResponse(array $elements): ProspectingSearchResult
+    {
         $businesses = [];
 
         foreach ($elements as $element) {
@@ -214,6 +278,8 @@ class OpenStreetMapSource implements ProspectingSource
             ?? $tags['craft']
             ?? $tags['leisure']
             ?? $tags['tourism']
+            ?? $tags['industrial']
+            ?? $tags['man_made']
             ?? null;
 
         return new NormalisedBusiness(
