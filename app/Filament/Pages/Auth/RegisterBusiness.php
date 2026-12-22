@@ -19,9 +19,15 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 
 class RegisterBusiness extends RegisterTenant
 {
+    public function getMaxWidth(): Width | string | null
+    {
+        return Width::FiveExtraLarge;
+    }
+
     public static function getLabel(): string
     {
         return __('business.register_title');
