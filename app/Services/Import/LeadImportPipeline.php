@@ -18,6 +18,10 @@ class LeadImportPipeline
      */
     public function process(array $rows, ImportBatch $batch, ?int $assignTo = null, array $tagIds = []): void
     {
+        if (! $batch->business_id) {
+            throw new \RuntimeException('Import batches must belong to a business.');
+        }
+
         $total = count($rows);
         $batch->update(['total' => $total, 'status' => 'processing', 'progress' => 0]);
 
@@ -25,7 +29,13 @@ class LeadImportPipeline
 
         foreach ($rows as $index => $row) {
             try {
-                $result = $this->processRow($row, $batch->id, $assignTo, $tagIds);
+                $result = $this->processRow(
+                    $row,
+                    $batch->id,
+                    $batch->business_id,
+                    $assignTo,
+                    $tagIds,
+                );
                 match ($result) {
                     'created' => $created++,
                     'updated' => $updated++,
@@ -52,13 +62,18 @@ class LeadImportPipeline
     }
 
     /** @return 'created'|'updated'|'skipped' */
-    private function processRow(array $row, int $batchId, ?int $assignTo, array $tagIds): string
-    {
+    private function processRow(
+        array $row,
+        int $batchId,
+        int $businessId,
+        ?int $assignTo,
+        array $tagIds,
+    ): string {
         $data = $this->normalise($row);
         $this->validate($data);
 
         // Duplicate detection: exact phone match, or title+address similarity
-        $existing = $this->findDuplicate($data);
+        $existing = $this->findDuplicate($data, $businessId);
 
         if ($existing) {
             // Update only if we have more complete data
@@ -77,6 +92,7 @@ class LeadImportPipeline
         }
 
         $lead = Lead::create([
+            'business_id' => $businessId,
             'title' => $data['title'],
             'category' => $data['category'] ?? null,
             'address' => $data['address'] ?? null,
@@ -143,11 +159,13 @@ class LeadImportPipeline
         }
     }
 
-    private function findDuplicate(array $data): ?Lead
+    private function findDuplicate(array $data, int $businessId): ?Lead
     {
         // 1. Exact phone match
         if (! empty($data['phone'])) {
-            $match = Lead::where('phone', $data['phone'])->first();
+            $match = Lead::where('business_id', $businessId)
+                ->where('phone', $data['phone'])
+                ->first();
             if ($match) {
                 return $match;
             }
@@ -155,7 +173,8 @@ class LeadImportPipeline
 
         // 2. Title + address exact match
         if (! empty($data['title']) && ! empty($data['address'])) {
-            return Lead::where('title', $data['title'])
+            return Lead::where('business_id', $businessId)
+                ->where('title', $data['title'])
                 ->where('address', $data['address'])
                 ->first();
         }

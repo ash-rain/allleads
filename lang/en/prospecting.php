@@ -62,6 +62,7 @@ return [
     'select_low_reviews' => 'Low Reviews (<20)',
     'clear_selection' => 'Clear',
     'selected' => 'selected',
+    'no_selectable_results' => 'All available results have already been imported or dismissed',
     'import_selected' => 'Import Selected',
     'dismiss' => 'Dismiss',
 

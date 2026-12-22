@@ -1,9 +1,11 @@
 <?php
 
 use App\Filament\Pages\Prospecting;
+use App\Jobs\ImportProspectingResultsJob;
 use App\Jobs\RunProspectingSearchJob;
 use App\Models\Business;
 use App\Models\Playbook;
+use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
 use App\Models\Territory;
 use Filament\Facades\Filament;
@@ -106,4 +108,62 @@ it('does not allow playbooks from another business', function (): void {
 
     expect(ProspectingSession::query()->exists())->toBeFalse();
     Queue::assertNothingPushed();
+});
+
+it('selects and clears results for the active session', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create(['created_by' => $admin->id]);
+    $results = ProspectingResult::factory()->forSession($session)->count(3)->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->call('selectAll')
+        ->assertSet('selectedResultIds', $results->pluck('id')->all());
+
+    expect($session->results()->where('status', ProspectingResult::STATUS_SELECTED)->count())->toBe(3);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->assertSet('selectedResultIds', $results->pluck('id')->all())
+        ->call('clearSelection')
+        ->assertSet('selectedResultIds', []);
+
+    expect($session->results()->where('status', ProspectingResult::STATUS_NEW)->count())->toBe(3);
+});
+
+it('opens the import modal and dispatches only active session results', function (): void {
+    Queue::fake();
+
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create(['created_by' => $admin->id]);
+    $result = ProspectingResult::factory()->forSession($session)->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->call('toggleResult', $result->id)
+        ->call('openImportModal')
+        ->assertDispatched('open-modal', id: 'import-modal')
+        ->call('importSelected')
+        ->assertDispatched('close-modal', id: 'import-modal')
+        ->assertSet('selectedResultIds', []);
+
+    Queue::assertPushed(
+        ImportProspectingResultsJob::class,
+        fn (ImportProspectingResultsJob $job): bool => $job->sessionId === $session->id
+            && $job->resultIds === [$result->id],
+    );
 });

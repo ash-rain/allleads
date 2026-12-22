@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Business;
 use App\Models\ImportBatch;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -17,6 +18,7 @@ class ImportBatchFactory extends Factory
     public function definition(): array
     {
         return [
+            'business_id' => Business::factory(),
             'uuid' => Str::uuid()->toString(),
             'filename' => fake()->word().'.csv',
             'status' => 'completed',

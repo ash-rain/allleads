@@ -49,6 +49,7 @@ class ListImportBatches extends ListRecords
                     $absolutePath = Storage::disk('local')->path($data['file']);
 
                     $batch = ImportBatch::create([
+                        'business_id' => filament()->getTenant()->getKey(),
                         'uuid' => Str::uuid(),
                         'filename' => basename($data['file']),
                         'status' => 'pending',

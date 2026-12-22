@@ -35,6 +35,7 @@ it('updates an existing lead on duplicate phone', function (): void {
     $batch = ImportBatch::factory()->pending()->create();
 
     Lead::factory()->create([
+        'business_id' => $batch->business_id,
         'title' => 'Original Name',
         'phone' => '0888111222',
         'email' => null,

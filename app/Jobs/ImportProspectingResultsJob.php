@@ -37,12 +37,13 @@ class ImportProspectingResultsJob implements ShouldQueue
     public function handle(LeadImportPipeline $pipeline): void
     {
         $session = ProspectingSession::findOrFail($this->sessionId);
+        $territoryName = (string) $session->territory()->value('name');
 
         // Create an ImportBatch to track this import
         $batch = ImportBatch::create([
             'business_id' => $session->business_id,
             'uuid' => (string) Str::uuid(),
-            'filename' => "Prospecting: {$session->search_query} in {$session->territory->name}",
+            'filename' => "Prospecting: {$session->search_query} in {$territoryName}",
             'status' => 'pending',
             'progress' => 0,
             'total' => 0,
@@ -76,10 +77,12 @@ class ImportProspectingResultsJob implements ShouldQueue
         foreach ($results as $result) {
             $lead = $this->findMatchingLead($result, $session->business_id);
 
-            $result->update([
-                'status' => ProspectingResult::STATUS_IMPORTED,
-                'lead_id' => $lead?->id,
-            ]);
+            if ($lead) {
+                $result->update([
+                    'status' => ProspectingResult::STATUS_IMPORTED,
+                    'lead_id' => $lead->id,
+                ]);
+            }
         }
 
         $session->refreshCounts();

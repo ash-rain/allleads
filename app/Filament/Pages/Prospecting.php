@@ -79,8 +79,6 @@ class Prospecting extends Page implements HasForms
 
     public array $tag_ids = [];
 
-    public bool $showImportModal = false;
-
     public function getTitle(): string
     {
         return static::$title ?? __('prospecting.discover_leads');
@@ -98,7 +96,7 @@ class Prospecting extends Page implements HasForms
         return $form->schema([
             Forms\Components\Select::make('territory_id')
                 ->label(__('prospecting.territory'))
-                ->options(fn () => Territory::where('business_id', filament()->getTenant()->id)
+                ->options(fn () => Territory::where('business_id', filament()->getTenant()->getKey())
                     ->pluck('name', 'id'))
                 ->searchable()
                 ->required()
@@ -124,7 +122,7 @@ class Prospecting extends Page implements HasForms
                 ])
                 ->createOptionUsing(function (array $data): int {
                     $territory = Territory::create([
-                        'business_id' => filament()->getTenant()->id,
+                        'business_id' => filament()->getTenant()->getKey(),
                         'created_by' => auth()->id(),
                         ...$data,
                     ]);
@@ -341,17 +339,28 @@ class Prospecting extends Page implements HasForms
 
     public function loadSession(int $sessionId): void
     {
-        $this->activeSessionId = $sessionId;
-        $this->selectedResultIds = [];
+        $session = ProspectingSession::query()
+            ->where('business_id', filament()->getTenant()->getKey())
+            ->findOrFail($sessionId);
+
+        $this->activeSessionId = $session->id;
+        $this->selectedResultIds = $session->results()
+            ->where('status', ProspectingResult::STATUS_SELECTED)
+            ->pluck('id')
+            ->all();
     }
 
     // ─── Result Selection ────────────────────────────────────────────────────
 
     public function toggleResult(int $resultId): void
     {
-        $result = ProspectingResult::find($resultId);
+        $result = $this->activeResult($resultId);
 
-        if (! $result || $result->isImported()) {
+        if (! $result
+            || in_array($result->status, [
+                ProspectingResult::STATUS_IMPORTED,
+                ProspectingResult::STATUS_DUPLICATE,
+            ], true)) {
             return;
         }
 
@@ -366,7 +375,7 @@ class Prospecting extends Page implements HasForms
 
     public function dismissResult(int $resultId): void
     {
-        $result = ProspectingResult::find($resultId);
+        $result = $this->activeResult($resultId);
 
         if (! $result || $result->isImported()) {
             return;
@@ -400,11 +409,13 @@ class Prospecting extends Page implements HasForms
 
     public function clearSelection(): void
     {
-        if (! $this->activeSessionId) {
+        $session = $this->getActiveSession();
+
+        if (! $session) {
             return;
         }
 
-        ProspectingResult::where('prospecting_session_id', $this->activeSessionId)
+        $session->results()
             ->where('status', ProspectingResult::STATUS_SELECTED)
             ->update(['status' => ProspectingResult::STATUS_NEW]);
 
@@ -413,11 +424,13 @@ class Prospecting extends Page implements HasForms
 
     private function bulkSelect(?\Closure $additionalQuery = null): void
     {
-        if (! $this->activeSessionId) {
+        $session = $this->getActiveSession();
+
+        if (! $session) {
             return;
         }
 
-        $query = ProspectingResult::where('prospecting_session_id', $this->activeSessionId)
+        $query = $session->results()
             ->where('status', ProspectingResult::STATUS_NEW);
 
         if ($additionalQuery) {
@@ -443,24 +456,39 @@ class Prospecting extends Page implements HasForms
             return;
         }
 
-        $this->showImportModal = true;
+        $this->dispatch('open-modal', id: 'import-modal');
     }
 
     public function importSelected(): void
     {
-        if (empty($this->selectedResultIds) || ! $this->activeSessionId) {
+        $session = $this->getActiveSession();
+
+        if (empty($this->selectedResultIds) || ! $session) {
+            return;
+        }
+
+        $resultIds = $session->results()
+            ->whereIn('id', $this->selectedResultIds)
+            ->whereIn('status', [
+                ProspectingResult::STATUS_NEW,
+                ProspectingResult::STATUS_SELECTED,
+            ])
+            ->pluck('id')
+            ->all();
+
+        if ($resultIds === []) {
             return;
         }
 
         ImportProspectingResultsJob::dispatch(
-            sessionId: $this->activeSessionId,
-            resultIds: $this->selectedResultIds,
+            sessionId: $session->id,
+            resultIds: $resultIds,
             assignTo: $this->assign_to,
             tagIds: $this->tag_ids,
             triggeredBy: auth()->id(),
         );
 
-        $count = count($this->selectedResultIds);
+        $count = count($resultIds);
 
         Notification::make()
             ->title(__('prospecting.import_started'))
@@ -468,7 +496,7 @@ class Prospecting extends Page implements HasForms
             ->success()
             ->send();
 
-        $this->showImportModal = false;
+        $this->dispatch('close-modal', id: 'import-modal');
         $this->selectedResultIds = [];
         $this->assign_to = null;
         $this->tag_ids = [];
@@ -482,16 +510,20 @@ class Prospecting extends Page implements HasForms
             return null;
         }
 
-        return ProspectingSession::with('territory')->find($this->activeSessionId);
+        return ProspectingSession::with('territory')
+            ->where('business_id', filament()->getTenant()->getKey())
+            ->find($this->activeSessionId);
     }
 
     public function getResults(): Collection
     {
-        if (! $this->activeSessionId) {
+        $session = $this->getActiveSession();
+
+        if (! $session) {
             return collect();
         }
 
-        return ProspectingResult::where('prospecting_session_id', $this->activeSessionId)
+        return $session->results()
             ->whereNot('status', ProspectingResult::STATUS_DISMISSED)
             ->orderByRaw("CASE
                 WHEN status = 'selected' THEN 0
@@ -504,10 +536,23 @@ class Prospecting extends Page implements HasForms
             ->get();
     }
 
+    private function activeResult(int $resultId): ?ProspectingResult
+    {
+        if (! $this->activeSessionId) {
+            return null;
+        }
+
+        return ProspectingResult::query()
+            ->whereHas('session', fn ($query) => $query
+                ->where('id', $this->activeSessionId)
+                ->where('business_id', filament()->getTenant()->getKey()))
+            ->find($resultId);
+    }
+
     public function getRecentSessions(): Collection
     {
         return ProspectingSession::with('territory')
-            ->where('business_id', filament()->getTenant()->id)
+            ->where('business_id', filament()->getTenant()->getKey())
             ->orderByDesc('created_at')
             ->limit(10)
             ->get();
@@ -515,14 +560,14 @@ class Prospecting extends Page implements HasForms
 
     public function getUserOptions(): array
     {
-        return User::whereHas('businesses', fn ($q) => $q->where('businesses.id', filament()->getTenant()->id))
+        return User::whereHas('businesses', fn ($q) => $q->where('businesses.id', filament()->getTenant()->getKey()))
             ->pluck('name', 'id')
             ->all();
     }
 
     public function getTagOptions(): array
     {
-        return Tag::where('business_id', filament()->getTenant()->id)
+        return Tag::where('business_id', filament()->getTenant()->getKey())
             ->pluck('name', 'id')
             ->all();
     }

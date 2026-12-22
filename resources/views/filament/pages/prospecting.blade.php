@@ -57,6 +57,12 @@
             @php
                 $session = $this->getActiveSession();
                 $results = $this->getResults();
+                $hasSelectableResults = $results->contains(
+                    fn ($result) => in_array($result->status, ['new', 'selected'], true)
+                );
+                $hasUnselectedResults = $results->contains(
+                    fn ($result) => $result->status === 'new'
+                );
             @endphp
 
             @if($session)
@@ -115,14 +121,18 @@
                         <div class="space-y-3 max-h-[600px] overflow-y-auto">
                             @foreach($results as $result)
                                 <div
-                                    class="p-4 rounded-lg border transition-colors cursor-pointer
+                                    wire:key="prospecting-result-{{ $result->id }}"
+                                    class="p-4 rounded-lg border transition-colors
                                         {{ match($result->status) {
                                             'selected' => 'border-green-500 bg-green-50 dark:bg-green-900/20',
                                             'duplicate' => 'border-gray-300 bg-gray-50 dark:bg-gray-800 opacity-60',
                                             'imported' => 'border-blue-300 bg-blue-50 dark:bg-blue-900/20 opacity-60',
                                             default => 'border-gray-200 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600',
-                                        } }}"
-                                    wire:click="toggleResult({{ $result->id }})"
+                                        } }}
+                                        {{ in_array($result->status, ['new', 'selected'], true) ? 'cursor-pointer' : 'cursor-default' }}"
+                                    @if(in_array($result->status, ['new', 'selected'], true))
+                                        wire:click="toggleResult({{ $result->id }})"
+                                    @endif
                                 >
                                     <div class="flex items-start justify-between">
                                         <div class="flex-1 min-w-0">
@@ -203,26 +213,55 @@
                     <x-filament::section>
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex flex-wrap gap-2">
-                                <x-filament::button size="sm" color="gray" wire:click="selectAll">
+                                <x-filament::button
+                                    size="sm"
+                                    color="gray"
+                                    wire:click="selectAll"
+                                    :disabled="! $hasUnselectedResults"
+                                >
                                     {{ __('prospecting.select_all') }}
                                 </x-filament::button>
-                                <x-filament::button size="sm" color="gray" wire:click="selectAllNoWebsite">
+                                <x-filament::button
+                                    size="sm"
+                                    color="gray"
+                                    wire:click="selectAllNoWebsite"
+                                    :disabled="! $hasUnselectedResults"
+                                >
                                     {{ __('prospecting.select_no_website') }}
                                 </x-filament::button>
-                                <x-filament::button size="sm" color="gray" wire:click="selectAllLowRating">
+                                <x-filament::button
+                                    size="sm"
+                                    color="gray"
+                                    wire:click="selectAllLowRating"
+                                    :disabled="! $hasUnselectedResults"
+                                >
                                     {{ __('prospecting.select_low_rating') }}
                                 </x-filament::button>
-                                <x-filament::button size="sm" color="gray" wire:click="selectAllLowReviews">
+                                <x-filament::button
+                                    size="sm"
+                                    color="gray"
+                                    wire:click="selectAllLowReviews"
+                                    :disabled="! $hasUnselectedResults"
+                                >
                                     {{ __('prospecting.select_low_reviews') }}
                                 </x-filament::button>
-                                <x-filament::button size="sm" color="warning" wire:click="clearSelection">
+                                <x-filament::button
+                                    size="sm"
+                                    color="warning"
+                                    wire:click="clearSelection"
+                                    :disabled="empty($this->selectedResultIds)"
+                                >
                                     {{ __('prospecting.clear_selection') }}
                                 </x-filament::button>
                             </div>
 
                             <div class="flex items-center gap-3">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">
-                                    {{ count($this->selectedResultIds) }} {{ __('prospecting.selected') }}
+                                    @if($hasSelectableResults)
+                                        {{ count($this->selectedResultIds) }} {{ __('prospecting.selected') }}
+                                    @else
+                                        {{ __('prospecting.no_selectable_results') }}
+                                    @endif
                                 </span>
                                 <x-filament::button
                                     color="success"
@@ -253,7 +292,6 @@
         id="import-modal"
         :heading="__('prospecting.import_leads')"
         width="md"
-        :visible="$showImportModal"
     >
         <div class="space-y-4">
             <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -284,7 +322,10 @@
             <x-filament::button wire:click="importSelected" color="success">
                 {{ __('prospecting.import') }}
             </x-filament::button>
-            <x-filament::button wire:click="$set('showImportModal', false)" color="gray">
+            <x-filament::button
+                x-on:click="$dispatch('close-modal', { id: 'import-modal' })"
+                color="gray"
+            >
                 {{ __('prospecting.cancel') }}
             </x-filament::button>
         </x-slot>

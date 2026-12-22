@@ -42,8 +42,10 @@ it('imports selected prospecting results into the leads table', function (): voi
         triggeredBy: $this->user->id,
     );
 
-    // Should have created leads
+    // Should have created leads owned by the session business
     expect(Lead::count())->toBe(3);
+    expect(Lead::where('business_id', $this->business->id)->count())->toBe(3);
+    expect($results->fresh()->pluck('lead_id')->filter())->toHaveCount(3);
 
     // Results should be marked as imported
     $results->each(fn ($result) => expect($result->fresh()->status)->toBe('imported'));
@@ -107,4 +109,33 @@ it('skips results that are not selected or new', function (): void {
     // Only the selected result should be imported
     expect($selected->fresh()->status)->toBe('imported');
     expect($dismissed->fresh()->status)->toBe('dismissed');
+});
+
+it('does not match leads owned by another business', function (): void {
+    $otherBusiness = Business::factory()->create();
+    $matchingLead = Lead::factory()->forBusiness($otherBusiness)->create([
+        'title' => 'Shared Restaurant',
+        'phone' => '+359-888-123-456',
+        'address' => '1 Main Street',
+    ]);
+    $result = ProspectingResult::factory()
+        ->forSession($this->session)
+        ->selected()
+        ->create([
+            'title' => 'Shared Restaurant',
+            'phone' => '+359-888-123-456',
+            'address' => '1 Main Street',
+        ]);
+
+    ImportProspectingResultsJob::dispatchSync(
+        sessionId: $this->session->id,
+        resultIds: [$result->id],
+        triggeredBy: $this->user->id,
+    );
+
+    $matchingLead->refresh();
+    $importedLead = Lead::where('business_id', $this->business->id)->sole();
+
+    expect($matchingLead->import_batch_id)->toBeNull()
+        ->and($result->fresh()->lead_id)->toBe($importedLead->id);
 });
