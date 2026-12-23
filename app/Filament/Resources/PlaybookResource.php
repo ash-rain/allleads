@@ -55,46 +55,82 @@ class PlaybookResource extends Resource
     }
 
     /**
+     * @param  array<string, mixed>  $defaults
      * @return array<int, Schemas\Components\Component>
      */
-    public static function getFormSchema(): array
+    public static function getFormSchema(array $defaults = []): array
     {
+        $filters = is_array($defaults['filters'] ?? null) ? $defaults['filters'] : [];
+
         return [
             Schemas\Components\Section::make()->columns(2)->schema([
                 Forms\Components\TextInput::make('name')
                     ->label(__('playbooks.field_name'))
+                    ->default($defaults['name'] ?? null)
                     ->required()
                     ->maxLength(255),
 
                 Forms\Components\Toggle::make('is_active')
                     ->label(__('playbooks.field_is_active'))
-                    ->default(true)
+                    ->default($defaults['is_active'] ?? true)
                     ->columnSpanFull(),
             ]),
 
             Schemas\Components\Section::make(__('playbooks.section_filters'))->schema([
-                Forms\Components\Toggle::make('filters.no_website')
-                    ->label(__('playbooks.filter_no_website')),
+                Forms\Components\Select::make('filters.has_website')
+                    ->label(__('playbooks.filter_has_website'))
+                    ->options([
+                        '' => __('prospecting.any'),
+                        '1' => __('prospecting.yes'),
+                        '0' => __('prospecting.no'),
+                    ])
+                    ->default($filters['has_website'] ?? (! empty($filters['no_website']) ? 0 : null)),
 
-                Forms\Components\Toggle::make('filters.has_email')
-                    ->label(__('playbooks.filter_has_email')),
+                Forms\Components\Select::make('filters.has_email')
+                    ->label(__('playbooks.filter_has_email'))
+                    ->options([
+                        '' => __('prospecting.any'),
+                        '1' => __('prospecting.yes'),
+                        '0' => __('prospecting.no'),
+                    ])
+                    ->default($filters['has_email'] ?? null),
 
-                Forms\Components\Toggle::make('filters.has_phone')
-                    ->label(__('playbooks.filter_has_phone')),
+                Forms\Components\Select::make('filters.has_phone')
+                    ->label(__('playbooks.filter_has_phone'))
+                    ->options([
+                        '' => __('prospecting.any'),
+                        '1' => __('prospecting.yes'),
+                        '0' => __('prospecting.no'),
+                    ])
+                    ->default($filters['has_phone'] ?? null),
 
                 Forms\Components\TextInput::make('filters.rating_min')
                     ->label(__('playbooks.filter_rating_min'))
                     ->numeric()
                     ->minValue(0)
                     ->maxValue(5)
-                    ->step(0.1),
+                    ->step(0.1)
+                    ->default($filters['rating_min'] ?? null),
 
                 Forms\Components\TextInput::make('filters.rating_max')
                     ->label(__('playbooks.filter_rating_max'))
                     ->numeric()
                     ->minValue(0)
                     ->maxValue(5)
-                    ->step(0.1),
+                    ->step(0.1)
+                    ->default($filters['rating_max'] ?? null),
+
+                Forms\Components\TextInput::make('filters.review_count_min')
+                    ->label(__('playbooks.filter_review_count_min'))
+                    ->numeric()
+                    ->minValue(0)
+                    ->default($filters['review_count_min'] ?? null),
+
+                Forms\Components\TextInput::make('filters.review_count_max')
+                    ->label(__('playbooks.filter_review_count_max'))
+                    ->numeric()
+                    ->minValue(0)
+                    ->default($filters['review_count_max'] ?? null),
 
                 Forms\Components\Select::make('filters.categories')
                     ->label(__('playbooks.filter_categories'))
@@ -103,7 +139,8 @@ class PlaybookResource extends Resource
                     ->getSearchResultsUsing(BusinessCategoryOptions::search(...))
                     ->multiple()
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->default($filters['categories'] ?? []),
 
                 Forms\Components\Select::make('filters.tags')
                     ->label(__('playbooks.filter_tags'))

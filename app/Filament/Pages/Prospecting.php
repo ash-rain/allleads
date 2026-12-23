@@ -181,7 +181,9 @@ class Prospecting extends Page implements HasForms
                 ->afterStateUpdated(fn (mixed $state) => $this->populateFiltersFromPlaybook(
                     filled($state) ? (int) $state : null,
                 ))
-                ->createOptionForm(PlaybookResource::getFormSchema())
+                ->createOptionForm(fn (): array => PlaybookResource::getFormSchema(
+                    $this->playbookCreateDefaults(),
+                ))
                 ->createOptionUsing(fn (array $data): int => Playbook::create([
                     ...$data,
                     'business_id' => filament()->getTenant()->getKey(),
@@ -338,14 +340,44 @@ class Prospecting extends Page implements HasForms
         $this->max_rating = is_numeric($filters['rating_max'] ?? null)
             ? (float) $filters['rating_max']
             : null;
-        $this->min_reviews = null;
-        $this->max_reviews = null;
-        $this->has_website = ! empty($filters['no_website']) ? 0 : null;
-        $this->has_phone = ($filters['has_phone'] ?? null) === true ? 1 : null;
-        $this->has_email = ($filters['has_email'] ?? null) === true ? 1 : null;
+        $hasWebsite = $filters['has_website']
+            ?? (! empty($filters['no_website']) ? false : null);
+        $this->has_website = is_bool($hasWebsite) ? (int) $hasWebsite : null;
+        $this->has_phone = is_bool($filters['has_phone'] ?? null)
+            ? (int) $filters['has_phone']
+            : null;
+        $this->has_email = is_bool($filters['has_email'] ?? null)
+            ? (int) $filters['has_email']
+            : null;
         if (is_array($filters['categories'] ?? null)) {
             $this->search_queries = array_values($filters['categories']);
         }
+        $this->min_reviews = is_numeric($filters['review_count_min'] ?? null)
+            ? (int) $filters['review_count_min']
+            : null;
+        $this->max_reviews = is_numeric($filters['review_count_max'] ?? null)
+            ? (int) $filters['review_count_max']
+            : null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function playbookCreateDefaults(): array
+    {
+        return [
+            'is_active' => true,
+            'filters' => [
+                'has_website' => $this->has_website !== null ? (bool) $this->has_website : null,
+                'has_phone' => $this->has_phone !== null ? (bool) $this->has_phone : null,
+                'has_email' => $this->has_email !== null ? (bool) $this->has_email : null,
+                'rating_min' => $this->min_rating,
+                'rating_max' => $this->max_rating,
+                'review_count_min' => $this->min_reviews,
+                'review_count_max' => $this->max_reviews,
+                'categories' => array_values($this->search_queries),
+            ],
+        ];
     }
 
     /**
@@ -488,7 +520,8 @@ class Prospecting extends Page implements HasForms
         }
 
         $query = $session->results()
-            ->where('status', ProspectingResult::STATUS_NEW);
+            ->where('status', ProspectingResult::STATUS_NEW)
+            ->getQuery();
 
         if ($additionalQuery) {
             $additionalQuery($query);

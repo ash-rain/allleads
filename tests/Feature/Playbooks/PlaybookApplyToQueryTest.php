@@ -88,6 +88,54 @@ it('applies playbook contact filters to prospecting results', function (): void 
     expect($ids->all())->toBe([$matching->id]);
 });
 
+it('applies playbook filters to a session relationship query', function (): void {
+    $session = ProspectingSession::factory()->completed()->create();
+    $otherSession = ProspectingSession::factory()->completed()->create();
+    $matching = ProspectingResult::factory()->forSession($session)->create([
+        'website' => null,
+    ]);
+    ProspectingResult::factory()->forSession($otherSession)->create([
+        'website' => null,
+    ]);
+    ProspectingResult::factory()->forSession($session)->create([
+        'website' => 'https://example.com',
+    ]);
+    $playbook = Playbook::factory()->withFilters(['has_website' => false])->create();
+    $query = $session->results()
+        ->where('status', ProspectingResult::STATUS_NEW)
+        ->getQuery();
+
+    $playbook->applyToProspectingQuery($query);
+
+    expect($query->pluck('id')->all())->toBe([$matching->id]);
+});
+
+it('applies negative contact filters to prospecting results', function (): void {
+    $session = ProspectingSession::factory()->completed()->create();
+    $matching = ProspectingResult::factory()->forSession($session)->create([
+        'website' => null,
+        'phone' => null,
+        'phone_numbers' => null,
+        'email' => null,
+        'email_addresses' => null,
+    ]);
+    ProspectingResult::factory()->forSession($session)->create([
+        'phone' => null,
+        'phone_numbers' => ['+359 2 955 3436'],
+    ]);
+    $playbook = Playbook::factory()->withFilters([
+        'has_website' => false,
+        'has_phone' => false,
+        'has_email' => false,
+    ])->create();
+
+    $ids = $playbook->applyToProspectingQuery(
+        ProspectingResult::where('prospecting_session_id', $session->id),
+    )->pluck('id');
+
+    expect($ids->all())->toBe([$matching->id]);
+});
+
 it('has_phone filter returns leads with a phone number', function (): void {
     $business = Business::factory()->create();
     $hasPhone = Lead::factory()->create(['business_id' => $business->id, 'phone' => '+359888123456']);

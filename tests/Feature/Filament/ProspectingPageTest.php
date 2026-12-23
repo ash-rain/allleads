@@ -246,7 +246,7 @@ it('creates and selects a playbook from the discovery dropdown', function (): vo
             [
                 'name' => 'Dental outreach',
                 'filters' => [
-                    'no_website' => true,
+                    'has_website' => false,
                     'rating_min' => 4.5,
                     'categories' => ['Dentist'],
                 ],
@@ -263,6 +263,38 @@ it('creates and selects a playbook from the discovery dropdown', function (): vo
     $playbook = Playbook::where('name', 'Dental outreach')->sole();
 
     expect($playbook->business_id)->toBe($business->id);
+});
+
+it('prefills a new playbook with the current discovery criteria', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->set('search_queries', ['restaurant', 'hotel'])
+        ->set('min_rating', 4.2)
+        ->set('max_rating', 4.8)
+        ->set('min_reviews', 20)
+        ->set('max_reviews', 100)
+        ->set('has_website', 0)
+        ->set('has_phone', 1)
+        ->set('has_email', 1)
+        ->mountFormComponentAction(
+            'selectedPlaybookId',
+            'createOption',
+            formName: 'searchForm',
+        )
+        ->assertFormComponentActionDataSet([
+            'filters.categories' => ['restaurant', 'hotel'],
+            'filters.rating_min' => 4.2,
+            'filters.rating_max' => 4.8,
+            'filters.review_count_min' => 20,
+            'filters.review_count_max' => 100,
+            'filters.has_website' => false,
+            'filters.has_phone' => true,
+            'filters.has_email' => true,
+        ]);
 });
 
 it('starts a prospecting search with manual filters', function (): void {
