@@ -55,6 +55,10 @@ it('includes prospect analysis in prompt when completed', function (): void {
 
     expect($instructions)->toContain('Missing modern website')
         ->toContain('Lead with ROI of a new site')
+        ->toContain('Use this completed prospect analysis as the primary basis for the email angle.')
+        ->toContain('Make the opportunity the central reason for reaching out')
+        ->toContain('Follow the outreach strategy for the positioning, opening approach, and suggested next step.')
+        ->toContain('its opportunity and outreach strategy take precedence over generic profile and opener guidance')
         ->not->toContain('prospect_score');
 });
 
@@ -77,7 +81,9 @@ it('includes prospect analysis for lower personalisation levels', function (): v
     ))->instructions();
 
     expect($instructions)->toContain('The current website is outdated.')
-        ->toContain('Lead with a website audit.');
+        ->toContain('Lead with a website audit.')
+        ->toContain('Make the opportunity the central reason for reaching out')
+        ->toContain('Follow the outreach strategy');
 });
 
 it('includes prospect analysis for low personalisation', function (): void {
@@ -94,6 +100,27 @@ it('includes prospect analysis for low personalisation', function (): void {
     ))->instructions();
 
     expect($instructions)->toContain('The current website is outdated.');
+});
+
+it('uses prospect analysis guidance with a custom system prompt', function (): void {
+    $lead = Lead::factory()->create();
+    LeadProspectAnalysis::create([
+        'lead_id' => $lead->id,
+        'status' => LeadProspectAnalysis::STATUS_COMPLETED,
+        'result' => [
+            'opportunity' => 'Manual reporting is slowing the team down.',
+            'outreach_strategy' => 'Ask how they currently track sales performance.',
+        ],
+    ]);
+
+    $instructions = (new ColdEmailAgent(
+        $lead,
+        new AiSetting(['custom_system_prompt' => 'Write a concise email for {lead_name}.']),
+    ))->instructions();
+
+    expect($instructions)->toContain('Write a concise email for')
+        ->toContain('Make the opportunity the central reason for reaching out')
+        ->toContain('Follow the outreach strategy');
 });
 
 it('does not include incomplete prospect analysis for high personalisation', function (): void {

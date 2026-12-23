@@ -61,7 +61,7 @@ class ColdEmailAgent implements Agent, HasStructuredOutput, HasTools
 
         $personGuide = match ($personalisation) {
             'high' => 'Weave in at least 2 specific details from the business profile (name, category, rating, location, website) to show deep research.',
-            'low' => 'Keep the message brief and generic — no business-specific details.',
+            'low' => 'Keep the message brief and limited to essential details; when prospect research is available, use its opportunity and outreach strategy instead of adding unrelated profile facts.',
             default => 'Reference the business name and category naturally.',
         };
 
@@ -90,6 +90,7 @@ You are an expert cold email copywriter representing the business above. Write c
 Language: {$language}. Tone: {$tone}. Length: {$lengthGuide}. Personalisation: {$personGuide}.
 Opener style: {$openerGuide}.
 {$includeText}
+When prospect research is provided, its opportunity and outreach strategy take precedence over generic profile and opener guidance.
 Start your response with "Subject: [your subject]" on the first line, then a blank line, then the email body. Do NOT add placeholder text like [Name] — use the actual data provided.
 PROMPT;
     }
@@ -103,12 +104,14 @@ PROMPT;
         }
 
         $labels = [
-            'company_fit' => 'Company fit',
             'opportunity' => 'Opportunity',
-            'competitive_intel' => 'Competitive context',
             'outreach_strategy' => 'Outreach strategy',
+            'company_fit' => 'Company fit',
+            'contact_intel' => 'Contact intelligence',
+            'competitive_intel' => 'Competitive context',
         ];
         $lines = [];
+        $instructions = ['Use this completed prospect analysis as the primary basis for the email angle.'];
 
         foreach ($labels as $key => $label) {
             $value = $analysis->result[$key] ?? null;
@@ -118,9 +121,23 @@ PROMPT;
             }
         }
 
-        return $lines
-            ? "Prospect research for personalization (use as guidance, not verbatim):\n".implode("\n", $lines)
-            : '';
+        if (! $lines) {
+            return '';
+        }
+
+        if (isset($analysis->result['opportunity']) && is_string($analysis->result['opportunity']) && trim($analysis->result['opportunity']) !== '') {
+            $instructions[] = 'Make the opportunity the central reason for reaching out and connect it to a concrete benefit.';
+        }
+
+        if (isset($analysis->result['outreach_strategy']) && is_string($analysis->result['outreach_strategy']) && trim($analysis->result['outreach_strategy']) !== '') {
+            $instructions[] = 'Follow the outreach strategy for the positioning, opening approach, and suggested next step.';
+        }
+
+        $instructions[] = 'Adapt the research into natural language; do not copy it verbatim.';
+
+        return "Completed prospect analysis:\n"
+            .implode("\n", $lines)
+            ."\n\nHow to use this analysis: ".implode(' ', $instructions);
     }
 
     public function tools(): iterable
