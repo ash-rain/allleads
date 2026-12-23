@@ -71,16 +71,24 @@
                                         {{ $session->status }}
                                     </x-filament::badge>
                                     <span class="text-sm text-gray-500">
-                                        {{ $session->visible_results_count }} {{ __('prospecting.results') }}
-                                        @if($session->filtered_results_count)
-                                            · {{ $session->filtered_results_count }} {{ __('prospecting.filtered_out') }}
+                                        @if($session->status !== 'failed')
+                                            {{ $session->visible_results_count }} {{ __('prospecting.results') }}
+                                            @if($session->filtered_results_count)
+                                                · {{ $session->filtered_results_count }} {{ __('prospecting.filtered_out') }}
+                                            @endif
+                                            · {{ $session->imported_count }} {{ __('prospecting.imported') }}
                                         @endif
-                                        · {{ $session->imported_count }} {{ __('prospecting.imported') }}
                                     </span>
                                     <span class="text-xs text-gray-400">{{ $session->created_at->diffForHumans() }}</span>
                                 </div>
                             </div>
                         @endforeach
+
+                        <x-filament::pagination
+                            :paginator="$recentSessions"
+                            current-page-option-property="searchesPerPage"
+                            :page-options="[5, 10, 25, 50]"
+                        />
                     </div>
                 </x-filament::section>
             @endif
@@ -107,12 +115,14 @@
                                 "{{ $session->search_query }}" {{ __('prospecting.in_territory', ['territory' => $session->territory->name]) }}
                             </h3>
                             <p class="text-sm text-gray-500 dark:text-gray-400">
-                                {{ $session->result_count }} {{ __('prospecting.results_found') }}
-                                @if($session->dismissed_count)
-                                    · {{ $session->dismissed_count }} {{ __('prospecting.filtered_out') }}
-                                @endif
-                                @if($session->sources_used)
-                                    · {{ __('prospecting.sources') }}: {{ implode(', ', $session->sources_used) }}
+                                @if($session->status !== 'failed')
+                                    {{ $session->result_count }} {{ __('prospecting.results_found') }}
+                                    @if($session->dismissed_count)
+                                        · {{ $session->dismissed_count }} {{ __('prospecting.filtered_out') }}
+                                    @endif
+                                    @if($session->sources_used)
+                                        · {{ __('prospecting.sources') }}: {{ implode(', ', $session->sources_used) }}
+                                    @endif
                                 @endif
                             </p>
                         </div>
@@ -138,6 +148,20 @@
                             </p>
                         </div>
                     </div>
+                @elseif($session->status === 'failed')
+                    <x-filament::section>
+                        <div class="py-8 text-center">
+                            <x-heroicon-o-exclamation-triangle class="mx-auto h-12 w-12 text-red-400" />
+                            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                                {{ __('prospecting.search_failed') }}
+                            </h3>
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                {{ filled($session->error_message)
+                                    ? __('prospecting.search_failed_description', ['reason' => $session->error_message])
+                                    : __('prospecting.search_failed_without_reason') }}
+                            </p>
+                        </div>
+                    </x-filament::section>
                 @elseif($session->isCompleted() && $results->isNotEmpty())
                     {{-- Split Panel: Map + Results List --}}
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -277,6 +301,7 @@
                                                             {{ $signal }}
                                                         </x-filament::badge>
                                                     @endforeach
+
                                                 </div>
                                             @endif
                                         </div>

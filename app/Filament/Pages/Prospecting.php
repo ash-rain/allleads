@@ -20,13 +20,15 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\WithPagination;
 
 class Prospecting extends Page implements HasForms
 {
-    use HasPlaybooks, InteractsWithForms;
+    use HasPlaybooks, InteractsWithForms, WithPagination;
 
     protected static ?int $navigationSort = 1;
 
@@ -77,6 +79,8 @@ class Prospecting extends Page implements HasForms
 
     public string $activeTab = 'discover';
 
+    public int $searchesPerPage = 5;
+
     // ─── Import Form State ───────────────────────────────────────────────────
     public ?int $assign_to = null;
 
@@ -85,6 +89,11 @@ class Prospecting extends Page implements HasForms
     public function getTitle(): string
     {
         return static::$title ?? __('prospecting.discover_leads');
+    }
+
+    public function mount(): void
+    {
+        $this->territory_id ??= $this->mostRecentTerritoryId();
     }
 
     protected function getForms(): array
@@ -101,6 +110,11 @@ class Prospecting extends Page implements HasForms
         $this->activeTab = $tab;
     }
 
+    public function updatedSearchesPerPage(): void
+    {
+        $this->resetPage('searchesPage');
+    }
+
     // ─── Search Form ─────────────────────────────────────────────────────────
 
     public function searchForm(Schema $form): Schema
@@ -110,6 +124,7 @@ class Prospecting extends Page implements HasForms
                 ->label(__('prospecting.territory'))
                 ->options(fn () => Territory::where('business_id', filament()->getTenant()->getKey())
                     ->pluck('name', 'id'))
+                ->default(fn (): ?int => $this->mostRecentTerritoryId())
                 ->searchable()
                 ->required()
                 ->createOptionForm([
@@ -317,6 +332,7 @@ class Prospecting extends Page implements HasForms
 
         $this->activeSessionId = $session->id;
         $this->activeTab = 'results';
+        $this->resetPage('searchesPage');
 
         RunProspectingSearchJob::dispatch($session->id);
 
@@ -392,6 +408,7 @@ class Prospecting extends Page implements HasForms
         $session->refreshCounts();
         $this->activeSessionId = $session->id;
         $this->activeTab = 'results';
+        $this->resetPage('searchesPage');
         $this->selectedResultIds = $session->results()
             ->where('status', ProspectingResult::STATUS_SELECTED)
             ->pluck('id')
@@ -607,7 +624,7 @@ class Prospecting extends Page implements HasForms
             ->find($resultId);
     }
 
-    public function getRecentSessions(): Collection
+    public function getRecentSessions(): LengthAwarePaginator
     {
         return ProspectingSession::with('territory')
             ->withCount([
@@ -618,8 +635,14 @@ class Prospecting extends Page implements HasForms
             ])
             ->where('business_id', filament()->getTenant()->getKey())
             ->orderByDesc('created_at')
-            ->limit(10)
-            ->get();
+            ->paginate($this->searchesPerPage, pageName: 'searchesPage');
+    }
+
+    private function mostRecentTerritoryId(): ?int
+    {
+        return Territory::where('business_id', filament()->getTenant()->getKey())
+            ->latest()
+            ->value('id');
     }
 
     public function getUserOptions(): array

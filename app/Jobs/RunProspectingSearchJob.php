@@ -29,7 +29,10 @@ class RunProspectingSearchJob implements ShouldQueue
     {
         $session = ProspectingSession::with('territory')->findOrFail($this->sessionId);
 
-        $session->update(['status' => ProspectingSession::STATUS_SEARCHING]);
+        $session->update([
+            'status' => ProspectingSession::STATUS_SEARCHING,
+            'error_message' => null,
+        ]);
 
         try {
             $criteria = ProspectingSearchCriteria::fromSession($session);
@@ -52,7 +55,22 @@ class RunProspectingSearchJob implements ShouldQueue
                     ? ProspectingResult::STATUS_DUPLICATE
                     : ProspectingResult::STATUS_NEW;
 
-                ProspectingResult::create($resultData);
+                $identity = [
+                    'prospecting_session_id' => $session->id,
+                    'source' => $resultData['source'],
+                ];
+
+                if (filled($resultData['source_id'])) {
+                    $identity['source_id'] = $resultData['source_id'];
+                } else {
+                    $identity += [
+                        'title' => $resultData['title'],
+                        'latitude' => $resultData['latitude'],
+                        'longitude' => $resultData['longitude'],
+                    ];
+                }
+
+                ProspectingResult::updateOrCreate($identity, $resultData);
             }
 
             // Apply post-search filters from the session
@@ -71,7 +89,14 @@ class RunProspectingSearchJob implements ShouldQueue
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            $session->update(['status' => ProspectingSession::STATUS_FAILED]);
+            $session->update([
+                'status' => ProspectingSession::STATUS_FAILED,
+                'error_message' => $e->getMessage(),
+                'result_count' => 0,
+                'imported_count' => 0,
+                'dismissed_count' => 0,
+            ]);
+            $session->results()->delete();
 
             throw $e;
         }
@@ -167,6 +192,13 @@ class RunProspectingSearchJob implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         $session = ProspectingSession::find($this->sessionId);
-        $session?->update(['status' => ProspectingSession::STATUS_FAILED]);
+        $session?->update([
+            'status' => ProspectingSession::STATUS_FAILED,
+            'error_message' => $exception->getMessage(),
+            'result_count' => 0,
+            'imported_count' => 0,
+            'dismissed_count' => 0,
+        ]);
+        $session?->results()->delete();
     }
 }

@@ -108,6 +108,35 @@ it('returns signal descriptions', function (): void {
     expect($descriptions)->toContain('Already a lead');
 });
 
+it('allows the same external place in different prospecting sessions', function (): void {
+    $territory = Territory::factory()->forBusiness($this->business)->create();
+    $firstSession = ProspectingSession::factory()->forTerritory($territory)->create();
+    $secondSession = ProspectingSession::factory()->forTerritory($territory)->create();
+
+    $attributes = [
+        'source' => 'osm',
+        'source_id' => 'node/5029318769',
+    ];
+
+    ProspectingResult::factory()->forSession($firstSession)->create($attributes);
+    ProspectingResult::factory()->forSession($secondSession)->create($attributes);
+
+    expect(ProspectingResult::where($attributes)->count())->toBe(2);
+});
+
+it('prevents duplicate external places within one prospecting session', function (): void {
+    $session = ProspectingSession::factory()->create();
+    $attributes = [
+        'source' => 'osm',
+        'source_id' => 'node/5029318769',
+    ];
+
+    ProspectingResult::factory()->forSession($session)->create($attributes);
+
+    expect(fn () => ProspectingResult::factory()->forSession($session)->create($attributes))
+        ->toThrow(QueryException::class);
+});
+
 it('tracks selection status transitions', function (): void {
     $result = ProspectingResult::factory()->create();
 

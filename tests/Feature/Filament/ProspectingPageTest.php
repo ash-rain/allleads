@@ -14,6 +14,24 @@ use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
+it('selects the most recent territory by default', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Territory::factory()
+        ->forBusiness($business)
+        ->createdBy($admin)
+        ->create(['created_at' => now()->subDay()]);
+    $newestTerritory = Territory::factory()
+        ->forBusiness($business)
+        ->createdBy($admin)
+        ->create(['created_at' => now()]);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->assertSet('territory_id', $newestTerritory->id);
+});
+
 it('separates discovery from recent search results and switches after submitting', function (): void {
     Queue::fake();
 
@@ -244,6 +262,48 @@ it('reconciles filtered result counts when loading a session', function (): void
     expect($session->fresh())
         ->result_count->toBe(0)
         ->dismissed_count->toBe(3);
+});
+
+it('paginates recent searches and shows failed search reasons without result counts', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create(['created_by' => $admin->id]);
+    ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->count(6)
+        ->create(['created_by' => $admin->id]);
+    $failedSession = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->create([
+            'created_by' => $admin->id,
+            'status' => ProspectingSession::STATUS_FAILED,
+            'error_message' => 'The provider timed out.',
+            'result_count' => 1,
+        ]);
+    Filament::setTenant($business);
+
+    $component = Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('setTab', 'results');
+
+    expect($component->instance()->getRecentSessions())->toHaveCount(5);
+
+    $component
+        ->set('searchesPerPage', 10)
+        ->assertSet('searchesPerPage', 10);
+
+    expect($component->instance()->getRecentSessions())->toHaveCount(8);
+
+    $component
+        ->call('loadSession', $failedSession->id)
+        ->assertSee(__('prospecting.search_failed'))
+        ->assertSee('The provider timed out.')
+        ->assertDontSee('1 '.__('prospecting.results_found'));
 });
 
 it('shows contact and website details for prospecting results', function (): void {

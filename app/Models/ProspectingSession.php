@@ -27,6 +27,7 @@ class ProspectingSession extends Model
         'search_query',
         'filters',
         'status',
+        'error_message',
         'sources_used',
         'result_count',
         'imported_count',
