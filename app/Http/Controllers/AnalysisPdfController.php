@@ -27,7 +27,7 @@ class AnalysisPdfController extends Controller
         $pdf = Pdf::loadView("pdf.{$type}-analysis", [
             'lead' => $lead,
             'analysis' => $analysis,
-        ]);
+        ])->setPaper('a4');
 
         $filename = str($lead->title)->slug()->append('-'.$type.'-analysis.pdf')->toString();
 
@@ -57,7 +57,7 @@ class AnalysisPdfController extends Controller
         $pdf = Pdf::loadView("pdf.{$type}-analysis", [
             'lead' => null,
             'analysis' => $analysis,
-        ]);
+        ])->setPaper('a4');
 
         $subject = $type === 'trend'
             ? str($analysis->topic)->slug()->toString()

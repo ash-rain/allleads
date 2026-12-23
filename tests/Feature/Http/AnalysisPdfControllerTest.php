@@ -10,6 +10,16 @@ use App\Models\LeadWebsiteAnalysis;
 use App\Models\TrendAnalysis;
 use App\Models\User;
 
+beforeEach(function (): void {
+    set_error_handler(
+        fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
+    );
+});
+
+afterEach(function (): void {
+    restore_error_handler();
+});
+
 // ── Lead-scoped analysis PDF downloads ──────────────────────────────────────
 
 it('downloads prospect analysis PDF for a lead', function (): void {

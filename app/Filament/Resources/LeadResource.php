@@ -223,7 +223,7 @@ class LeadResource extends Resource
                     ->sortable(query: function (Builder $query, string $direction): Builder {
                         return $query->orderBy(
                             DB::table('lead_prospect_analyses')
-                                ->selectRaw("json_extract(result, '$.prospect_score')")
+                                ->selectRaw(self::jsonScoreExpression('prospect_score'))
                                 ->whereColumn('lead_id', 'leads.id')
                                 ->limit(1),
                             $direction
@@ -255,7 +255,7 @@ class LeadResource extends Resource
                     ->sortable(query: function (Builder $query, string $direction): Builder {
                         return $query->orderBy(
                             DB::table('lead_website_analyses')
-                                ->selectRaw("json_extract(result, '$.overall_score')")
+                                ->selectRaw(self::jsonScoreExpression('overall_score'))
                                 ->whereColumn('lead_id', 'leads.id')
                                 ->limit(1),
                             $direction
@@ -286,7 +286,7 @@ class LeadResource extends Resource
                     ->sortable(query: function (Builder $query, string $direction): Builder {
                         return $query->orderBy(
                             DB::table('lead_trend_analyses')
-                                ->selectRaw("json_extract(result, '$.relevance_score')")
+                                ->selectRaw(self::jsonScoreExpression('relevance_score'))
                                 ->whereColumn('lead_id', 'leads.id')
                                 ->limit(1),
                             $direction
@@ -317,7 +317,7 @@ class LeadResource extends Resource
                     ->sortable(query: function (Builder $query, string $direction): Builder {
                         return $query->orderBy(
                             DB::table('lead_geo_analyses')
-                                ->selectRaw("json_extract(result, '$.geo_score')")
+                                ->selectRaw(self::jsonScoreExpression('geo_score'))
                                 ->whereColumn('lead_id', 'leads.id')
                                 ->limit(1),
                             $direction
@@ -391,17 +391,23 @@ class LeadResource extends Resource
                     })
                     ->url(fn (Lead $record) => IntelligenceDashboard::getUrl(['lead' => $record->id]))
                     ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $prospect = self::jsonScoreExpression('prospect_score');
+                        $website = self::jsonScoreExpression('overall_score');
+                        $trend = self::jsonScoreExpression('relevance_score');
+                        $geo = self::jsonScoreExpression('geo_score');
+                        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
                         return $query->orderByRaw("
                             (
-                                COALESCE((SELECT json_extract(result, '$.prospect_score') FROM lead_prospect_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
-                                COALESCE((SELECT json_extract(result, '$.overall_score') FROM lead_website_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
-                                COALESCE((SELECT json_extract(result, '$.relevance_score') FROM lead_trend_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
-                                COALESCE((SELECT json_extract(result, '$.geo_score') FROM lead_geo_analyses WHERE lead_id = leads.id LIMIT 1), 0)
+                                COALESCE((SELECT {$prospect} FROM lead_prospect_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
+                                COALESCE((SELECT {$website} FROM lead_website_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
+                                COALESCE((SELECT {$trend} FROM lead_trend_analyses WHERE lead_id = leads.id LIMIT 1), 0) +
+                                COALESCE((SELECT {$geo} FROM lead_geo_analyses WHERE lead_id = leads.id LIMIT 1), 0)
                             ) / NULLIF(
-                                (CASE WHEN (SELECT result FROM lead_prospect_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
-                                (CASE WHEN (SELECT result FROM lead_website_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
-                                (CASE WHEN (SELECT result FROM lead_trend_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
-                                (CASE WHEN (SELECT result FROM lead_geo_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END),
+                                (CASE WHEN (SELECT {$prospect} FROM lead_prospect_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
+                                (CASE WHEN (SELECT {$website} FROM lead_website_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
+                                (CASE WHEN (SELECT {$trend} FROM lead_trend_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END) +
+                                (CASE WHEN (SELECT {$geo} FROM lead_geo_analyses WHERE lead_id = leads.id LIMIT 1) IS NOT NULL THEN 1 ELSE 0 END),
                                 0
                             ) {$direction}
                         ");
@@ -773,5 +779,14 @@ class LeadResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with(['tags', 'assignee', 'prospectAnalysis', 'websiteAnalysis', 'trendAnalysis', 'geoAnalysis']);
+    }
+
+    private static function jsonScoreExpression(string $key): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'pgsql' => "(result::jsonb ->> '{$key}')::numeric",
+            'mysql' => "CAST(JSON_UNQUOTE(JSON_EXTRACT(result, '$.{$key}')) AS DECIMAL(10, 2))",
+            default => "CAST(json_extract(result, '$.{$key}') AS NUMERIC)",
+        };
     }
 }

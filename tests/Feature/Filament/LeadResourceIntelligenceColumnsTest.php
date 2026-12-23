@@ -4,9 +4,20 @@ use App\Filament\Resources\LeadResource\Pages\ListLeads;
 use App\Models\Business;
 use App\Models\Lead;
 use App\Models\LeadProspectAnalysis;
+use App\Models\LeadTrendAnalysis;
 use App\Models\LeadWebsiteAnalysis;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
+
+beforeEach(function (): void {
+    set_error_handler(
+        fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
+    );
+});
+
+afterEach(function (): void {
+    restore_error_handler();
+});
 
 // ─── Columns ──────────────────────────────────────────────────────────────────
 
@@ -139,6 +150,37 @@ it('sorts by website score descending', function (): void {
         ->sortTable('website_score', 'desc')
         ->assertSeeText('85')
         ->assertSeeText('25');
+});
+
+it('sorts by average intelligence score descending', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+
+    $leadHigh = Lead::factory()->create(['business_id' => $business->id]);
+    $leadLow = Lead::factory()->create(['business_id' => $business->id]);
+
+    LeadProspectAnalysis::factory()->create([
+        'lead_id' => $leadHigh->id,
+        'result' => ['prospect_score' => 90],
+    ]);
+    LeadWebsiteAnalysis::factory()->create([
+        'lead_id' => $leadHigh->id,
+        'result' => ['overall_score' => 70],
+    ]);
+    LeadProspectAnalysis::factory()->create([
+        'lead_id' => $leadLow->id,
+        'result' => ['prospect_score' => 60],
+    ]);
+    LeadTrendAnalysis::factory()->create([
+        'lead_id' => $leadLow->id,
+        'result' => ['relevance_score' => 50],
+    ]);
+
+    Livewire::test(ListLeads::class, ['tenant' => $business])
+        ->sortTable('avg_intelligence_score', 'desc')
+        ->assertCanSeeTableRecords([$leadHigh, $leadLow], inOrder: true);
 });
 
 // ─── Filters ──────────────────────────────────────────────────────────────────

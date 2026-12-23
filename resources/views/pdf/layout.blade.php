@@ -6,10 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title }}</title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 16mm 20mm 16mm;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html {
+            width: 100%;
+            background: #fff;
         }
 
         body {
@@ -17,13 +27,14 @@
             font-size: 12px;
             color: #1f2937;
             background: #fff;
-            line-height: 1.5;
+            line-height: 1.55;
+            padding: 12mm 14mm 0 14mm;
         }
 
         .page-header {
-            border-bottom: 2px solid #e5e7eb;
-            padding-bottom: 12px;
-            margin-bottom: 20px;
+            border-bottom: 3px solid #1e5a96;
+            padding: 0 0 14px 0;
+            margin: 0 0 20px 0;
         }
 
         .page-header .app-name {
@@ -35,7 +46,7 @@
         }
 
         .page-header h1 {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
             color: #111827;
         }
@@ -46,13 +57,26 @@
             margin-top: 2px;
         }
 
+        .report-kicker {
+            display: inline-block;
+            padding: 3px 8px;
+            margin-bottom: 7px;
+            border-radius: 4px;
+            background: #eff6ff;
+            color: #1e5a96;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
         .page-footer {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: -13mm;
+            left: 14mm;
+            right: 14mm;
             border-top: 1px solid #e5e7eb;
-            padding: 6px 20px;
+            padding: 7px 0 0 0;
             font-size: 9px;
             color: #9ca3af;
             display: table;
@@ -70,15 +94,17 @@
         }
 
         .content {
-            padding: 0 0 40px 0;
+            padding: 0;
         }
 
         .section {
             border: 1px solid #e5e7eb;
-            border-radius: 6px;
+            border-left-width: 3px;
+            border-radius: 5px;
             padding: 12px 14px;
-            margin-bottom: 12px;
+            margin: 0 0 14px 0;
             background: #fff;
+            page-break-inside: avoid;
         }
 
         .section-title {
@@ -98,6 +124,7 @@
 
         .section-green {
             border-color: #bbf7d0;
+            border-left-color: #16a34a;
             background: #f0fdf4;
         }
 
@@ -107,6 +134,7 @@
 
         .section-blue {
             border-color: #bfdbfe;
+            border-left-color: #2563eb;
             background: #eff6ff;
         }
 
@@ -116,6 +144,7 @@
 
         .section-orange {
             border-color: #fed7aa;
+            border-left-color: #ea580c;
             background: #fff7ed;
         }
 
@@ -125,6 +154,7 @@
 
         .section-amber {
             border-color: #fde68a;
+            border-left-color: #d97706;
             background: #fffbeb;
         }
 
@@ -134,6 +164,7 @@
 
         .section-purple {
             border-color: #ddd6fe;
+            border-left-color: #7c3aed;
             background: #faf5ff;
         }
 
@@ -230,7 +261,8 @@
             width: 100%;
             border-collapse: separate;
             border-spacing: 8px 0;
-            margin-bottom: 12px;
+            margin: 0 0 14px 0;
+            page-break-inside: avoid;
         }
 
         .two-col .col {
@@ -253,7 +285,7 @@
 
         table.source-table th {
             background: #f9fafb;
-            padding: 4px 6px;
+            padding: 6px 7px;
             text-align: left;
             font-weight: 600;
             color: #374151;
@@ -261,7 +293,7 @@
         }
 
         table.source-table td {
-            padding: 4px 6px;
+            padding: 6px 7px;
             border-bottom: 1px solid #f3f4f6;
             color: #374151;
         }
@@ -335,17 +367,47 @@
         .tags .badge {
             margin-right: 3px;
         }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tr,
+        .badge,
+        .score-badge {
+            page-break-inside: avoid;
+        }
+
+        p,
+        li {
+            orphans: 2;
+            widows: 2;
+        }
+
+        .report-summary {
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #dbeafe;
+            background: #f8fbff;
+        }
+
+        .page-number::after {
+            content: counter(page);
+        }
     </style>
 </head>
 
 <body>
     <div class="page-footer">
         <div class="footer-left">{{ config('app.name') }}</div>
-        <div class="footer-right">Generated {{ now()->format('d M Y') }}</div>
+        <div class="footer-right">
+            Generated {{ now()->format('d M Y') }} · Page <span class="page-number"></span>
+        </div>
     </div>
 
     <div class="page-header">
-        <div class="app-name">{{ config('app.name') }} · Analysis Report</div>
+        <div class="report-kicker">Analysis Report</div>
+        <div class="app-name">{{ config('app.name') }}</div>
         <h1>{{ $title }}</h1>
         @if (!empty($subtitle))
             <div class="subtitle">{{ $subtitle }}</div>
