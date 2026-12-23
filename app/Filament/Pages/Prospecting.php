@@ -99,7 +99,7 @@ class Prospecting extends Page implements HasForms
 
     protected function getForms(): array
     {
-        return ['searchForm'];
+        return ['searchForm', 'importForm'];
     }
 
     public function setTab(string $tab): void
@@ -243,6 +243,27 @@ class Prospecting extends Page implements HasForms
                         ]),
 
                 ]),
+        ]);
+    }
+
+    public function importForm(Schema $form): Schema
+    {
+        return $form->schema([
+            Forms\Components\Select::make('tag_ids')
+                ->label(__('prospecting.tags'))
+                ->multiple()
+                ->searchable()
+                ->preload()
+                ->options(fn (): array => $this->getTagOptions())
+                ->createOptionForm([
+                    Forms\Components\TextInput::make('name')
+                        ->required()
+                        ->maxLength(255),
+                    Forms\Components\ColorPicker::make('color')
+                        ->default('#6b7280')
+                        ->required(),
+                ])
+                ->createOptionUsing(fn (array $data): int => PlaybookResource::createTag($data)),
         ]);
     }
 
@@ -557,6 +578,19 @@ class Prospecting extends Page implements HasForms
         if (empty($this->selectedResultIds) || ! $session) {
             return;
         }
+
+        $businessId = (int) filament()->getTenant()->getKey();
+        $this->validate([
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => [
+                'integer',
+                Rule::exists('tags', 'id')->where(
+                    fn ($query) => $query
+                        ->whereNull('business_id')
+                        ->orWhere('business_id', $businessId),
+                ),
+            ],
+        ]);
 
         $resultIds = $session->results()
             ->whereIn('id', $this->selectedResultIds)

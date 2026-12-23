@@ -418,14 +418,7 @@
                 </select>
             </div>
 
-            <div>
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('prospecting.tags') }}</label>
-                <select wire:model="tag_ids" multiple class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 shadow-sm">
-                    @foreach($this->getTagOptions() as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
-            </div>
+            {{ $this->importForm }}
         </div>
 
         <x-slot name="footerActions">

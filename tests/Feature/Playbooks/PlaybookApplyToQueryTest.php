@@ -102,8 +102,7 @@ it('applies playbook filters to a session relationship query', function (): void
     ]);
     $playbook = Playbook::factory()->withFilters(['has_website' => false])->create();
     $query = $session->results()
-        ->where('status', ProspectingResult::STATUS_NEW)
-        ->getQuery();
+        ->where('status', ProspectingResult::STATUS_NEW);
 
     $playbook->applyToProspectingQuery($query);
 

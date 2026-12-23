@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /** @property array<string, mixed>|null $filters */
 class Playbook extends Model
@@ -116,7 +117,7 @@ class Playbook extends Model
         return $query;
     }
 
-    public function applyToProspectingQuery(Builder $query): Builder
+    public function applyToProspectingQuery(Builder|Relation $query): Builder|Relation
     {
         $filters = $this->filters ?? [];
 

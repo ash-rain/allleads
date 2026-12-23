@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\Playbook;
 use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
+use App\Models\Tag;
 use App\Models\Territory;
 use Database\Seeders\PlaybookSeeder;
 use Filament\Facades\Filament;
@@ -546,4 +547,29 @@ it('opens the import modal and dispatches only active session results', function
         fn (ImportProspectingResultsJob $job): bool => $job->sessionId === $session->id
             && $job->resultIds === [$result->id],
     );
+});
+
+it('creates a custom tag from the prospect import modal', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->callFormComponentAction(
+            'tag_ids',
+            'createOption',
+            [
+                'name' => 'Priority prospect',
+                'color' => '#dc2626',
+            ],
+            formName: 'importForm',
+        )
+        ->assertHasNoFormErrors(form: 'importForm')
+        ->assertSet('tag_ids', [Tag::where('name', 'Priority prospect')->value('id')]);
+
+    expect(Tag::where([
+        'name' => 'Priority prospect',
+        'business_id' => $business->id,
+    ])->exists())->toBeTrue();
 });
