@@ -68,6 +68,37 @@ it('uses per-business integration settings to enable prospecting sources', funct
     expect(collect($sources)->map->identifier()->all())->toBe(['foursquare', 'osm']);
 });
 
+it('searches every selected business category', function (): void {
+    config()->set('services.foursquare.api_key', 'platform-key');
+
+    Http::fake([
+        'https://api.foursquare.com/*' => Http::response(['results' => []]),
+        'https://overpass-primary.test/*' => Http::response(['elements' => []]),
+    ]);
+
+    config()->set('services.osm.endpoints', ['https://overpass-primary.test/api/interpreter']);
+
+    (new SourceManager)->search(
+        $this->business->fresh(),
+        new ProspectingSearchCriteria(
+            query: 'dentist',
+            latitude: 51.5,
+            longitude: -0.1,
+            radiusKm: 5,
+            queries: ['dentist', 'plumber'],
+        ),
+    );
+
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/')
+        && $request['query'] === 'dentist');
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.foursquare.com/')
+        && $request['query'] === 'plumber');
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://overpass-primary.test/api/interpreter'
+        && str_contains((string) $request['data'], '["amenity"="dentist"]'));
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://overpass-primary.test/api/interpreter'
+        && str_contains((string) $request['data'], '["craft"="plumber"]'));
+});
+
 it('honours disabled integrations', function (): void {
     config()->set('services.foursquare.api_key', 'platform-key');
 

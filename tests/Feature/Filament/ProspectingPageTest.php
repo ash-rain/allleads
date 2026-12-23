@@ -1,5 +1,6 @@
 <?php
 
+use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\Filament\Pages\Prospecting;
 use App\Jobs\ImportProspectingResultsJob;
 use App\Jobs\RunProspectingSearchJob;
@@ -9,9 +10,47 @@ use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
 use App\Models\Territory;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
+
+it('separates discovery from recent search results and switches after submitting', function (): void {
+    Queue::fake();
+
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()
+        ->forBusiness($business)
+        ->createdBy($admin)
+        ->create();
+    $recentSession = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create([
+            'created_by' => $admin->id,
+            'search_query' => 'Existing search',
+        ]);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->assertSet('activeTab', 'discover')
+        ->assertSee(__('prospecting.discover_tab'))
+        ->assertSee(__('prospecting.search_results_tab'))
+        ->assertSee(__('prospecting.new_search'))
+        ->assertDontSee($recentSession->search_query)
+        ->call('setTab', 'results')
+        ->assertSet('activeTab', 'results')
+        ->assertSee(__('prospecting.recent_sessions'))
+        ->assertSee($recentSession->search_query)
+        ->assertDontSee(__('prospecting.new_search'))
+        ->call('setTab', 'discover')
+        ->set('territory_id', $territory->id)
+        ->set('search_queries', ['New search', 'Second search'])
+        ->call('startSearch')
+        ->assertSet('activeTab', 'results')
+        ->assertSet('activeSessionId', ProspectingSession::where('search_query', 'New search, Second search')->value('id'));
+});
 
 it('offers common business categories while accepting a custom category', function (): void {
     Queue::fake();
@@ -27,18 +66,24 @@ it('offers common business categories while accepting a custom category', functi
 
     Livewire::test(Prospecting::class, ['tenant' => $business])
         ->assertFormFieldExists(
-            'search_query',
+            'search_queries',
             'searchForm',
-            fn (TextInput $field): bool => in_array('Dentist', $field->getDatalistOptions() ?? [], true)
-                && in_array('Plumber', $field->getDatalistOptions() ?? [], true),
+            fn (Select $field): bool => $field->isMultiple()
+                && $field->isSearchable()
+                && $field->getOptions()['Dentist'] === 'Dentist'
+                && $field->getOptions()['Plumber'] === 'Plumber',
         )
         ->set('territory_id', $territory->id)
-        ->set('search_query', 'Solar panel installer')
+        ->set('search_queries', ['Solar panel installer', 'Roofing contractor'])
         ->call('startSearch')
         ->assertHasNoErrors();
 
-    expect(ProspectingSession::where('business_id', $business->id)->sole()->search_query)
-        ->toBe('Solar panel installer');
+    $session = ProspectingSession::where('business_id', $business->id)->sole();
+
+    expect($session->search_query)->toBe('Solar panel installer, Roofing contractor')
+        ->and($session->filters['search_queries'])->toBe(['Solar panel installer', 'Roofing contractor'])
+        ->and(ProspectingSearchCriteria::fromSession($session->load('territory'))->queries())
+        ->toBe(['Solar panel installer', 'Roofing contractor']);
 });
 
 it('fills filters from a playbook and preserves manual overrides', function (): void {
@@ -64,7 +109,7 @@ it('fills filters from a playbook and preserves manual overrides', function (): 
 
     Livewire::test(Prospecting::class, ['tenant' => $business])
         ->set('territory_id', $territory->id)
-        ->set('search_query', 'restaurant')
+        ->set('search_queries', ['restaurant'])
         ->set('selectedPlaybookId', $playbook->id)
         ->assertSet('min_rating', 4.5)
         ->assertSet('has_website', 0)
@@ -82,6 +127,7 @@ it('fills filters from a playbook and preserves manual overrides', function (): 
         'has_website' => false,
         'has_email' => true,
         'categories' => ['cafe'],
+        'search_queries' => ['restaurant'],
     ]);
     Queue::assertPushed(RunProspectingSearchJob::class);
 });
@@ -100,7 +146,7 @@ it('starts a prospecting search with manual filters', function (): void {
 
     Livewire::test(Prospecting::class, ['tenant' => $business])
         ->set('territory_id', $territory->id)
-        ->set('search_query', 'plumber')
+        ->set('search_queries', ['plumber', 'electrician'])
         ->set('min_rating', 3.5)
         ->set('max_reviews', 100)
         ->set('has_website', 0)
@@ -111,6 +157,7 @@ it('starts a prospecting search with manual filters', function (): void {
         'min_rating' => 3.5,
         'max_reviews' => 100,
         'has_website' => false,
+        'search_queries' => ['plumber', 'electrician'],
     ]);
 });
 
@@ -130,7 +177,7 @@ it('does not allow playbooks from another business', function (): void {
 
     Livewire::test(Prospecting::class, ['tenant' => $business])
         ->set('territory_id', $territory->id)
-        ->set('search_query', 'restaurant')
+        ->set('search_queries', ['restaurant'])
         ->set('selectedPlaybookId', $playbook->id)
         ->call('startSearch')
         ->assertHasErrors(['selectedPlaybookId' => 'exists']);
@@ -154,7 +201,8 @@ it('selects and clears results for the active session', function (): void {
     Livewire::test(Prospecting::class, ['tenant' => $business])
         ->call('loadSession', $session->id)
         ->call('selectAll')
-        ->assertSet('selectedResultIds', $results->pluck('id')->all());
+        ->assertSet('selectedResultIds', $results->pluck('id')->all())
+        ->assertDispatched('prospecting-results-updated');
 
     expect($session->results()->where('status', ProspectingResult::STATUS_SELECTED)->count())->toBe(3);
 
@@ -162,7 +210,8 @@ it('selects and clears results for the active session', function (): void {
         ->call('loadSession', $session->id)
         ->assertSet('selectedResultIds', $results->pluck('id')->all())
         ->call('clearSelection')
-        ->assertSet('selectedResultIds', []);
+        ->assertSet('selectedResultIds', [])
+        ->assertDispatched('prospecting-results-updated');
 
     expect($session->results()->where('status', ProspectingResult::STATUS_NEW)->count())->toBe(3);
 });
@@ -195,6 +244,33 @@ it('reconciles filtered result counts when loading a session', function (): void
     expect($session->fresh())
         ->result_count->toBe(0)
         ->dismissed_count->toBe(3);
+});
+
+it('shows contact and website details for prospecting results', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create(['created_by' => $admin->id]);
+    ProspectingResult::factory()
+        ->forSession($session)
+        ->create([
+            'phone' => '+359 2 123 4567',
+            'email' => 'hello@example.com',
+            'website' => null,
+            'category' => 'Accountant',
+        ]);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->assertSee('+359 2 123 4567')
+        ->assertSee('hello@example.com')
+        ->assertSee(__('prospecting.website_unavailable'))
+        ->assertSee('Accountant');
 });
 
 it('opens the import modal and dispatches only active session results', function (): void {

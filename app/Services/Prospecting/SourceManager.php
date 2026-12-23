@@ -82,16 +82,25 @@ class SourceManager
         $sourcesUsed = [];
 
         foreach ($this->enabledSources($business) as $source) {
-            try {
-                $result = $source->search($criteria);
-                $allBusinesses = $allBusinesses->merge($result->businesses);
-                $sourcesUsed[] = $source->identifier();
+            foreach ($criteria->queries() as $query) {
+                try {
+                    $queryCriteria = clone $criteria;
+                    $queryCriteria->query = $query;
 
-                Log::info("Prospecting: {$source->name()} returned {$result->totalFound} results");
-            } catch (\Throwable $e) {
-                Log::error("Prospecting source {$source->identifier()} failed", [
-                    'error' => $e->getMessage(),
-                ]);
+                    $result = $source->search($queryCriteria);
+                    $allBusinesses = $allBusinesses->merge($result->businesses);
+
+                    if (! in_array($source->identifier(), $sourcesUsed, true)) {
+                        $sourcesUsed[] = $source->identifier();
+                    }
+
+                    Log::info("Prospecting: {$source->name()} returned {$result->totalFound} results for \"{$query}\"");
+                } catch (\Throwable $e) {
+                    Log::error("Prospecting source {$source->identifier()} failed", [
+                        'query' => $query,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
         }
 

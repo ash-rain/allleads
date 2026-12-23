@@ -17,12 +17,19 @@ class ProspectingSearchCriteria
         public ?int $maxReviews = null,
         public ?bool $hasWebsite = null,
         public ?bool $hasPhone = null,
+        public array $queries = [],
     ) {}
 
     /** Create from a ProspectingSession model. */
     public static function fromSession(ProspectingSession $session): self
     {
         $filters = $session->filters ?? [];
+        $queries = collect($filters['search_queries'] ?? [])
+            ->filter(fn ($query): bool => is_string($query) && filled(trim($query)))
+            ->map(fn (string $query): string => trim($query))
+            ->unique()
+            ->values()
+            ->all();
 
         return new self(
             query: $session->search_query,
@@ -35,7 +42,16 @@ class ProspectingSearchCriteria
             maxReviews: isset($filters['max_reviews']) ? (int) $filters['max_reviews'] : null,
             hasWebsite: $filters['has_website'] ?? null,
             hasPhone: $filters['has_phone'] ?? null,
+            queries: $queries !== [] ? $queries : [$session->search_query],
         );
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function queries(): array
+    {
+        return $this->queries !== [] ? $this->queries : [$this->query];
     }
 
     /** Radius in metres (useful for APIs that expect metres). */

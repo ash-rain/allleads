@@ -1,62 +1,92 @@
+<div>
 <x-filament-panels::page>
     <div class="space-y-6">
+        <div
+            class="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700"
+            role="tablist"
+            aria-label="{{ __('prospecting.discover_leads') }}"
+        >
+            <button
+                type="button"
+                wire:click="setTab('discover')"
+                role="tab"
+                aria-selected="{{ $activeTab === 'discover' ? 'true' : 'false' }}"
+                class="rounded-t px-4 py-2 text-sm font-medium transition-colors {{ $activeTab === 'discover' ? 'border-b-2 border-primary-600 text-primary-600 dark:text-primary-400' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200' }}"
+            >
+                {{ __('prospecting.discover_tab') }}
+            </button>
+            <button
+                type="button"
+                wire:click="setTab('results')"
+                role="tab"
+                aria-selected="{{ $activeTab === 'results' ? 'true' : 'false' }}"
+                class="rounded-t px-4 py-2 text-sm font-medium transition-colors {{ $activeTab === 'results' ? 'border-b-2 border-primary-600 text-primary-600 dark:text-primary-400' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200' }}"
+            >
+                {{ __('prospecting.search_results_tab') }}
+            </button>
+        </div>
 
-        {{-- Search Form --}}
-        <x-filament::section>
-            <x-slot name="heading">{{ __('prospecting.new_search') }}</x-slot>
-
-            <form wire:submit="startSearch" class="space-y-4">
-                {{ $this->searchForm }}
-
-                <div class="flex justify-end">
-                    <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">
-                        {{ __('prospecting.search') }}
-                    </x-filament::button>
-                </div>
-            </form>
-        </x-filament::section>
-
-        {{-- Recent Sessions --}}
-        @if($this->getRecentSessions()->isNotEmpty() && !$this->activeSessionId)
+        @if ($activeTab === 'discover')
+            {{-- Search Form --}}
             <x-filament::section>
-                <x-slot name="heading">{{ __('prospecting.recent_sessions') }}</x-slot>
+                <x-slot name="heading">{{ __('prospecting.new_search') }}</x-slot>
 
-                <div class="divide-y divide-gray-200 dark:divide-gray-700">
-                    @foreach($this->getRecentSessions() as $session)
-                        <div class="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 px-2 rounded"
-                             wire:click="loadSession({{ $session->id }})">
-                            <div>
-                                <span class="font-medium text-gray-900 dark:text-white">{{ $session->search_query }}</span>
-                                <span class="text-sm text-gray-500 dark:text-gray-400">
-                                    {{ __('prospecting.in_territory', ['territory' => $session->territory->name]) }}
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <x-filament::badge :color="match($session->status) {
-                                    'pending' => 'gray',
-                                    'searching' => 'info',
-                                    'completed' => 'success',
-                                    'failed' => 'danger',
-                                }">
-                                    {{ $session->status }}
-                                </x-filament::badge>
-                                <span class="text-sm text-gray-500">
-                                    {{ $session->visible_results_count }} {{ __('prospecting.results') }}
-                                    @if($session->filtered_results_count)
-                                        · {{ $session->filtered_results_count }} {{ __('prospecting.filtered_out') }}
-                                    @endif
-                                    · {{ $session->imported_count }} {{ __('prospecting.imported') }}
-                                </span>
-                                <span class="text-xs text-gray-400">{{ $session->created_at->diffForHumans() }}</span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                <form wire:submit="startSearch" class="space-y-4">
+                    {{ $this->searchForm }}
+
+                    <div class="flex justify-end">
+                        <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">
+                            {{ __('prospecting.search') }}
+                        </x-filament::button>
+                    </div>
+                </form>
             </x-filament::section>
-        @endif
+        @else
+            @php
+                $recentSessions = $this->getRecentSessions();
+            @endphp
 
-        {{-- Active Session Results --}}
-        @if($this->activeSessionId)
+            {{-- Recent Sessions --}}
+            @if($recentSessions->isNotEmpty())
+                <x-filament::section>
+                    <x-slot name="heading">{{ __('prospecting.recent_sessions') }}</x-slot>
+
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        @foreach($recentSessions as $session)
+                            <div class="flex cursor-pointer items-center justify-between rounded px-2 py-3 hover:bg-gray-50 dark:hover:bg-gray-800"
+                                 wire:click="loadSession({{ $session->id }})">
+                                <div>
+                                    <span class="font-medium text-gray-900 dark:text-white">{{ $session->search_query }}</span>
+                                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                                        {{ __('prospecting.in_territory', ['territory' => $session->territory->name]) }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <x-filament::badge :color="match($session->status) {
+                                        'pending' => 'gray',
+                                        'searching' => 'info',
+                                        'completed' => 'success',
+                                        'failed' => 'danger',
+                                    }">
+                                        {{ $session->status }}
+                                    </x-filament::badge>
+                                    <span class="text-sm text-gray-500">
+                                        {{ $session->visible_results_count }} {{ __('prospecting.results') }}
+                                        @if($session->filtered_results_count)
+                                            · {{ $session->filtered_results_count }} {{ __('prospecting.filtered_out') }}
+                                        @endif
+                                        · {{ $session->imported_count }} {{ __('prospecting.imported') }}
+                                    </span>
+                                    <span class="text-xs text-gray-400">{{ $session->created_at->diffForHumans() }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </x-filament::section>
+            @endif
+
+            {{-- Active Session Results --}}
+            @if($this->activeSessionId)
             @php
                 $session = $this->getActiveSession();
                 $results = $this->getResults();
@@ -118,8 +148,10 @@
                                 id="prospecting-map"
                                 class="h-[600px] w-full rounded-lg"
                                 wire:key="map-{{ $this->activeSessionId }}"
+                                wire:ignore
                                 x-data="prospectingMap(@js($this->getActiveSession()), @js($this->getResults()))"
                                 x-init="initMap()"
+                                x-on:prospecting-results-updated.window="syncResults($event.detail.results)"
                             ></div>
                         </x-filament::section>
 
@@ -160,15 +192,74 @@
                                             @endif
 
                                             @if($result->address)
-                                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                                    {{ $result->address }}
-                                                </p>
+                                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $result->address }}</p>
                                             @endif
 
-                                            @if($result->website)
-                                                <p class="text-sm text-blue-600 dark:text-blue-400 truncate mt-1">
-                                                    {{ $result->website }}
-                                                </p>
+                                            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <div class="flex min-w-0 items-center gap-2 text-sm">
+                                                    <x-heroicon-o-phone class="h-4 w-4 shrink-0 text-gray-400" />
+                                                    @if($result->phone)
+                                                        <a
+                                                            href="tel:{{ preg_replace('/\s+/', '', $result->phone) }}"
+                                                            x-on:click.stop
+                                                            class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
+                                                        >
+                                                            {{ $result->phone }}
+                                                        </a>
+                                                    @else
+                                                        <span class="text-gray-400">{{ __('prospecting.phone_unavailable') }}</span>
+                                                    @endif
+                                                </div>
+
+                                                <div class="flex min-w-0 items-center gap-2 text-sm">
+                                                    <x-heroicon-o-envelope class="h-4 w-4 shrink-0 text-gray-400" />
+                                                    @if($result->email)
+                                                        <a
+                                                            href="mailto:{{ $result->email }}"
+                                                            x-on:click.stop
+                                                            class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
+                                                        >
+                                                            {{ $result->email }}
+                                                        </a>
+                                                    @else
+                                                        <span class="text-gray-400">{{ __('prospecting.email_unavailable') }}</span>
+                                                    @endif
+                                                </div>
+
+                                                <div class="flex min-w-0 items-center gap-2 text-sm sm:col-span-2">
+                                                    <x-heroicon-o-globe-alt class="h-4 w-4 shrink-0 text-gray-400" />
+                                                    @if($result->website)
+                                                        <a
+                                                            href="{{ $result->website }}"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            x-on:click.stop
+                                                            class="truncate text-blue-600 hover:underline dark:text-blue-400"
+                                                        >
+                                                            {{ $result->website }}
+                                                        </a>
+                                                        <x-filament::badge
+                                                            size="sm"
+                                                            :color="str_starts_with($result->website, 'http://') ? 'warning' : 'success'"
+                                                        >
+                                                            {{ str_starts_with($result->website, 'http://')
+                                                                ? __('prospecting.website_insecure')
+                                                                : __('prospecting.website_available') }}
+                                                        </x-filament::badge>
+                                                    @else
+                                                        <x-filament::badge size="sm" color="warning">
+                                                            {{ __('prospecting.website_unavailable') }}
+                                                        </x-filament::badge>
+                                                    @endif
+                                                </div>
+                                            </div>
+
+                                            @if($result->category)
+                                                <div class="mt-2">
+                                                    <x-filament::badge size="sm" color="gray">
+                                                        {{ $result->category }}
+                                                    </x-filament::badge>
+                                                </div>
                                             @endif
 
                                             {{-- Signals --}}
@@ -290,6 +381,7 @@
                     </x-filament::section>
                 @endif
             @endif
+            @endif
         @endif
     </div>
 
@@ -346,6 +438,7 @@
             return {
                 map: null,
                 markers: [],
+                markersByResultId: {},
                 session: session,
                 results: results,
 
@@ -402,6 +495,7 @@
                         });
 
                         this.markers.push(marker);
+                        this.markersByResultId[result.id] = marker;
                     });
 
                     // Fit bounds to show all markers
@@ -409,9 +503,49 @@
                         const group = L.featureGroup(this.markers);
                         this.map.fitBounds(group.getBounds().pad(0.1));
                     }
+
+                    requestAnimationFrame(() => this.map?.invalidateSize());
+                },
+
+                markerColor(status) {
+                    return {
+                        'selected': '#22c55e',
+                        'new': '#3b82f6',
+                        'duplicate': '#9ca3af',
+                        'imported': '#6366f1',
+                    }[status] || '#3b82f6';
+                },
+
+                syncResults(results) {
+                    this.results = results;
+                    const visibleIds = new Set();
+
+                    results.forEach(result => {
+                        visibleIds.add(String(result.id));
+
+                        const marker = this.markersByResultId[result.id];
+                        if (!marker) return;
+
+                        marker.setStyle({ fillColor: this.markerColor(result.status) });
+                    });
+
+                    Object.entries(this.markersByResultId).forEach(([resultId, marker]) => {
+                        if (visibleIds.has(resultId)) return;
+
+                        marker.remove();
+                        delete this.markersByResultId[resultId];
+                    });
+
+                    this.map?.invalidateSize();
+                },
+
+                destroy() {
+                    this.map?.remove();
+                    this.map = null;
                 }
             };
         }
     </script>
     @endpush
 </x-filament-panels::page>
+</div>

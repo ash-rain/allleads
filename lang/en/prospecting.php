@@ -23,9 +23,11 @@ return [
 
     // Search
     'new_search' => 'New Prospecting Search',
+    'discover_tab' => 'Discover',
+    'search_results_tab' => 'Search Results',
     'search' => 'Search',
-    'search_query' => 'Business Category',
-    'search_query_placeholder' => 'Choose a category or type your own',
+    'search_query' => 'Business Categories',
+    'search_query_placeholder' => 'Choose or enter one or more categories',
     'business_categories' => [
         'Accountant',
         'Bakery',
@@ -81,6 +83,14 @@ return [
     'queued' => 'Search queued, waiting to start...',
     'searching' => 'Searching for businesses...',
     'reviews' => 'reviews',
+    'phone' => 'Phone',
+    'phone_unavailable' => 'No phone found',
+    'email' => 'Email',
+    'email_unavailable' => 'No email found',
+    'website_available' => 'Website available',
+    'website_unavailable' => 'No website found',
+    'website_insecure' => 'Website does not use HTTPS',
+    'category' => 'Category',
     'reopen' => 'Re-open',
 
     // Actions

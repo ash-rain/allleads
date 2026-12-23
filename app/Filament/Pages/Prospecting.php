@@ -21,6 +21,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class Prospecting extends Page implements HasForms
@@ -51,7 +52,7 @@ class Prospecting extends Page implements HasForms
     // ─── Search Form State ───────────────────────────────────────────────────
     public ?int $territory_id = null;
 
-    public string $search_query = '';
+    public array $search_queries = [];
 
     public ?float $min_rating = null;
 
@@ -74,6 +75,8 @@ class Prospecting extends Page implements HasForms
 
     public array $selectedResultIds = [];
 
+    public string $activeTab = 'discover';
+
     // ─── Import Form State ───────────────────────────────────────────────────
     public ?int $assign_to = null;
 
@@ -87,6 +90,15 @@ class Prospecting extends Page implements HasForms
     protected function getForms(): array
     {
         return ['searchForm'];
+    }
+
+    public function setTab(string $tab): void
+    {
+        if (! in_array($tab, ['discover', 'results'], true)) {
+            return;
+        }
+
+        $this->activeTab = $tab;
     }
 
     // ─── Search Form ─────────────────────────────────────────────────────────
@@ -130,10 +142,33 @@ class Prospecting extends Page implements HasForms
                     return $territory->id;
                 }),
 
-            Forms\Components\TextInput::make('search_query')
+            Forms\Components\Select::make('search_queries')
                 ->label(__('prospecting.search_query'))
                 ->placeholder(__('prospecting.search_query_placeholder'))
-                ->datalist(array_values(__('prospecting.business_categories')))
+                ->options(fn (): array => collect(__('prospecting.business_categories'))
+                    ->mapWithKeys(fn (string $category): array => [$category => $category])
+                    ->all())
+                ->getOptionLabelsUsing(fn (array $values): array => collect($values)
+                    ->mapWithKeys(fn (string $value): array => [$value => $value])
+                    ->all())
+                ->getSearchResultsUsing(function (string $search): array {
+                    $search = trim($search);
+                    $categories = collect(__('prospecting.business_categories'))
+                        ->filter(fn (string $category): bool => str_contains(
+                            mb_strtolower($category),
+                            mb_strtolower($search),
+                        ))
+                        ->mapWithKeys(fn (string $category): array => [$category => $category]);
+
+                    if ($search !== '' && ! $categories->has($search)) {
+                        $categories->put($search, $search);
+                    }
+
+                    return $categories->all();
+                })
+                ->multiple()
+                ->searchable()
+                ->preload()
                 ->required(),
 
             Forms\Components\Select::make('selectedPlaybookId')
@@ -241,7 +276,8 @@ class Prospecting extends Page implements HasForms
                 'required',
                 Rule::exists('territories', 'id')->where('business_id', $businessId),
             ],
-            'search_query' => ['required', 'string', 'max:255'],
+            'search_queries' => ['required', 'array', 'min:1'],
+            'search_queries.*' => ['required', 'string', 'max:255', 'distinct:strict'],
             'selectedPlaybookId' => [
                 'nullable',
                 Rule::exists('playbooks', 'id')
@@ -261,23 +297,32 @@ class Prospecting extends Page implements HasForms
 
         $territory = Territory::where('business_id', $businessId)->findOrFail($this->territory_id);
         $filters = $this->manualFilters();
+        $searchQueries = collect($this->search_queries)
+            ->map(fn (string $query): string => trim($query))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+        $searchLabel = collect($searchQueries)->implode(', ');
+        $filters['search_queries'] = $searchQueries;
 
         $session = ProspectingSession::create([
             'business_id' => $businessId,
             'territory_id' => $territory->id,
-            'search_query' => $this->search_query,
-            'filters' => ! empty($filters) ? $filters : null,
+            'search_query' => Str::limit($searchLabel, 255),
+            'filters' => $filters,
             'status' => ProspectingSession::STATUS_PENDING,
             'created_by' => auth()->id(),
         ]);
 
         $this->activeSessionId = $session->id;
+        $this->activeTab = 'results';
 
         RunProspectingSearchJob::dispatch($session->id);
 
         Notification::make()
             ->title(__('prospecting.search_started'))
-            ->body(__('prospecting.search_started_body', ['query' => $this->search_query, 'territory' => $territory->name]))
+            ->body(__('prospecting.search_started_body', ['query' => $searchLabel, 'territory' => $territory->name]))
             ->info()
             ->send();
     }
@@ -346,6 +391,7 @@ class Prospecting extends Page implements HasForms
 
         $session->refreshCounts();
         $this->activeSessionId = $session->id;
+        $this->activeTab = 'results';
         $this->selectedResultIds = $session->results()
             ->where('status', ProspectingResult::STATUS_SELECTED)
             ->pluck('id')
@@ -373,6 +419,8 @@ class Prospecting extends Page implements HasForms
             $this->selectedResultIds[] = $resultId;
             $result->update(['status' => ProspectingResult::STATUS_SELECTED]);
         }
+
+        $this->dispatchMapResults();
     }
 
     public function dismissResult(int $resultId): void
@@ -387,6 +435,7 @@ class Prospecting extends Page implements HasForms
         $this->selectedResultIds = array_values(array_diff($this->selectedResultIds, [$resultId]));
 
         $this->getActiveSession()?->refreshCounts();
+        $this->dispatchMapResults();
     }
 
     public function selectAllNoWebsite(): void
@@ -422,6 +471,7 @@ class Prospecting extends Page implements HasForms
             ->update(['status' => ProspectingResult::STATUS_NEW]);
 
         $this->selectedResultIds = [];
+        $this->dispatchMapResults();
     }
 
     private function bulkSelect(?\Closure $additionalQuery = null): void
@@ -443,6 +493,7 @@ class Prospecting extends Page implements HasForms
         ProspectingResult::whereIn('id', $ids)->update(['status' => ProspectingResult::STATUS_SELECTED]);
 
         $this->selectedResultIds = array_unique(array_merge($this->selectedResultIds, $ids));
+        $this->dispatchMapResults();
     }
 
     // ─── Import ──────────────────────────────────────────────────────────────
@@ -536,6 +587,11 @@ class Prospecting extends Page implements HasForms
             END")
             ->orderByDesc('review_rating')
             ->get();
+    }
+
+    private function dispatchMapResults(): void
+    {
+        $this->dispatch('prospecting-results-updated', results: $this->getResults());
     }
 
     private function activeResult(int $resultId): ?ProspectingResult
