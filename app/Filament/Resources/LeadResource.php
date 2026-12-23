@@ -82,10 +82,18 @@ class LeadResource extends Resource
                     ->tel()
                     ->maxLength(50),
 
+                Forms\Components\TagsInput::make('phone_numbers')
+                    ->label(__('leads.field_phone_numbers'))
+                    ->placeholder(__('leads.field_phone_numbers_placeholder')),
+
                 Forms\Components\TextInput::make('email')
                     ->label(__('leads.field_email'))
                     ->email()
                     ->maxLength(255),
+
+                Forms\Components\TagsInput::make('email_addresses')
+                    ->label(__('leads.field_email_addresses'))
+                    ->placeholder(__('leads.field_email_addresses_placeholder')),
 
                 Forms\Components\TextInput::make('website')
                     ->label(__('leads.field_website'))
@@ -155,7 +163,7 @@ class LeadResource extends Resource
                     ->color(
                         fn (Lead $record): string => match (true) {
                             (($record->messages_count ?? 0) + ($record->drafts_count ?? 0)) > 0 => 'success',
-                            (bool) $record->email => 'warning',
+                            $record->allEmailAddresses() !== [] => 'warning',
                             default => 'gray',
                         }
                     )
@@ -163,7 +171,7 @@ class LeadResource extends Resource
                         fn (Lead $record): int => ($record->messages_count ?? 0) + ($record->drafts_count ?? 0)
                     )
                     ->url(fn (Lead $record): string => Pages\ViewLead::getUrl(['record' => $record->id]).'?tab=conversation%3A%3Atab')
-                    ->tooltip(fn (Lead $record): ?string => $record->email ?: null)
+                    ->tooltip(fn (Lead $record): ?string => implode(', ', $record->allEmailAddresses()) ?: null)
                     ->sortable(
                         query: fn (Builder $query, string $direction): Builder => $query->orderByRaw(
                             '(SELECT COUNT(*) FROM email_messages
@@ -453,7 +461,7 @@ class LeadResource extends Resource
 
                 Tables\Filters\Filter::make('has_email')
                     ->label(__('leads.filter_has_email'))
-                    ->query(fn (Builder $query) => $query->whereNotNull('email'))
+                    ->query(fn (Builder $query) => $query->hasContactEmail())
                     ->toggle(),
 
                 Tables\Filters\Filter::make('rating_min')

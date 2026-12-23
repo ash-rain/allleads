@@ -75,8 +75,10 @@ address             - string, nullable
 latitude            - decimal(10, 7), nullable
 longitude           - decimal(10, 7), nullable
 phone               - string(50), nullable
+phone_numbers       - json, nullable (all discovered phone numbers)
 website             - string, nullable
 email               - string, nullable
+email_addresses     - json, nullable (all discovered email addresses)
 review_rating       - decimal(2, 1), nullable
 review_count        - unsignedInteger, nullable
 raw_data            - json, nullable (full API response for this result)

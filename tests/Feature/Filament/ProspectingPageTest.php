@@ -349,6 +349,44 @@ it('selects and clears results for the active session', function (): void {
     expect($session->results()->where('status', ProspectingResult::STATUS_NEW)->count())->toBe(3);
 });
 
+it('selects only results matching a chosen playbook', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create(['created_by' => $admin->id]);
+    $matching = ProspectingResult::factory()->forSession($session)->create([
+        'website' => null,
+        'email' => null,
+        'email_addresses' => ['owner@example.com'],
+    ]);
+    $excluded = ProspectingResult::factory()->forSession($session)->create([
+        'website' => 'https://example.com',
+        'email' => 'hello@example.com',
+    ]);
+    $playbook = Playbook::factory()->forBusiness($business)->withFilters([
+        'no_website' => true,
+        'has_email' => true,
+    ])->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->set('resultPlaybookId', $playbook->id)
+        ->assertSet('selectedResultIds', [$matching->id])
+        ->assertSee(__('prospecting.select_all'))
+        ->assertSee(__('prospecting.select_by_playbook'))
+        ->assertDontSee(__('prospecting.select_no_website'))
+        ->assertDontSee(__('prospecting.select_low_rating'))
+        ->assertDontSee(__('prospecting.select_low_reviews'));
+
+    expect($matching->fresh()->status)->toBe(ProspectingResult::STATUS_SELECTED)
+        ->and($excluded->fresh()->status)->toBe(ProspectingResult::STATUS_NEW);
+});
+
 it('reconciles filtered result counts when loading a session', function (): void {
     $admin = actingAsAdmin();
     $business = Business::factory()->create();

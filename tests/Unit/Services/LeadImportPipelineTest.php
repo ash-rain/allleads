@@ -57,6 +57,31 @@ it('updates an existing lead on duplicate phone', function (): void {
     expect($batch->fresh()->updated_count)->toBe(1);
 });
 
+it('imports multiple email addresses and phone numbers', function (): void {
+    $batch = ImportBatch::factory()->pending()->create();
+
+    app(LeadImportPipeline::class)->process([
+        [
+            'title' => 'Hotel Geneva',
+            'phone' => '+359 2 955 3435;+359 2 955 3436',
+            'email' => 'reservations@hotel-geneva.com;manager@hotel-geneva.com',
+        ],
+    ], $batch);
+
+    $lead = Lead::where('title', 'Hotel Geneva')->sole();
+
+    expect($lead->phone)->toBe('+359 2 955 3435')
+        ->and($lead->allPhoneNumbers())->toBe([
+            '+359 2 955 3435',
+            '+359 2 955 3436',
+        ])
+        ->and($lead->email)->toBe('reservations@hotel-geneva.com')
+        ->and($lead->allEmailAddresses())->toBe([
+            'reservations@hotel-geneva.com',
+            'manager@hotel-geneva.com',
+        ]);
+});
+
 it('fails rows with an invalid email gracefully', function (): void {
     $user = User::factory()->create();
     $batch = ImportBatch::factory()->pending()->create();

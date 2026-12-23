@@ -8,6 +8,7 @@ use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\Models\Business;
 use App\Models\IntegrationSetting;
 use App\Models\Lead;
+use App\Support\ContactValues;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -149,14 +150,9 @@ class SourceManager
 
     private function isDuplicate(NormalisedBusiness $a, NormalisedBusiness $b): bool
     {
-        // 1. Exact phone match (after normalisation)
-        if ($a->phone && $b->phone) {
-            $phoneA = preg_replace('/[^0-9+]/', '', $a->phone);
-            $phoneB = preg_replace('/[^0-9+]/', '', $b->phone);
-
-            if ($phoneA === $phoneB) {
-                return true;
-            }
+        // 1. Any exact phone match (after normalisation)
+        if (array_intersect($this->normalisedPhones($a), $this->normalisedPhones($b)) !== []) {
+            return true;
         }
 
         // 2. Title similarity + coordinate proximity
@@ -189,11 +185,13 @@ class SourceManager
     private function fieldCount(NormalisedBusiness $business): int
     {
         $count = 0;
-        foreach (['category', 'address', 'phone', 'website', 'email', 'reviewRating', 'reviewCount'] as $field) {
+        foreach (['category', 'address', 'website', 'reviewRating', 'reviewCount'] as $field) {
             if ($business->$field !== null) {
                 $count++;
             }
         }
+        $count += count(ContactValues::merge($business->phone, $business->phoneNumbers));
+        $count += count(ContactValues::merge($business->email, $business->emailAddresses));
 
         return $count;
     }
@@ -252,17 +250,11 @@ class SourceManager
     {
         $query = Lead::where('business_id', $businessId);
 
-        // Phone match
-        if ($business->phone) {
-            $normalised = preg_replace('/[^0-9+]/', '', $business->phone);
-            $match = (clone $query)->whereRaw(
-                "REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', '') LIKE ?",
-                ["%{$normalised}%"]
-            )->exists();
-
-            if ($match) {
-                return true;
-            }
+        $incomingPhones = $this->normalisedPhones($business);
+        if ($incomingPhones !== [] && (clone $query)->get()->contains(
+            fn (Lead $lead): bool => array_intersect($incomingPhones, $this->normalisedLeadPhones($lead)) !== [],
+        )) {
+            return true;
         }
 
         // Title + address match
@@ -274,5 +266,27 @@ class SourceManager
         }
 
         return false;
+    }
+
+    /** @return array<int, string> */
+    private function normalisedPhones(NormalisedBusiness $business): array
+    {
+        return collect(ContactValues::merge($business->phone, $business->phoneNumbers))
+            ->map(fn (string $phone): string => (string) preg_replace('/[^0-9+]/', '', $phone))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** @return array<int, string> */
+    private function normalisedLeadPhones(Lead $lead): array
+    {
+        return collect($lead->allPhoneNumbers())
+            ->map(fn (string $phone): string => (string) preg_replace('/[^0-9+]/', '', $phone))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 }

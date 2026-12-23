@@ -73,6 +73,32 @@ it('creates an import batch with the session description', function (): void {
     expect($batch->filename)->toContain($this->session->search_query);
 });
 
+it('imports every prospect phone number and email address', function (): void {
+    $result = ProspectingResult::factory()
+        ->forSession($this->session)
+        ->selected()
+        ->create([
+            'phone' => '+359 2 955 3435',
+            'phone_numbers' => ['+359 2 955 3435', '+359 2 955 3436'],
+            'email' => 'reservations@hotel-geneva.com',
+            'email_addresses' => [
+                'reservations@hotel-geneva.com',
+                'manager@hotel-geneva.com',
+            ],
+        ]);
+
+    ImportProspectingResultsJob::dispatchSync(
+        sessionId: $this->session->id,
+        resultIds: [$result->id],
+        triggeredBy: $this->user->id,
+    );
+
+    $lead = Lead::where('business_id', $this->business->id)->sole();
+
+    expect($lead->allPhoneNumbers())->toBe($result->phone_numbers)
+        ->and($lead->allEmailAddresses())->toBe($result->email_addresses);
+});
+
 it('updates session imported count after import', function (): void {
     $results = ProspectingResult::factory()
         ->forSession($this->session)

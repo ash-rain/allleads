@@ -65,8 +65,10 @@ class ImportProspectingResultsJob implements ShouldQueue
             'category' => $result->category,
             'address' => $result->address,
             'phone' => $result->phone,
+            'phone_numbers' => $result->phone_numbers,
             'website' => $result->website,
             'email' => $result->email,
+            'email_addresses' => $result->email_addresses,
             'review_rating' => $result->review_rating,
         ])->all();
 
@@ -94,8 +96,11 @@ class ImportProspectingResultsJob implements ShouldQueue
         $query = Lead::where('business_id', $businessId);
 
         // Try phone match first
-        if ($result->phone) {
-            $match = (clone $query)->where('phone', $result->phone)->first();
+        $phoneNumbers = $result->allPhoneNumbers();
+        if ($phoneNumbers !== []) {
+            $match = (clone $query)->get()->first(
+                fn (Lead $lead): bool => count(array_intersect($phoneNumbers, $lead->allPhoneNumbers())) > 0,
+            );
             if ($match) {
                 return $match;
             }

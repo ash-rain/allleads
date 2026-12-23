@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ContactValues;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,8 +34,10 @@ class Lead extends Model
         'category',
         'address',
         'phone',
+        'phone_numbers',
         'website',
         'email',
+        'email_addresses',
         'review_rating',
         'status',
         'source',
@@ -46,6 +49,8 @@ class Lead extends Model
     {
         return [
             'review_rating' => 'decimal:1',
+            'phone_numbers' => 'array',
+            'email_addresses' => 'array',
         ];
     }
 
@@ -151,6 +156,38 @@ class Lead extends Model
     public function scopeNoWebsite(Builder $query): Builder
     {
         return $query->whereNull('website');
+    }
+
+    public function scopeHasContactEmail(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereNotNull('email')
+                ->orWhere(fn (Builder $query) => $query
+                    ->whereNotNull('email_addresses')
+                    ->whereJsonLength('email_addresses', '>', 0));
+        });
+    }
+
+    public function scopeHasContactPhone(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereNotNull('phone')
+                ->orWhere(fn (Builder $query) => $query
+                    ->whereNotNull('phone_numbers')
+                    ->whereJsonLength('phone_numbers', '>', 0));
+        });
+    }
+
+    /** @return array<int, string> */
+    public function allPhoneNumbers(): array
+    {
+        return ContactValues::merge($this->phone, $this->phone_numbers ?? []);
+    }
+
+    /** @return array<int, string> */
+    public function allEmailAddresses(): array
+    {
+        return ContactValues::merge($this->email, $this->email_addresses ?? []);
     }
 
     // ─── Business Logic ─────────────────────────────────────────────────────

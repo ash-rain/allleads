@@ -6,6 +6,7 @@ use App\Contracts\ProspectingSource;
 use App\DataTransferObjects\NormalisedBusiness;
 use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\DataTransferObjects\ProspectingSearchResult;
+use App\Support\ContactValues;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -259,6 +260,8 @@ class OpenStreetMapSource implements ProspectingSource
     private function normalise(array $element): NormalisedBusiness
     {
         $tags = $element['tags'] ?? [];
+        $phoneNumbers = ContactValues::parse($tags['phone'] ?? $tags['contact:phone'] ?? null);
+        $emailAddresses = ContactValues::parse($tags['email'] ?? $tags['contact:email'] ?? null);
 
         // For ways, coordinates are in 'center'; for nodes, directly on the element
         $lat = $element['center']['lat'] ?? $element['lat'] ?? null;
@@ -290,12 +293,14 @@ class OpenStreetMapSource implements ProspectingSource
             address: $address ?: null,
             latitude: $lat ? (float) $lat : null,
             longitude: $lon ? (float) $lon : null,
-            phone: $tags['phone'] ?? $tags['contact:phone'] ?? null,
-            website: $tags['website'] ?? $tags['contact:website'] ?? null,
-            email: $tags['email'] ?? $tags['contact:email'] ?? null,
+            phone: $phoneNumbers[0] ?? null,
+            website: ContactValues::parse($tags['website'] ?? $tags['contact:website'] ?? null)[0] ?? null,
+            email: $emailAddresses[0] ?? null,
             reviewRating: null, // OSM doesn't have ratings
             reviewCount: null,
             rawData: $element,
+            phoneNumbers: $phoneNumbers,
+            emailAddresses: $emailAddresses,
         );
     }
 }

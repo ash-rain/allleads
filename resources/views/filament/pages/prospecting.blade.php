@@ -104,6 +104,7 @@
                 $hasUnselectedResults = $results->contains(
                     fn ($result) => $result->status === 'new'
                 );
+                $resultPlaybooks = $this->getPlaybookOptions();
             @endphp
 
             @if($session)
@@ -222,14 +223,18 @@
                                             <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                 <div class="flex min-w-0 items-center gap-2 text-sm">
                                                     <x-heroicon-o-phone class="h-4 w-4 shrink-0 text-gray-400" />
-                                                    @if($result->phone)
-                                                        <a
-                                                            href="tel:{{ preg_replace('/\s+/', '', $result->phone) }}"
-                                                            x-on:click.stop
-                                                            class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
-                                                        >
-                                                            {{ $result->phone }}
-                                                        </a>
+                                                    @if($result->allPhoneNumbers())
+                                                        <div class="flex min-w-0 flex-wrap gap-x-2 gap-y-1">
+                                                            @foreach($result->allPhoneNumbers() as $phone)
+                                                                <a
+                                                                    href="tel:{{ preg_replace('/\s+/', '', $phone) }}"
+                                                                    x-on:click.stop
+                                                                    class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
+                                                                >
+                                                                    {{ $phone }}
+                                                                </a>
+                                                            @endforeach
+                                                        </div>
                                                     @else
                                                         <span class="text-gray-400">{{ __('prospecting.phone_unavailable') }}</span>
                                                     @endif
@@ -237,14 +242,18 @@
 
                                                 <div class="flex min-w-0 items-center gap-2 text-sm">
                                                     <x-heroicon-o-envelope class="h-4 w-4 shrink-0 text-gray-400" />
-                                                    @if($result->email)
-                                                        <a
-                                                            href="mailto:{{ $result->email }}"
-                                                            x-on:click.stop
-                                                            class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
-                                                        >
-                                                            {{ $result->email }}
-                                                        </a>
+                                                    @if($result->allEmailAddresses())
+                                                        <div class="flex min-w-0 flex-wrap gap-x-2 gap-y-1">
+                                                            @foreach($result->allEmailAddresses() as $email)
+                                                                <a
+                                                                    href="mailto:{{ $email }}"
+                                                                    x-on:click.stop
+                                                                    class="truncate text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400"
+                                                                >
+                                                                    {{ $email }}
+                                                                </a>
+                                                            @endforeach
+                                                        </div>
                                                     @else
                                                         <span class="text-gray-400">{{ __('prospecting.email_unavailable') }}</span>
                                                     @endif
@@ -343,38 +352,16 @@
                                 >
                                     {{ __('prospecting.select_all') }}
                                 </x-filament::button>
-                                <x-filament::button
-                                    size="sm"
-                                    color="gray"
-                                    wire:click="selectAllNoWebsite"
-                                    :disabled="! $hasUnselectedResults"
+                                <select
+                                    wire:model.live="resultPlaybookId"
+                                    class="rounded-lg border-gray-300 bg-white py-1.5 pl-3 pr-8 text-sm text-gray-950 shadow-sm outline-none transition duration-75 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                    aria-label="{{ __('prospecting.select_by_playbook') }}"
                                 >
-                                    {{ __('prospecting.select_no_website') }}
-                                </x-filament::button>
-                                <x-filament::button
-                                    size="sm"
-                                    color="gray"
-                                    wire:click="selectAllLowRating"
-                                    :disabled="! $hasUnselectedResults"
-                                >
-                                    {{ __('prospecting.select_low_rating') }}
-                                </x-filament::button>
-                                <x-filament::button
-                                    size="sm"
-                                    color="gray"
-                                    wire:click="selectAllLowReviews"
-                                    :disabled="! $hasUnselectedResults"
-                                >
-                                    {{ __('prospecting.select_low_reviews') }}
-                                </x-filament::button>
-                                <x-filament::button
-                                    size="sm"
-                                    color="warning"
-                                    wire:click="clearSelection"
-                                    :disabled="empty($this->selectedResultIds)"
-                                >
-                                    {{ __('prospecting.clear_selection') }}
-                                </x-filament::button>
+                                    <option value="">{{ __('prospecting.select_by_playbook') }}</option>
+                                    @foreach($resultPlaybooks as $playbookId => $playbookName)
+                                        <option value="{{ $playbookId }}">{{ $playbookName }}</option>
+                                    @endforeach
+                                </select>
                             </div>
 
                             <div class="flex items-center gap-3">

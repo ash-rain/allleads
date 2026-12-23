@@ -76,6 +76,8 @@ class Prospecting extends Page implements HasForms
 
     public array $selectedResultIds = [];
 
+    public ?int $resultPlaybookId = null;
+
     public string $activeTab = 'discover';
 
     public int $searchesPerPage = 5;
@@ -371,6 +373,7 @@ class Prospecting extends Page implements HasForms
         $session->refreshCounts();
         $this->activeSessionId = $session->id;
         $this->activeTab = 'results';
+        $this->resultPlaybookId = null;
         $this->resetPage('searchesPage');
         $this->selectedResultIds = $session->results()
             ->where('status', ProspectingResult::STATUS_SELECTED)
@@ -418,28 +421,50 @@ class Prospecting extends Page implements HasForms
         $this->dispatchMapResults();
     }
 
-    public function selectAllNoWebsite(): void
-    {
-        $this->bulkSelect(fn ($query) => $query->whereNull('website'));
-    }
-
-    public function selectAllLowRating(): void
-    {
-        $this->bulkSelect(fn ($query) => $query->where('review_rating', '<', 3.5));
-    }
-
-    public function selectAllLowReviews(): void
-    {
-        $this->bulkSelect(fn ($query) => $query->where('review_count', '<', 20));
-    }
-
     public function selectAll(): void
     {
+        $this->resultPlaybookId = null;
         $this->bulkSelect();
+    }
+
+    public function updatedResultPlaybookId(mixed $playbookId): void
+    {
+        $session = $this->getActiveSession();
+
+        if (! $session) {
+            return;
+        }
+
+        $this->resultPlaybookId = filled($playbookId) ? (int) $playbookId : null;
+
+        $session->results()
+            ->where('status', ProspectingResult::STATUS_SELECTED)
+            ->update(['status' => ProspectingResult::STATUS_NEW]);
+
+        $this->selectedResultIds = [];
+
+        if ($this->resultPlaybookId === null) {
+            $this->dispatchMapResults();
+
+            return;
+        }
+
+        $playbook = Playbook::selectableBy((int) filament()->getTenant()->getKey())
+            ->find($this->resultPlaybookId);
+
+        if (! $playbook) {
+            $this->resultPlaybookId = null;
+            $this->dispatchMapResults();
+
+            return;
+        }
+
+        $this->bulkSelect(fn ($query) => $playbook->applyToProspectingQuery($query));
     }
 
     public function clearSelection(): void
     {
+        $this->resultPlaybookId = null;
         $session = $this->getActiveSession();
 
         if (! $session) {

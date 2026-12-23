@@ -19,8 +19,10 @@ return new class extends Migration
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->string('phone', 50)->nullable();
+            $table->json('phone_numbers')->nullable();
             $table->string('website')->nullable();
             $table->string('email')->nullable();
+            $table->json('email_addresses')->nullable();
             $table->decimal('review_rating', 2, 1)->nullable();
             $table->unsignedInteger('review_count')->nullable();
             $table->json('signals')->nullable();

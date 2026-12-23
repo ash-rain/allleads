@@ -15,8 +15,10 @@ return new class extends Migration
             $table->string('category')->nullable();
             $table->text('address')->nullable();
             $table->string('phone', 50)->nullable();
+            $table->json('phone_numbers')->nullable();
             $table->string('website')->nullable();
             $table->string('email')->nullable();
+            $table->json('email_addresses')->nullable();
             $table->decimal('review_rating', 2, 1)->default(0.0); // 0.0 – 5.0
             $table->enum('status', ['new', 'contacted', 'replied', 'closed', 'disqualified'])->default('new');
             $table->enum('source', ['csv', 'json', 'manual'])->default('manual');

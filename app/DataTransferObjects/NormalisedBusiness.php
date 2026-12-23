@@ -2,6 +2,8 @@
 
 namespace App\DataTransferObjects;
 
+use App\Support\ContactValues;
+
 class NormalisedBusiness
 {
     public function __construct(
@@ -18,6 +20,8 @@ class NormalisedBusiness
         public ?float $reviewRating = null,
         public ?int $reviewCount = null,
         public ?array $rawData = null,
+        public array $phoneNumbers = [],
+        public array $emailAddresses = [],
     ) {}
 
     /**
@@ -27,6 +31,9 @@ class NormalisedBusiness
      */
     public function toResultArray(): array
     {
+        $phoneNumbers = ContactValues::merge($this->phone, $this->phoneNumbers);
+        $emailAddresses = ContactValues::merge($this->email, $this->emailAddresses);
+
         return [
             'source' => $this->source,
             'source_id' => $this->sourceId,
@@ -35,9 +42,11 @@ class NormalisedBusiness
             'address' => $this->address,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
-            'phone' => $this->phone,
+            'phone' => $phoneNumbers[0] ?? null,
+            'phone_numbers' => $phoneNumbers ?: null,
             'website' => $this->website,
-            'email' => $this->email,
+            'email' => $emailAddresses[0] ?? null,
+            'email_addresses' => $emailAddresses ?: null,
             'review_rating' => $this->reviewRating,
             'review_count' => $this->reviewCount,
             'raw_data' => $this->rawData,

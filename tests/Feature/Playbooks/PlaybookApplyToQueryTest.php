@@ -3,6 +3,8 @@
 use App\Models\Business;
 use App\Models\Lead;
 use App\Models\Playbook;
+use App\Models\ProspectingResult;
+use App\Models\ProspectingSession;
 use App\Models\Tag;
 
 // ─── applyToQuery ──────────────────────────────────────────────────────────────
@@ -33,6 +35,57 @@ it('has_email filter returns leads with an email', function (): void {
 
     expect($results)->toContain($hasEmail->id)
         ->not->toContain($noEmail->id);
+});
+
+it('contact filters include leads that only have secondary contact values', function (): void {
+    $business = Business::factory()->create();
+
+    $lead = Lead::withoutEvents(fn () => Lead::factory()->create([
+        'business_id' => $business->id,
+        'email' => null,
+        'email_addresses' => ['secondary@example.com'],
+        'phone' => null,
+        'phone_numbers' => ['+359 2 955 3436'],
+    ]));
+
+    $emailResults = Playbook::factory()
+        ->forBusiness($business)
+        ->withFilters(['has_email' => true])
+        ->create()
+        ->applyToQuery(Lead::where('business_id', $business->id))
+        ->pluck('id');
+    $phoneResults = Playbook::factory()
+        ->forBusiness($business)
+        ->withFilters(['has_phone' => true])
+        ->create()
+        ->applyToQuery(Lead::where('business_id', $business->id))
+        ->pluck('id');
+
+    expect($emailResults)->toContain($lead->id)
+        ->and($phoneResults)->toContain($lead->id);
+});
+
+it('applies playbook contact filters to prospecting results', function (): void {
+    $session = ProspectingSession::factory()->completed()->create();
+    $matching = ProspectingResult::factory()->forSession($session)->create([
+        'website' => null,
+        'email' => null,
+        'email_addresses' => ['secondary@example.com'],
+    ]);
+    ProspectingResult::factory()->forSession($session)->create([
+        'website' => 'https://example.com',
+        'email' => 'hello@example.com',
+    ]);
+    $playbook = Playbook::factory()->withFilters([
+        'no_website' => true,
+        'has_email' => true,
+    ])->create();
+
+    $ids = $playbook->applyToProspectingQuery(
+        ProspectingResult::where('prospecting_session_id', $session->id),
+    )->pluck('id');
+
+    expect($ids->all())->toBe([$matching->id]);
 });
 
 it('has_phone filter returns leads with a phone number', function (): void {

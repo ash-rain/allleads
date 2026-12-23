@@ -98,6 +98,7 @@ return [
 
     // Actions
     'select_all' => 'Select All',
+    'select_by_playbook' => 'Select by playbook',
     'select_no_website' => 'No Website',
     'select_low_rating' => 'Low Rating (<3.5)',
     'select_low_reviews' => 'Low Reviews (<20)',

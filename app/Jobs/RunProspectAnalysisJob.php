@@ -111,11 +111,12 @@ class RunProspectAnalysisJob implements ShouldQueue
         if ($lead->address) {
             $lines[] = "Address: {$lead->address}";
         }
-        if ($lead->phone) {
-            $lines[] = "Phone: {$lead->phone}";
+        if ($lead->allPhoneNumbers()) {
+            $lines[] = 'Phone: '.implode(', ', $lead->allPhoneNumbers());
         }
-        if ($lead->email) {
-            $lines[] = "Email: {$lead->email}";
+
+        if ($lead->allEmailAddresses()) {
+            $lines[] = 'Email: '.implode(', ', $lead->allEmailAddresses());
         }
         if ($lead->website) {
             $lines[] = "Website: {$lead->website}";

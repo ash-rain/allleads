@@ -190,6 +190,71 @@ it('fails over to another Overpass endpoint after a connection timeout', functio
     Http::assertSentCount(2);
 });
 
+it('uses the first value from multi-valued OSM contact tags', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+    ]);
+
+    $element = [
+        'type' => 'node',
+        'id' => 11183798646,
+        'lat' => 42.6820128,
+        'lon' => 23.2889738,
+        'tags' => [
+            'name' => 'Geneva',
+            'tourism' => 'hotel',
+            'phone' => '+359 2 955 3435;+359 2 955 3436;+359 2 955 3455',
+            'email' => 'reservations@hotel-geneva.com;manager@hotel-geneva.com',
+            'website' => 'https://www.hotel-geneva.com/;https://hotel-geneva.example',
+        ],
+    ];
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::response(['elements' => [$element]]),
+    ]);
+
+    $business = (new OpenStreetMapSource)->search(
+        new ProspectingSearchCriteria('hotel', 42.6820128, 23.2889738, 5),
+    )->businesses[0];
+
+    expect($business->phone)->toBe('+359 2 955 3435')
+        ->and($business->phoneNumbers)->toBe([
+            '+359 2 955 3435',
+            '+359 2 955 3436',
+            '+359 2 955 3455',
+        ])
+        ->and($business->email)->toBe('reservations@hotel-geneva.com')
+        ->and($business->emailAddresses)->toBe([
+            'reservations@hotel-geneva.com',
+            'manager@hotel-geneva.com',
+        ])
+        ->and($business->website)->toBe('https://www.hotel-geneva.com/')
+        ->and($business->rawData)->toBe($element);
+});
+
+it('deduplicates businesses when any secondary phone number matches', function (): void {
+    $manager = new SourceManager;
+
+    $a = new NormalisedBusiness(
+        title: 'First Result',
+        source: 'foursquare',
+        phone: '+359 2 111 1111',
+        phoneNumbers: ['+359 2 111 1111', '+359 2 222 2222'],
+    );
+    $b = new NormalisedBusiness(
+        title: 'Second Result',
+        source: 'osm',
+        phone: '+359 2 999 9999',
+        phoneNumbers: ['+359 2 999 9999', '+35922222222'],
+    );
+
+    $reflection = new ReflectionClass($manager);
+    $method = $reflection->getMethod('deduplicateBusinesses');
+
+    expect($method->invoke($manager, collect([$a, $b])))->toHaveCount(1);
+});
+
 it('fails over when an Overpass endpoint returns an HTTP 200 error page', function (): void {
     config()->set('services.osm.endpoints', [
         'https://overpass-primary.test/api/interpreter',
