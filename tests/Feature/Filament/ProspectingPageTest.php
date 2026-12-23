@@ -9,8 +9,37 @@ use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
 use App\Models\Territory;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
+
+it('offers common business categories while accepting a custom category', function (): void {
+    Queue::fake();
+
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()
+        ->forBusiness($business)
+        ->createdBy($admin)
+        ->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->assertFormFieldExists(
+            'search_query',
+            'searchForm',
+            fn (TextInput $field): bool => in_array('Dentist', $field->getDatalistOptions() ?? [], true)
+                && in_array('Plumber', $field->getDatalistOptions() ?? [], true),
+        )
+        ->set('territory_id', $territory->id)
+        ->set('search_query', 'Solar panel installer')
+        ->call('startSearch')
+        ->assertHasNoErrors();
+
+    expect(ProspectingSession::where('business_id', $business->id)->sole()->search_query)
+        ->toBe('Solar panel installer');
+});
 
 it('fills filters from a playbook and preserves manual overrides', function (): void {
     Queue::fake();

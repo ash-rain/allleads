@@ -132,7 +132,8 @@ class Prospecting extends Page implements HasForms
 
             Forms\Components\TextInput::make('search_query')
                 ->label(__('prospecting.search_query'))
-                ->placeholder('e.g. dentist, plumber, restaurant')
+                ->placeholder(__('prospecting.search_query_placeholder'))
+                ->datalist(array_values(__('prospecting.business_categories')))
                 ->required(),
 
             Forms\Components\Select::make('selectedPlaybookId')
