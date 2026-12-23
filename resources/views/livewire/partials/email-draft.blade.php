@@ -1,47 +1,35 @@
-@if ($showDraftEditor && $selectedDraftId === $draft->id)
-    <div class="overflow-hidden rounded-xl border border-primary-300 bg-white shadow-md ring-2 ring-primary-100 dark:border-primary-700 dark:bg-gray-900 dark:ring-primary-900/50"
-        wire:key="draft-editor-{{ $draft->id }}">
-        <div
-            class="flex items-center justify-between border-b border-primary-100 bg-primary-50 px-5 py-3 dark:border-primary-800/60 dark:bg-primary-900/20">
-            <div class="flex min-w-0 items-center gap-3">
-                <div
-                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900/60">
-                    <svg class="h-4 w-4 text-primary-600 dark:text-primary-400" xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
-                        {{ $draft->subject }}
-                    </p>
-                    <p class="text-xs text-primary-600 dark:text-primary-400">
-                        {{ __('emails.draft_reviewing') }} · v{{ $draft->version }} ·
-                        {{ $draft->created_at->diffForHumans() }}
-                    </p>
-                </div>
-            </div>
-            <button wire:click="closeDraftEditor"
-                class="ml-4 shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-                {{ __('common.cancel') }}
-            </button>
-        </div>
-        <div class="p-4">
-            <livewire:draft-editor :draft-id="$selectedDraftId" :key="'draft-' . $selectedDraftId" />
-        </div>
-    </div>
-@else
-    <div class="overflow-hidden rounded-xl border border-yellow-300 bg-white shadow-sm dark:border-yellow-700/60 dark:bg-gray-900"
+<div @class([
+        'overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-gray-900',
+        'border-green-300 dark:border-green-700/60' => $draft->status === 'sent',
+        'border-red-300 dark:border-red-700/60' => $draft->status === 'failed',
+        'border-yellow-300 dark:border-yellow-700/60' => ! in_array($draft->status, ['sent', 'failed'], true),
+    ])
         wire:key="draft-preview-{{ $draft->id }}">
-        <div class="border-l-4 border-yellow-400 px-5 py-4">
+        <div @class([
+            'border-l-4 px-5 py-4',
+            'border-green-500' => $draft->status === 'sent',
+            'border-red-500' => $draft->status === 'failed',
+            'border-yellow-400' => ! in_array($draft->status, ['sent', 'failed'], true),
+        ])>
             <div class="mb-2 flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 shrink-0 text-yellow-500" xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
-                    </svg>
+                    @if ($draft->status === 'sent')
+                        <svg class="h-4 w-4 shrink-0 text-green-600 dark:text-green-400"
+                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.78-9.72a.75.75 0 0 0-1.06-1.06L9 10.94 7.28 9.22a.75.75 0 1 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.06 0l4.25-4.25Z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    @else
+                        <svg @class([
+                            'h-4 w-4 shrink-0',
+                            'text-red-500' => $draft->status === 'failed',
+                            'text-yellow-500' => $draft->status !== 'failed',
+                        ]) xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
+                        </svg>
+                    @endif
                     <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
                         {{ __('emails.draft_status_' . $draft->status) }}
                     </span>
@@ -53,10 +41,11 @@
                 <span class="text-xs text-gray-400">{{ $draft->created_at->diffForHumans() }}</span>
             </div>
 
-            <p class="mb-1 text-sm font-semibold text-gray-800 dark:text-white">{{ $draft->subject }}</p>
-            <p class="text-sm text-gray-500 line-clamp-3 dark:text-gray-400">
-                {{ strip_tags($draft->body) }}
-            </p>
+            @if ($draft->status === 'failed' && $draft->error)
+                <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                    {{ $draft->error }}
+                </p>
+            @endif
 
             <div class="mt-4 flex items-center gap-2">
                 <button wire:click="openDraftEditor({{ $draft->id }})"
@@ -68,7 +57,7 @@
                             d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
                             clip-rule="evenodd" />
                     </svg>
-                    {{ __('emails.draft_action_approve') }}
+                    <span class="max-w-72 truncate">{{ $draft->subject }}</span>
                 </button>
                 <button wire:click="deleteDraft({{ $draft->id }})"
                     wire:confirm="{{ __('emails.draft_delete_confirm') }}" wire:loading.attr="disabled"
@@ -85,4 +74,3 @@
             </div>
         </div>
     </div>
-@endif

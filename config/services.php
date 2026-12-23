@@ -39,6 +39,13 @@ return [
         'api_key' => env('FOURSQUARE_API_KEY'),
     ],
 
+    'brevo' => [
+        'login_email' => env('BREVO_LOGIN_EMAIL', env('MAIL_USERNAME')),
+        'smtp_key' => env('BREVO_SMTP_KEY', env('MAIL_PASSWORD')),
+        'webhook_secret' => env('BREVO_WEBHOOK_SECRET'),
+        'inbound_domain' => env('BREVO_INBOUND_DOMAIN', 'inbound.example.com'),
+    ],
+
     'osm' => [
         'endpoints' => array_values(array_filter(array_map(
             'trim',

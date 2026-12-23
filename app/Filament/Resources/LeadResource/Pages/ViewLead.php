@@ -65,6 +65,7 @@ class ViewLead extends ViewRecord
                 Tabs::make('tabs')->persistTabInQueryString()->tabs([
 
                     Tab::make(__('leads.tab_overview'))
+                        ->icon('heroicon-o-identification')
                         ->schema([
                             Section::make()->columns(2)->schema([
                                 TextEntry::make('title')
@@ -124,24 +125,28 @@ class ViewLead extends ViewRecord
                         ]),
 
                     Tab::make(__('leads.tab_conversation'))
+                        ->icon('heroicon-o-chat-bubble-left-right')
                         ->schema([
                             LivewireEntry::make(ConversationView::class)
                                 ->data(fn (Lead $record) => ['leadId' => $record->id]),
                         ]),
 
                     Tab::make(__('leads.tab_notes'))
+                        ->icon('heroicon-o-document-text')
                         ->schema([
                             LivewireEntry::make(LeadNotes::class)
                                 ->data(fn (Lead $record) => ['leadId' => $record->id]),
                         ]),
 
                     Tab::make(__('leads.tab_activity'))
+                        ->icon('heroicon-o-clock')
                         ->schema([
                             LivewireEntry::make(LeadActivityFeed::class)
                                 ->data(fn (Lead $record) => ['leadId' => $record->id]),
                         ]),
 
                     Tab::make(__('leads.tab_intelligence'))
+                        ->icon('heroicon-o-sparkles')
                         ->schema([
                             LivewireEntry::make(IntelligenceDashboardComponent::class)
                                 ->data(fn (Lead $record) => ['leadId' => $record->id]),

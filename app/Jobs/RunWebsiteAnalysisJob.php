@@ -32,6 +32,10 @@ class RunWebsiteAnalysisJob implements ShouldQueue
 
     public function handle(): void
     {
+        if (blank($this->lead->website)) {
+            return;
+        }
+
         $analysis = LeadWebsiteAnalysis::updateOrCreate(
             ['lead_id' => $this->lead->id],
             [
@@ -49,9 +53,7 @@ class RunWebsiteAnalysisJob implements ShouldQueue
         $result = AiProviderContext::using(
             $setting,
             fn () => (new WebsiteAnalysisAgent($this->lead, $this->lead->business))->prompt(
-                $this->lead->website
-                    ? "Analyze the website {$this->lead->website} for B2B sales intelligence."
-                    : "Analyze business '{$this->lead->title}' (no website) for B2B sales intelligence.",
+                "Analyze the website {$this->lead->website} for B2B sales intelligence.",
                 provider: $setting->provider,
                 model: $setting->model,
                 timeout: $setting->timeout ?? 120,

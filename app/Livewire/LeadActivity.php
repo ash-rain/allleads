@@ -14,6 +14,7 @@ class LeadActivity extends Component
     {
         $activities = LeadActivityModel::query()
             ->where('lead_id', $this->leadId)
+            ->with('actor')
             ->orderByDesc('created_at')
             ->get();
 

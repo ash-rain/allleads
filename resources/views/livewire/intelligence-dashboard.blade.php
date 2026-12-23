@@ -65,10 +65,17 @@
     </div>
 
     {{-- Website Analysis card --}}
-    <div
-        class="group rounded-xl border border-gray-200 bg-white shadow-sm transition hover:border-primary-400 hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
-        <a href="{{ \App\Filament\Clusters\Intelligence\Pages\WebsiteAnalysisPage::getUrl(['lead' => $lead->id], tenant: $business) }}"
-            class="block p-6">
+    <div @class([
+        'group rounded-xl border bg-white shadow-sm dark:bg-gray-800',
+        'border-gray-200 transition hover:border-primary-400 hover:shadow-md dark:border-gray-700' => filled($lead->website),
+        'border-gray-200 opacity-60 dark:border-gray-700' => blank($lead->website),
+    ])>
+        @if (filled($lead->website))
+            <a href="{{ \App\Filament\Clusters\Intelligence\Pages\WebsiteAnalysisPage::getUrl(['lead' => $lead->id], tenant: $business) }}"
+                class="block p-6">
+        @else
+            <div class="block p-6">
+        @endif
             <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-purple-100 p-2 dark:bg-purple-900/30">
@@ -90,8 +97,9 @@
                     </span>
                 @endif
             </div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Deep website scraping with AI business intelligence and
-                sales angles.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                {{ filled($lead->website) ? 'Deep website scraping with AI business intelligence and sales angles.' : __('leads.website_analysis_requires_website') }}
+            </p>
             @if ($websiteScore !== null)
                 <p class="mt-3 text-sm font-semibold text-purple-600 dark:text-purple-400">
                     {{ __('leads.analysis_score_label', ['score' => $websiteScore . '/100']) }}
@@ -102,7 +110,11 @@
                     {{ __('leads.analysis_last_run', ['date' => $websiteAnalysis->completed_at->diffForHumans()]) }}
                 </p>
             @endif
-        </a>
+        @if (filled($lead->website))
+            </a>
+        @else
+            </div>
+        @endif
         @if ($websiteAnalysis?->status === 'completed')
             <div class="flex items-center gap-1 border-t border-gray-100 px-6 py-2 dark:border-gray-700">
                 <a href="{{ route('intelligence.analysis.pdf', ['lead' => $lead->id, 'type' => 'website']) }}"

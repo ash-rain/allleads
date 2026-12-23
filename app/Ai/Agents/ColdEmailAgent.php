@@ -23,10 +23,12 @@ class ColdEmailAgent implements Agent, HasStructuredOutput, HasTools
 
     public function instructions(): string
     {
+        $prospectContext = $this->prospectContext();
+
         // If a custom system prompt is set, it fully overrides the built-in one.
         // Supported placeholders: {lead_name}, {category}, {rating}, {address}
         if ($this->setting?->custom_system_prompt) {
-            return str_replace(
+            $customPrompt = str_replace(
                 ['{lead_name}', '{category}', '{rating}', '{address}'],
                 [
                     $this->lead->title,
@@ -36,6 +38,10 @@ class ColdEmailAgent implements Agent, HasStructuredOutput, HasTools
                 ],
                 $this->setting->custom_system_prompt
             );
+
+            return $prospectContext
+                ? "{$customPrompt}\n\n{$prospectContext}"
+                : $customPrompt;
         }
 
         $business = $this->lead->business;
@@ -78,6 +84,7 @@ class ColdEmailAgent implements Agent, HasStructuredOutput, HasTools
 
         return <<<PROMPT
 {$businessContext}
+{$prospectContext}
 
 You are an expert cold email copywriter representing the business above. Write cold outreach emails targeting local businesses.
 Language: {$language}. Tone: {$tone}. Length: {$lengthGuide}. Personalisation: {$personGuide}.
@@ -85,6 +92,35 @@ Opener style: {$openerGuide}.
 {$includeText}
 Start your response with "Subject: [your subject]" on the first line, then a blank line, then the email body. Do NOT add placeholder text like [Name] — use the actual data provided.
 PROMPT;
+    }
+
+    private function prospectContext(): string
+    {
+        $analysis = $this->lead->prospectAnalysis;
+
+        if ($analysis?->status !== 'completed' || ! is_array($analysis->result)) {
+            return '';
+        }
+
+        $labels = [
+            'company_fit' => 'Company fit',
+            'opportunity' => 'Opportunity',
+            'competitive_intel' => 'Competitive context',
+            'outreach_strategy' => 'Outreach strategy',
+        ];
+        $lines = [];
+
+        foreach ($labels as $key => $label) {
+            $value = $analysis->result[$key] ?? null;
+
+            if (is_string($value) && trim($value) !== '') {
+                $lines[] = "{$label}: ".trim($value);
+            }
+        }
+
+        return $lines
+            ? "Prospect research for personalization (use as guidance, not verbatim):\n".implode("\n", $lines)
+            : '';
     }
 
     public function tools(): iterable

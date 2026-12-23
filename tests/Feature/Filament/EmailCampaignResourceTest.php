@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
+    config()->set('services.brevo.login_email', 'platform@example.com');
+    config()->set('services.brevo.smtp_key', 'platform-test-key');
+
     set_error_handler(
         fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
     );

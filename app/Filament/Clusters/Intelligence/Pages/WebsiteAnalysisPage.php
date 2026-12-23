@@ -8,6 +8,7 @@ use App\Jobs\RunWebsiteAnalysisJob;
 use App\Models\Lead;
 use App\Models\LeadWebsiteAnalysis;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
@@ -55,20 +56,22 @@ class WebsiteAnalysisPage extends Page
                 ->color('gray')
                 ->url(IntelligenceDashboard::getUrl(['lead' => $this->lead->id])),
 
-            Action::make('download_pdf')
-                ->label(__('leads.download_pdf'))
+            ActionGroup::make([
+                Action::make('download_pdf')
+                    ->label(__('leads.download_pdf'))
+                    ->icon(Heroicon::ArrowDownTray)
+                    ->url(fn () => route('intelligence.analysis.pdf', ['lead' => $this->lead->id, 'type' => 'website']))
+                    ->openUrlInNewTab(),
+                Action::make('download_docx')
+                    ->label(__('leads.download_docx'))
+                    ->icon(Heroicon::DocumentText)
+                    ->url(fn () => route('intelligence.analysis.docx', ['lead' => $this->lead->id, 'type' => 'website']))
+                    ->openUrlInNewTab(),
+            ])
+                ->label(__('leads.download'))
                 ->icon(Heroicon::ArrowDownTray)
+                ->button()
                 ->color('gray')
-                ->url(fn () => route('intelligence.analysis.pdf', ['lead' => $this->lead->id, 'type' => 'website']))
-                ->openUrlInNewTab()
-                ->visible(fn () => $this->lead->websiteAnalysis?->status === 'completed'),
-
-            Action::make('download_docx')
-                ->label(__('leads.download_docx'))
-                ->icon(Heroicon::DocumentText)
-                ->color('gray')
-                ->url(fn () => route('intelligence.analysis.docx', ['lead' => $this->lead->id, 'type' => 'website']))
-                ->openUrlInNewTab()
                 ->visible(fn () => $this->lead->websiteAnalysis?->status === 'completed'),
 
             Action::make('run_analysis')
@@ -76,7 +79,15 @@ class WebsiteAnalysisPage extends Page
                 ->icon('heroicon-o-globe-alt')
                 ->color('info')
                 ->requiresConfirmation()
+                ->disabled(fn (): bool => blank($this->lead->website))
+                ->tooltip(fn (): ?string => blank($this->lead->website)
+                    ? __('leads.website_analysis_requires_website')
+                    : null)
                 ->action(function (): void {
+                    if (blank($this->lead->website)) {
+                        return;
+                    }
+
                     LeadWebsiteAnalysis::updateOrCreate(
                         ['lead_id' => $this->lead->id],
                         [

@@ -26,6 +26,10 @@ class WebsiteAnalysis extends Component
 
     public function retry(): void
     {
+        if (! $this->leadHasWebsite()) {
+            return;
+        }
+
         LeadWebsiteAnalysis::where('lead_id', $this->leadId)->update([
             'status' => LeadWebsiteAnalysis::STATUS_PENDING,
             'scraped_data' => null,
@@ -45,6 +49,10 @@ class WebsiteAnalysis extends Component
 
     public function runAnalysis(): void
     {
+        if (! $this->leadHasWebsite()) {
+            return;
+        }
+
         LeadWebsiteAnalysis::updateOrCreate(
             ['lead_id' => $this->leadId],
             [
@@ -75,6 +83,12 @@ class WebsiteAnalysis extends Component
             'analysis' => $analysis,
             'isPending' => $this->analysisStatus === LeadWebsiteAnalysis::STATUS_PENDING,
             'isCompleted' => $this->analysisStatus === LeadWebsiteAnalysis::STATUS_COMPLETED,
+            'hasWebsite' => $this->leadHasWebsite(),
         ]);
+    }
+
+    private function leadHasWebsite(): bool
+    {
+        return filled(Lead::whereKey($this->leadId)->value('website'));
     }
 }

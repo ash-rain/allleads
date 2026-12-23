@@ -10,6 +10,16 @@ use App\Notifications\WebsiteAnalysisFailedNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 
+beforeEach(function (): void {
+    set_error_handler(
+        fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
+    );
+});
+
+afterEach(function (): void {
+    restore_error_handler();
+});
+
 it('dispatches RunWebsiteAnalysisJob', function (): void {
     Queue::fake();
 
@@ -57,30 +67,15 @@ it('creates a completed website analysis', function (): void {
     expect(LeadActivity::where('lead_id', $lead->id)->where('event', 'website_analysis_completed')->exists())->toBeTrue();
 });
 
-it('creates a completed website analysis when lead has no website', function (): void {
+it('does not create website analysis when lead has no website', function (): void {
     $admin = actingAsAdmin();
 
     $business = Business::factory()->create();
     $lead = Lead::factory()->create(['website' => null, 'business_id' => $business->id]);
 
-    WebsiteAnalysisAgent::fake([[
-        'business_overview' => 'Unknown business.',
-        'value_proposition' => 'Unknown.',
-        'target_market' => 'Unknown.',
-        'revenue_model' => 'Unknown.',
-        'competitive_position' => 'Unknown.',
-        'growth_signals' => 'None.',
-        'tech_maturity' => 'Low.',
-        'sales_angles' => ['Sell website'],
-        'pain_points' => ['No online presence'],
-        'overall_score' => 30,
-    ]]);
-
     RunWebsiteAnalysisJob::dispatchSync($lead, $admin->id);
 
-    $analysis = LeadWebsiteAnalysis::where('lead_id', $lead->id)->first();
-
-    expect($analysis->status)->toBe(LeadWebsiteAnalysis::STATUS_COMPLETED);
+    expect(LeadWebsiteAnalysis::where('lead_id', $lead->id)->exists())->toBeFalse();
 });
 
 it('marks analysis as failed and notifies user on error', function (): void {

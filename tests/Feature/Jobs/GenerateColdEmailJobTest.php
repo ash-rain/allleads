@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\ColdEmailAgent;
 use App\Jobs\GenerateColdEmailJob;
+use App\Models\AiSetting;
 use App\Models\Business;
 use App\Models\EmailDraft;
 use App\Models\EmailThread;
@@ -9,6 +10,16 @@ use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadProspectAnalysis;
 use App\Models\LeadWebsiteAnalysis;
+
+beforeEach(function (): void {
+    set_error_handler(
+        fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
+    );
+});
+
+afterEach(function (): void {
+    restore_error_handler();
+});
 
 it('includes prospect analysis in prompt when completed', function (): void {
     $admin = actingAsAdmin();
@@ -36,6 +47,69 @@ it('includes prospect analysis in prompt when completed', function (): void {
     GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     expect(EmailDraft::where('lead_id', $lead->id)->count())->toBe(1);
+
+    $instructions = (new ColdEmailAgent(
+        $lead,
+        new AiSetting(['personalisation' => 'high']),
+    ))->instructions();
+
+    expect($instructions)->toContain('Missing modern website')
+        ->toContain('Lead with ROI of a new site')
+        ->not->toContain('prospect_score');
+});
+
+it('includes prospect analysis for lower personalisation levels', function (): void {
+    $lead = Lead::factory()->create();
+    LeadProspectAnalysis::create([
+        'lead_id' => $lead->id,
+        'status' => LeadProspectAnalysis::STATUS_COMPLETED,
+        'result' => [
+            'company_fit' => 'Strong fit for website services.',
+            'opportunity' => 'The current website is outdated.',
+            'competitive_intel' => 'Uses a generic builder.',
+            'outreach_strategy' => 'Lead with a website audit.',
+        ],
+    ]);
+
+    $instructions = (new ColdEmailAgent(
+        $lead,
+        new AiSetting(['personalisation' => 'medium']),
+    ))->instructions();
+
+    expect($instructions)->toContain('The current website is outdated.')
+        ->toContain('Lead with a website audit.');
+});
+
+it('includes prospect analysis for low personalisation', function (): void {
+    $lead = Lead::factory()->create();
+    LeadProspectAnalysis::create([
+        'lead_id' => $lead->id,
+        'status' => LeadProspectAnalysis::STATUS_COMPLETED,
+        'result' => ['opportunity' => 'The current website is outdated.'],
+    ]);
+
+    $instructions = (new ColdEmailAgent(
+        $lead,
+        new AiSetting(['personalisation' => 'low']),
+    ))->instructions();
+
+    expect($instructions)->toContain('The current website is outdated.');
+});
+
+it('does not include incomplete prospect analysis for high personalisation', function (): void {
+    $lead = Lead::factory()->create();
+    LeadProspectAnalysis::create([
+        'lead_id' => $lead->id,
+        'status' => LeadProspectAnalysis::STATUS_PENDING,
+        'result' => ['opportunity' => 'Pending analysis content.'],
+    ]);
+
+    $instructions = (new ColdEmailAgent(
+        $lead,
+        new AiSetting(['personalisation' => 'high']),
+    ))->instructions();
+
+    expect($instructions)->not->toContain('Pending analysis content.');
 });
 
 it('includes website analysis in prompt when completed', function (): void {

@@ -33,3 +33,7 @@
     --color-primary-900: var(--primary-900);
     --color-primary-950: var(--primary-950);
 }
+
+.fi-modal-close-overlay {
+    backdrop-filter: blur(4px);
+}

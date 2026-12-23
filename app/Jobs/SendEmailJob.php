@@ -13,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class SendEmailJob implements ShouldQueue
@@ -26,6 +27,7 @@ class SendEmailJob implements ShouldQueue
     public function __construct(
         public readonly EmailDraft $draft,
         public readonly int $userId,
+        public readonly string $recipientEmail,
     ) {}
 
     public function handle(BrevoMailService $brevo): void
@@ -34,7 +36,9 @@ class SendEmailJob implements ShouldQueue
             return; // idempotent guard
         }
 
-        $thread = $this->draft->thread()->with('lead')->firstOrFail();
+        $thread = $this->draft->thread()
+            ->with('lead.business.integrationSetting')
+            ->firstOrFail();
         $lead = $thread->lead;
 
         if (! $lead) {
@@ -43,34 +47,63 @@ class SendEmailJob implements ShouldQueue
             return;
         }
 
-        if (! $lead->email) {
-            $this->fail(new \RuntimeException("Lead #{$lead->id} has no email address."));
+        if (! filter_var($this->recipientEmail, FILTER_VALIDATE_EMAIL)) {
+            $this->fail(new \RuntimeException('A valid recipient email address is required.'));
 
             return;
         }
 
+        $integration = $lead->business?->integrationSetting;
+
+        if ($integration && ! $integration->isEnabled('brevo')) {
+            $this->fail(new \RuntimeException('Brevo email sending is disabled for this business.'));
+
+            return;
+        }
+
+        if (! $integration?->isEmailConfigured()
+            && (blank(config('services.brevo.login_email')) || blank(config('services.brevo.smtp_key')))) {
+            $this->fail(new \RuntimeException('Brevo is not configured for this business.'));
+
+            return;
+        }
+
+        $businessApiKey = (string) ($integration?->apiKeyFor('brevo') ?? '');
+
         $messageId = $brevo->send(
-            to: $lead->email,
+            to: $this->recipientEmail,
             toName: $lead->title,
             subject: $this->draft->subject,
             body: $this->draft->body,
             leadId: $lead->id,
             threadId: $thread->id,
+            smtpLogin: $integration?->brevo_login_email ?? '',
+            smtpKey: $businessApiKey,
+            fromEmail: $integration?->brevoSenderEmail() ?? '',
+            fromName: $integration?->brevoSenderName() ?? '',
         );
 
-        // Record the sent message in the thread.
-        EmailMessage::create([
-            'thread_id' => $thread->id,
-            'role' => 'outbound',
-            'subject' => $this->draft->subject,
-            'body' => $this->draft->body,
-            'message_id' => $messageId,
-            'sender' => config('mail.from.address'),
-            'source' => 'brevo',
-            'sent_at' => now(),
-        ]);
+        $senderEmail = $integration?->brevoSenderEmail()
+            ?? (string) config('mail.from.address');
 
-        $this->draft->update(['status' => 'sent']);
+        DB::transaction(function () use ($thread, $messageId, $senderEmail): void {
+            EmailMessage::updateOrCreate(
+                [
+                    'thread_id' => $thread->id,
+                    'message_id' => $messageId,
+                ],
+                [
+                    'role' => 'outbound',
+                    'subject' => $this->draft->subject,
+                    'body' => $this->draft->body,
+                    'sender' => $senderEmail,
+                    'source' => 'brevo',
+                    'sent_at' => now(),
+                ],
+            );
+
+            $this->draft->update(['status' => 'sent']);
+        });
 
         LeadActivity::record($lead, 'email_sent', [
             'thread_id' => $thread->id,

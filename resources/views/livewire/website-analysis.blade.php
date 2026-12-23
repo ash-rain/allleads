@@ -5,8 +5,10 @@
             class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 py-12 text-center dark:border-gray-600 dark:bg-gray-800/40">
             <x-heroicon-o-globe-alt class="mx-auto mb-3 h-10 w-10 text-gray-400" />
             <p class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ __('leads.no_analysis_yet') }}</p>
-            <p class="mt-1 text-xs text-gray-400">{{ __('leads.website_analysis_no_data_hint') }}</p>
-            <button wire:click="runAnalysis"
+            <p class="mt-1 text-xs text-gray-400">
+                {{ $hasWebsite ? __('leads.website_analysis_no_data_hint') : __('leads.website_analysis_requires_website') }}
+            </p>
+            <button wire:click="runAnalysis" @disabled(! $hasWebsite)
                 class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <x-heroicon-o-play class="h-4 w-4" />
                 {{ __('leads.run_analysis') }}
@@ -38,7 +40,7 @@
                     {{ $analysis->error_message }}
                 </p>
             @endif
-            <button wire:click="retry"
+            <button wire:click="retry" @disabled(! $hasWebsite)
                 class="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
                 <x-heroicon-o-arrow-path class="h-3.5 w-3.5" />
                 {{ __('leads.retry_analysis') }}

@@ -1,4 +1,5 @@
 <div class="space-y-6" wire:poll.5s>
+    @if ($emailConfigured)
 
     {{-- ─── Compose actions ─────────────────────────────────────────────────── --}}
     <div
@@ -28,12 +29,12 @@
         @php
             $threadDrafts = $draftsByThread->get($thread->id, collect());
         @endphp
-        <details {{ $loop->first ? 'open' : '' }}
+        <details {{ in_array($thread->id, $expandedThreadIds, true) ? 'open' : '' }}
             wire:key="conversation-{{ $thread->id }}"
             class="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
 
             {{-- Thread header --}}
-            <summary
+            <summary wire:click.prevent="toggleConversation({{ $thread->id }})"
                 class="flex cursor-pointer list-none items-center gap-3 bg-gray-50 px-5 py-3 marker:content-none dark:bg-gray-800">
                 <div
                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900">
@@ -161,6 +162,35 @@
         </div>
     @endif
 
+    @if ($showDraftEditor && $selectedDraftId)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog" aria-modal="true" aria-labelledby="draft-editor-modal-title"
+            wire:keydown.escape.window="closeDraftEditor"
+            x-on:draft-editor-close.window="$wire.closeDraftEditor()">
+            <button type="button" wire:click="closeDraftEditor"
+                class="absolute inset-0 cursor-default bg-gray-950/60 backdrop-blur-sm"
+                aria-label="{{ __('common.cancel') }}"></button>
+            <div
+                class="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl dark:border-gray-700 dark:bg-gray-900">
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 id="draft-editor-modal-title"
+                        class="text-base font-semibold text-gray-800 dark:text-gray-100">
+                        {{ __('emails.draft_action_approve') }}
+                    </h2>
+                    <button wire:click="closeDraftEditor" aria-label="{{ __('common.cancel') }}"
+                        class="rounded-md p-1 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                            fill="currentColor">
+                            <path
+                                d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                        </svg>
+                    </button>
+                </div>
+                <livewire:draft-editor :draft-id="$selectedDraftId" :key="'draft-' . $selectedDraftId" />
+            </div>
+        </div>
+    @endif
+
     {{-- ─── Generating spinner ──────────────────────────────────────────────── --}}
     @if ($generating)
         <div
@@ -188,7 +218,7 @@
             role="dialog" aria-modal="true" aria-labelledby="generate-email-modal-title"
             wire:keydown.escape.window="$set('showGenerateEmail', false)">
             <button type="button" wire:click="$set('showGenerateEmail', false)"
-                class="absolute inset-0 cursor-default bg-gray-950/60"
+                class="absolute inset-0 cursor-default bg-gray-950/60 backdrop-blur-sm"
                 aria-label="{{ __('common.cancel') }}"></button>
             <div
                 class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
@@ -305,7 +335,7 @@
             role="dialog" aria-modal="true" aria-labelledby="send-email-modal-title"
             wire:keydown.escape.window="$set('showManualReply', false)">
             <button type="button" wire:click="$set('showManualReply', false)"
-                class="absolute inset-0 cursor-default bg-gray-950/60"
+                class="absolute inset-0 cursor-default bg-gray-950/60 backdrop-blur-sm"
                 aria-label="{{ __('common.cancel') }}"></button>
             <div
                 class="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
@@ -372,4 +402,29 @@
         </div>
     @endif
 
+    @else
+        <div
+            class="flex min-h-56 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-800/40">
+            <div
+                class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 dark:bg-primary-900/40 dark:text-primary-400">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
+                    <path
+                        d="m19 8.839-7.77 3.885a2.75 2.75 0 0 1-2.46 0L1 8.839V14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.839Z" />
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100">
+                    {{ __('emails.email_not_configured') }}
+                </h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('emails.configure_email_body') }}
+                </p>
+            </div>
+            <a href="{{ $emailConfigurationUrl }}"
+                class="inline-flex items-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-700">
+                {{ __('emails.configure_email') }}
+            </a>
+        </div>
+    @endif
 </div>

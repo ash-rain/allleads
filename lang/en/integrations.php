@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'email_heading' => 'Email',
+    'brevo_description' => 'Send transactional emails using this business\'s Brevo account.',
+    'brevo_help' => 'Stored encrypted. Enter the SMTP key from Brevo, not an API key or account password.',
+    'brevo_smtp_key' => 'Brevo SMTP key',
+    'sender_name' => 'Sender name',
+    'sender_email' => 'Sender email',
+    'sender_email_help' => 'This address must be verified as a sender in Brevo.',
     'foursquare_heading' => 'Foursquare Places',
     'foursquare_description' => 'Use this business\'s own Foursquare key for prospecting searches.',
     'foursquare_help' => 'Stored encrypted. Leave blank to use the platform key when one is configured.',
@@ -9,15 +16,16 @@ return [
     'openstreetmap_help' => 'OpenStreetMap works without a key. Add an optional Overpass provider key to use BYOK access instead.',
     'enabled' => 'Enabled',
     'api_key' => 'API key',
+    'login_email' => 'Brevo login email',
     'optional_api_key' => 'API key (optional)',
     'test_connection' => 'Test connection',
     'test_disabled' => 'Enable this integration before testing it.',
-    'test_no_key' => 'Add an API key before testing this integration.',
+    'test_no_key' => 'Add the required credentials before testing this integration.',
     'test_success' => 'Connection successful.',
     'test_failed' => 'Connection failed.',
     'status_byok' => 'Your key configured',
     'status_platform' => 'Platform key active',
-    'status_needs_key' => 'API key required',
+    'status_needs_key' => 'Credentials required',
     'status_public' => 'Public endpoint active',
     'status_disabled' => 'Disabled',
 ];

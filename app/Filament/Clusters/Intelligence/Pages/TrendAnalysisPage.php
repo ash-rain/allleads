@@ -8,6 +8,7 @@ use App\Jobs\RunTrendAnalysisJob;
 use App\Models\Lead;
 use App\Models\LeadTrendAnalysis;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -58,20 +59,22 @@ class TrendAnalysisPage extends Page
                 ->color('gray')
                 ->url(IntelligenceDashboard::getUrl(['lead' => $this->lead->id])),
 
-            Action::make('download_pdf')
-                ->label(__('leads.download_pdf'))
+            ActionGroup::make([
+                Action::make('download_pdf')
+                    ->label(__('leads.download_pdf'))
+                    ->icon(Heroicon::ArrowDownTray)
+                    ->url(fn () => route('intelligence.analysis.pdf', ['lead' => $this->lead->id, 'type' => 'trend']))
+                    ->openUrlInNewTab(),
+                Action::make('download_docx')
+                    ->label(__('leads.download_docx'))
+                    ->icon(Heroicon::DocumentText)
+                    ->url(fn () => route('intelligence.analysis.docx', ['lead' => $this->lead->id, 'type' => 'trend']))
+                    ->openUrlInNewTab(),
+            ])
+                ->label(__('leads.download'))
                 ->icon(Heroicon::ArrowDownTray)
+                ->button()
                 ->color('gray')
-                ->url(fn () => route('intelligence.analysis.pdf', ['lead' => $this->lead->id, 'type' => 'trend']))
-                ->openUrlInNewTab()
-                ->visible(fn () => $this->lead->trendAnalysis?->status === 'completed'),
-
-            Action::make('download_docx')
-                ->label(__('leads.download_docx'))
-                ->icon(Heroicon::DocumentText)
-                ->color('gray')
-                ->url(fn () => route('intelligence.analysis.docx', ['lead' => $this->lead->id, 'type' => 'trend']))
-                ->openUrlInNewTab()
                 ->visible(fn () => $this->lead->trendAnalysis?->status === 'completed'),
 
             Action::make('run_analysis')

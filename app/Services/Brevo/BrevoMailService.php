@@ -2,33 +2,23 @@
 
 namespace App\Services\Brevo;
 
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 
 /**
- * Sends transactional emails through the Brevo v3 API.
+ * Sends transactional emails through Brevo SMTP.
  * Adds X-Lead-ID and X-Thread-ID custom headers so inbound webhooks
  * can correlate replies to the correct thread.
  */
 class BrevoMailService
 {
-    private const API_BASE = 'https://api.brevo.com/v3';
-
-    private readonly string $apiKey;
-
-    private readonly string $fromEmail;
-
-    private readonly string $fromName;
+    private const HOST = 'smtp-relay.brevo.com';
 
     public function __construct(
-        string $apiKey = '',
-        string $fromEmail = '',
-        string $fromName = '',
-    ) {
-        $this->apiKey = $apiKey ?: (string) config('services.brevo.api_key', '');
-        $this->fromEmail = $fromEmail ?: (string) config('mail.from.address', 'hello@example.com');
-        $this->fromName = $fromName ?: (string) config('mail.from.name', 'AllLeads');
-    }
+        private readonly ?TransportInterface $transport = null,
+    ) {}
 
     /**
      * Send a transactional email and return the Brevo message ID.
@@ -42,33 +32,42 @@ class BrevoMailService
         string $body,
         int $leadId,
         int $threadId,
+        string $smtpLogin = '',
+        string $smtpKey = '',
+        string $fromEmail = '',
+        string $fromName = '',
     ): string {
         $replyTo = $this->buildReplyToAddress($threadId);
+        $smtpLogin = $smtpLogin ?: (string) config('services.brevo.login_email');
+        $smtpKey = $smtpKey ?: (string) config('services.brevo.smtp_key');
+        $fromEmail = $fromEmail ?: (string) config('mail.from.address', 'hello@example.com');
+        $fromName = $fromName ?: (string) config('mail.from.name', 'AllLeads');
 
-        $payload = [
-            'sender' => ['name' => $this->fromName, 'email' => $this->fromEmail],
-            'to' => [['email' => $to, 'name' => $toName]],
-            'replyTo' => ['email' => $replyTo],
-            'subject' => $subject,
-            'textContent' => $body,
-            'headers' => [
-                'X-Lead-ID' => (string) $leadId,
-                'X-Thread-ID' => (string) $threadId,
-            ],
-        ];
-
-        $response = Http::withHeaders([
-            'api-key' => $this->apiKey,
-            'Content-Type' => 'application/json',
-        ])->post(self::API_BASE.'/smtp/email', $payload);
-
-        if ($response->failed()) {
-            $error = $response->json('message') ?? $response->body();
-            Log::error('Brevo send failed', ['error' => $error, 'lead_id' => $leadId]);
-            throw new \RuntimeException("Brevo API error: {$error}");
+        if (blank($smtpLogin) || blank($smtpKey)) {
+            throw new \RuntimeException('Brevo SMTP login email and key are required.');
         }
 
-        return $response->json('messageId') ?? '';
+        $email = (new Email)
+            ->from(new Address($fromEmail, $fromName))
+            ->to(new Address($to, $toName))
+            ->replyTo(new Address($replyTo))
+            ->subject($subject)
+            ->text($body);
+        $email->getHeaders()->addTextHeader('X-Lead-ID', (string) $leadId);
+        $email->getHeaders()->addTextHeader('X-Thread-ID', (string) $threadId);
+
+        $transport = $this->transport ?? $this->transport($smtpLogin, $smtpKey);
+        $sentMessage = $transport->send($email);
+
+        return $sentMessage?->getMessageId() ?? '';
+    }
+
+    public function testConnection(string $smtpLogin, string $smtpKey): void
+    {
+        $transport = $this->transport($smtpLogin, $smtpKey);
+
+        $transport->start();
+        $transport->stop();
     }
 
     /**
@@ -81,5 +80,12 @@ class BrevoMailService
         $domain = config('services.brevo.inbound_domain', 'inbound.example.com');
 
         return "reply+{$threadId}@{$domain}";
+    }
+
+    private function transport(string $smtpLogin, string $smtpKey): EsmtpTransport
+    {
+        return (new EsmtpTransport(self::HOST, 587))
+            ->setUsername($smtpLogin)
+            ->setPassword($smtpKey);
     }
 }

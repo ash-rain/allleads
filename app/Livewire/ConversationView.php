@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Filament\Pages\Integrations;
 use App\Jobs\GenerateColdEmailJob;
 use App\Models\EmailCampaign;
 use App\Models\EmailDraft;
@@ -52,13 +53,29 @@ class ConversationView extends Component
 
     public int $awaitingDraftSince = 0;
 
+    public bool $emailConfigured = false;
+
+    public string $emailConfigurationUrl = '';
+
+    /** @var array<int> */
+    public array $expandedThreadIds = [];
+
     public function mount(int $leadId): void
     {
         $this->leadId = $leadId;
+        $this->loadEmailConfiguration();
+        $this->expandedThreadIds = EmailThread::query()
+            ->where('lead_id', $leadId)
+            ->latest()
+            ->limit(1)
+            ->pluck('id')
+            ->all();
     }
 
     public function openDraftEditor(int $draftId): void
     {
+        $this->ensureEmailConfigured();
+
         $this->selectedDraftId = $draftId;
         $this->showDraftEditor = true;
         $this->showManualReply = false;
@@ -70,8 +87,21 @@ class ConversationView extends Component
         $this->selectedDraftId = null;
     }
 
+    public function toggleConversation(int $threadId): void
+    {
+        if (in_array($threadId, $this->expandedThreadIds, true)) {
+            $this->expandedThreadIds = array_values(array_diff($this->expandedThreadIds, [$threadId]));
+
+            return;
+        }
+
+        $this->expandedThreadIds[] = $threadId;
+    }
+
     public function openManualReply(): void
     {
+        $this->ensureEmailConfigured();
+
         $this->showManualReply = true;
         $this->showGenerateEmail = false;
         $this->showDraftEditor = false;
@@ -79,6 +109,8 @@ class ConversationView extends Component
 
     public function openGenerateEmail(): void
     {
+        $this->ensureEmailConfigured();
+
         $lead = Lead::with('business.aiSetting')->findOrFail($this->leadId);
         $setting = $lead->business?->aiSettingOrCreate();
 
@@ -96,6 +128,8 @@ class ConversationView extends Component
 
     public function saveManualReply(): void
     {
+        $this->ensureEmailConfigured();
+
         $lead = Lead::findOrFail($this->leadId);
 
         $this->validate([
@@ -133,6 +167,8 @@ class ConversationView extends Component
 
     public function deleteDraft(int $draftId): void
     {
+        $this->ensureEmailConfigured();
+
         $draft = EmailDraft::with('thread')->findOrFail($draftId);
         Gate::authorize('delete', $draft);
 
@@ -153,6 +189,8 @@ class ConversationView extends Component
 
     public function generateAiDraft(): void
     {
+        $this->ensureEmailConfigured();
+
         $lead = Lead::findOrFail($this->leadId);
         $validated = $this->validate([
             'selectedCampaignId' => [
@@ -199,6 +237,8 @@ class ConversationView extends Component
 
     public function render(): View
     {
+        $this->loadEmailConfiguration();
+
         $businessId = Lead::whereKey($this->leadId)->value('business_id');
         $campaigns = EmailCampaign::query()
             ->where('business_id', $businessId)
@@ -209,7 +249,8 @@ class ConversationView extends Component
             ->where('lead_id', $this->leadId)
             ->where(fn ($query) => $query
                 ->has('messages')
-                ->orHas('drafts'))
+                ->orWhereHas('drafts', fn ($query) => $query
+                    ->whereIn('status', ['draft', 'queued_for_send', 'sent', 'failed'])))
             ->with([
                 'campaign',
                 'messages' => fn ($q) => $q->orderBy('created_at'),
@@ -219,7 +260,7 @@ class ConversationView extends Component
 
         $drafts = EmailDraft::query()
             ->where('lead_id', $this->leadId)
-            ->whereIn('status', ['draft', 'queued_for_send'])
+            ->whereIn('status', ['draft', 'queued_for_send', 'sent', 'failed'])
             ->with('versions')
             ->latest()
             ->get();
@@ -256,5 +297,27 @@ class ConversationView extends Component
         ) {
             $thread->delete();
         }
+    }
+
+    private function loadEmailConfiguration(): void
+    {
+        $lead = Lead::with('business.integrationSetting')->findOrFail($this->leadId);
+        $business = $lead->business;
+        $setting = $business?->integrationSetting;
+
+        $this->emailConfigured = $setting
+            ? $setting->isEmailConfigured()
+            : filled(config('services.brevo.login_email'))
+                && filled(config('services.brevo.smtp_key'));
+        $this->emailConfigurationUrl = $business
+            ? Integrations::getUrl(tenant: $business)
+            : '';
+    }
+
+    private function ensureEmailConfigured(): void
+    {
+        $this->loadEmailConfiguration();
+
+        abort_unless($this->emailConfigured, 403, __('emails.email_not_configured'));
     }
 }

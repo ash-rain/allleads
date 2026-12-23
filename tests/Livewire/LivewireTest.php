@@ -8,11 +8,13 @@ use App\Livewire\IntelligenceDashboard;
 use App\Livewire\LeadNotes;
 use App\Livewire\ProspectAnalysis;
 use App\Livewire\TrendAnalysis;
+use App\Livewire\WebsiteAnalysis;
 use App\Models\Business;
 use App\Models\EmailDraft;
 use App\Models\EmailThread;
 use App\Models\ImportBatch;
 use App\Models\Lead;
+use App\Models\LeadActivity;
 use App\Models\LeadGeoAnalysis;
 use App\Models\LeadProspectAnalysis;
 use App\Models\LeadTrendAnalysis;
@@ -21,6 +23,16 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
+
+beforeEach(function (): void {
+    set_error_handler(
+        fn (int $level): bool => in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true),
+    );
+});
+
+afterEach(function (): void {
+    restore_error_handler();
+});
 
 uses(RefreshDatabase::class);
 
@@ -84,13 +96,65 @@ it('saves edited draft body', function (): void {
     Livewire::test(DraftEditor::class, ['draftId' => $draft->id])
         ->set('subject', 'New Subject')
         ->set('body', 'Updated body')
-        ->call('save');
+        ->call('save')
+        ->assertDispatched('draft-editor-close');
 
     expect($draft->fresh()->subject)->toBe('New Subject')
         ->and($draft->fresh()->body)->toBe('Updated body');
 });
 
+it('shows lead activity actors in a timeline', function (): void {
+    $admin = actingAsAdmin();
+    $lead = Lead::factory()->create();
+    LeadActivity::record($lead, 'email_sent', ['subject' => 'Hello'], $admin->id);
+    LeadActivity::record($lead, 'reply_received');
+
+    Livewire::test(App\Livewire\LeadActivity::class, ['leadId' => $lead->id])
+        ->assertSee($admin->name)
+        ->assertSee(__('leads.activity_system'))
+        ->assertSeeHtml('relative flex gap-4 pb-6');
+});
+
+it('shows effective sender details in the draft preview', function (): void {
+    actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->integrationSetting()->create([
+        'brevo_sender_name' => 'Acme Sales',
+        'brevo_sender_email' => 'sales@acme.test',
+    ]);
+    $lead = Lead::factory()->create([
+        'business_id' => $business->id,
+        'email' => 'lead@example.com',
+    ]);
+    $thread = EmailThread::factory()->create(['lead_id' => $lead->id]);
+    $draft = EmailDraft::factory()->create([
+        'lead_id' => $lead->id,
+        'thread_id' => $thread->id,
+    ]);
+
+    Livewire::test(DraftEditor::class, ['draftId' => $draft->id])
+        ->assertSet('senderName', 'Acme Sales')
+        ->assertSet('senderEmail', 'sales@acme.test')
+        ->set('recipientEmail', 'custom-recipient@example.com')
+        ->assertSee('Acme Sales')
+        ->assertSee('sales@acme.test')
+        ->assertSee('custom-recipient@example.com')
+        ->assertSee('Preview');
+});
+
 // ─── ProspectAnalysis ────────────────────────────────────────────────────────
+
+it('does not run website analysis when the lead has no website', function (): void {
+    Queue::fake();
+    actingAsAdmin();
+    $lead = Lead::factory()->create(['website' => null]);
+
+    Livewire::test(WebsiteAnalysis::class, ['leadId' => $lead->id])
+        ->call('runAnalysis');
+
+    Queue::assertNothingPushed();
+    expect(LeadWebsiteAnalysis::where('lead_id', $lead->id)->exists())->toBeFalse();
+});
 
 it('ProspectAnalysis renders empty state when no analysis exists', function (): void {
     actingAsAdmin();

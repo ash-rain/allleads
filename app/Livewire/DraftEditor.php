@@ -24,13 +24,17 @@ class DraftEditor extends Component
 
     public string $body = '';
 
+    public string $recipientEmail = '';
+
+    public string $senderName = '';
+
+    public string $senderEmail = '';
+
     public string $refineInput = '';
 
     public bool $refining = false;
 
     public bool $sending = false;
-
-    public bool $showVersions = false;
 
     public array $versions = [];
 
@@ -52,9 +56,18 @@ class DraftEditor extends Component
 
     public function loadDraft(): void
     {
-        $this->draft = EmailDraft::with('versions')->findOrFail($this->draftId);
+        $this->draft = EmailDraft::with([
+            'versions',
+            'lead.business.integrationSetting',
+        ])->findOrFail($this->draftId);
         $this->subject = $this->draft->subject ?? '';
         $this->body = $this->draft->body ?? '';
+        $this->recipientEmail = $this->draft->lead?->email ?? '';
+        $integration = $this->draft->lead?->business?->integrationSetting;
+        $this->senderName = $integration?->brevoSenderName()
+            ?? (string) config('mail.from.name');
+        $this->senderEmail = $integration?->brevoSenderEmail()
+            ?? (string) config('mail.from.address');
         $this->draftUpdatedAt = $this->draft->updated_at?->timestamp ?? 0;
         $this->versions = $this->draft->versions
             ->map(fn (EmailDraftVersion $v) => [
@@ -81,6 +94,7 @@ class DraftEditor extends Component
         ]);
 
         $this->flash(__('emails.draft_saved'), 'success');
+        $this->dispatch('draft-editor-close');
     }
 
     // ─── AI Refinement ──────────────────────────────────────────────────────
@@ -129,11 +143,6 @@ class DraftEditor extends Component
 
     // ─── Version History ────────────────────────────────────────────────────
 
-    public function toggleVersions(): void
-    {
-        $this->showVersions = ! $this->showVersions;
-    }
-
     public function restoreVersion(int $versionNumber): void
     {
         Gate::authorize('update', $this->draft);
@@ -155,18 +164,26 @@ class DraftEditor extends Component
             return;
         }
 
-        // Persist latest edits before dispatching.
+        $validated = $this->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+            'recipientEmail' => ['required', 'email', 'max:255'],
+        ]);
+
         $this->draft->update([
-            'subject' => $this->subject,
-            'body' => $this->body,
+            'subject' => $validated['subject'],
+            'body' => $validated['body'],
+            'status' => 'queued_for_send',
+            'error' => null,
         ]);
 
         $this->sending = true;
 
-        SendEmailJob::dispatch($this->draft, auth()->id());
+        SendEmailJob::dispatch($this->draft, auth()->id(), $validated['recipientEmail']);
 
         $this->flash(__('emails.draft_queued_for_send'), 'success');
         $this->sending = false;
+        $this->dispatch('draft-editor-close');
     }
 
     // ─── Render ─────────────────────────────────────────────────────────────

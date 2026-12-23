@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Business;
 use App\Models\IntegrationSetting;
+use App\Services\Brevo\BrevoMailService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -51,6 +52,51 @@ class Integrations extends Page
     {
         return $schema
             ->schema([
+                Section::make(__('integrations.email_heading'))
+                    ->description(__('integrations.brevo_description'))
+                    ->schema([
+                        Toggle::make('brevo_enabled')
+                            ->label(__('integrations.enabled'))
+                            ->default(true)
+                            ->columnSpanFull(),
+
+                        TextInput::make('brevo_login_email')
+                            ->label(__('integrations.login_email'))
+                            ->email()
+                            ->maxLength(255)
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? $state : null)
+                            ->columnSpanFull(),
+
+                        TextInput::make('brevo_smtp_key')
+                            ->label(__('integrations.brevo_smtp_key'))
+                            ->password()
+                            ->revealable()
+                            ->maxLength(4096)
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                            ->helperText(__('integrations.brevo_help'))
+                            ->hint(fn (): string => $this->sourceStatus('brevo'))
+                            ->hintColor(fn (): string => $this->sourceStatusColor('brevo'))
+                            ->hintAction(
+                                Action::make('test_brevo')
+                                    ->label(__('integrations.test_connection'))
+                                    ->action(fn () => $this->testConnection('brevo'))
+                            )
+                            ->columnSpanFull(),
+
+                        TextInput::make('brevo_sender_name')
+                            ->label(__('integrations.sender_name'))
+                            ->maxLength(255)
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? $state : null),
+
+                        TextInput::make('brevo_sender_email')
+                            ->label(__('integrations.sender_email'))
+                            ->email()
+                            ->maxLength(255)
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? $state : null)
+                            ->helperText(__('integrations.sender_email_help')),
+                    ])
+                    ->columns(2),
+
                 Section::make(__('integrations.foursquare_heading'))
                     ->description(__('integrations.foursquare_description'))
                     ->schema([
@@ -117,9 +163,10 @@ class Integrations extends Page
 
     public function testConnection(string $source): void
     {
-        $keyField = $source === 'foursquare' ? 'foursquare_api_key' : 'openstreetmap_api_key';
-        $enabledField = $source === 'foursquare' ? 'foursquare_enabled' : 'openstreetmap_enabled';
-        $apiKey = (string) ($this->data[$keyField] ?? '');
+        $fieldPrefix = $source === 'osm' ? 'openstreetmap' : $source;
+        $keyField = $source === 'brevo' ? 'brevo_smtp_key' : "{$fieldPrefix}_api_key";
+        $enabledField = "{$fieldPrefix}_enabled";
+        $apiKey = trim((string) ($this->data[$keyField] ?? ''));
 
         if (! ($this->data[$enabledField] ?? true)) {
             Notification::make()
@@ -130,11 +177,22 @@ class Integrations extends Page
             return;
         }
 
-        if ($source === 'foursquare' && blank($apiKey)) {
-            $apiKey = (string) config('services.foursquare.api_key');
+        if (blank($apiKey)) {
+            $apiKey = (string) match ($source) {
+                'brevo' => config('services.brevo.smtp_key'),
+                'foursquare' => config('services.foursquare.api_key'),
+                default => '',
+            };
         }
 
-        if ($source === 'foursquare' && blank($apiKey)) {
+        $loginEmail = $source === 'brevo'
+            ? trim((string) ($this->data['brevo_login_email'] ?? config('services.brevo.login_email')))
+            : '';
+
+        if (
+            (in_array($source, ['brevo', 'foursquare'], true) && blank($apiKey))
+            || ($source === 'brevo' && blank($loginEmail))
+        ) {
             Notification::make()
                 ->title(__('integrations.test_no_key'))
                 ->warning()
@@ -144,7 +202,22 @@ class Integrations extends Page
         }
 
         try {
-            $this->testRequest(Http::timeout(15)->connectTimeout(10), $source, $apiKey)->throw();
+            if ($source === 'brevo') {
+                app(BrevoMailService::class)->testConnection(
+                    $loginEmail,
+                    $apiKey,
+                );
+
+                Notification::make()
+                    ->title(__('integrations.test_success'))
+                    ->success()
+                    ->send();
+
+                return;
+            }
+
+            $response = $this->testRequest(Http::timeout(15)->connectTimeout(10), $source, $apiKey);
+            $response->throw();
 
             Notification::make()
                 ->title(__('integrations.test_success'))
@@ -197,14 +270,27 @@ class Integrations extends Page
 
     private function sourceStatus(string $source): string
     {
-        $enabledField = $source === 'foursquare' ? 'foursquare_enabled' : 'openstreetmap_enabled';
+        $fieldPrefix = $source === 'osm' ? 'openstreetmap' : $source;
+        $enabledField = "{$fieldPrefix}_enabled";
 
         if (! ($this->data[$enabledField] ?? true)) {
             return __('integrations.status_disabled');
         }
 
-        if (filled($this->data[$source === 'foursquare' ? 'foursquare_api_key' : 'openstreetmap_api_key'] ?? null)) {
+        if (
+            $source === 'brevo'
+                ? filled($this->data['brevo_login_email'] ?? null)
+                    && filled($this->data['brevo_smtp_key'] ?? null)
+                : filled($this->data["{$fieldPrefix}_api_key"] ?? null)
+        ) {
             return __('integrations.status_byok');
+        }
+
+        if ($source === 'brevo') {
+            return filled(config('services.brevo.login_email'))
+                && filled(config('services.brevo.smtp_key'))
+                ? __('integrations.status_platform')
+                : __('integrations.status_needs_key');
         }
 
         if ($source === 'foursquare') {
