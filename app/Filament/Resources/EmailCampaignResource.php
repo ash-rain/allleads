@@ -11,6 +11,7 @@ use Filament\Schemas;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class EmailCampaignResource extends Resource
 {
@@ -44,7 +45,7 @@ class EmailCampaignResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->schema([
-            Schemas\Components\Section::make()->columns(2)->schema([
+            Schemas\Components\Section::make()->columnSpanFull()->schema([
                 Forms\Components\TextInput::make('name')
                     ->label(__('emails.campaign_field_name'))
                     ->required()
@@ -53,26 +54,13 @@ class EmailCampaignResource extends Resource
                 Forms\Components\Select::make('status')
                     ->label(__('emails.campaign_field_status'))
                     ->options([
-                        'draft' => __('emails.campaign_status_draft'),
+                        'pending' => __('emails.campaign_status_pending'),
                         'running' => __('emails.campaign_status_running'),
-                        'paused' => __('emails.campaign_status_paused'),
                         'completed' => __('emails.campaign_status_completed'),
+                        'failed' => __('emails.campaign_status_failed'),
                     ])
-                    ->default('draft')
+                    ->default('pending')
                     ->required(),
-
-                Forms\Components\Select::make('provider')
-                    ->label(__('emails.campaign_field_provider'))
-                    ->options([
-                        'openrouter' => __('ai.provider_openrouter'),
-                        'groq' => __('ai.provider_groq'),
-                        'gemini' => __('ai.provider_gemini'),
-                    ])
-                    ->reactive(),
-
-                Forms\Components\TextInput::make('model')
-                    ->label(__('emails.campaign_field_model'))
-                    ->maxLength(255),
             ]),
         ]);
     }
@@ -91,21 +79,13 @@ class EmailCampaignResource extends Resource
                     ->label(__('emails.campaign_field_status'))
                     ->formatStateUsing(fn ($state) => __("emails.campaign_status_{$state}"))
                     ->color(fn (string $state) => match ($state) {
-                        'draft' => 'gray',
+                        'pending' => 'gray',
                         'running' => 'info',
-                        'paused' => 'warning',
                         'completed' => 'success',
+                        'failed' => 'danger',
                         default => 'gray',
                     })
                     ->sortable(),
-
-                Tables\Columns\TextColumn::make('provider')
-                    ->label(__('emails.campaign_field_provider'))
-                    ->formatStateUsing(fn ($state) => __("ai.provider_{$state}")),
-
-                Tables\Columns\TextColumn::make('model')
-                    ->label(__('emails.campaign_field_model'))
-                    ->toggleable(),
 
                 Tables\Columns\TextColumn::make('lead_count')
                     ->label(__('emails.campaign_field_lead_count'))
@@ -139,5 +119,11 @@ class EmailCampaignResource extends Resource
             'create' => Pages\CreateEmailCampaign::route('/create'),
             'edit' => Pages\EditEmailCampaign::route('/{record}/edit'),
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->where('business_id', filament()->getTenant()->id);
     }
 }

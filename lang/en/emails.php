@@ -7,14 +7,13 @@ return [
     'campaign_nav_label' => 'Campaigns',
     'campaign_field_name' => 'Campaign Name',
     'campaign_field_status' => 'Status',
-    'campaign_field_provider' => 'AI Provider',
-    'campaign_field_model' => 'AI Model',
+    'campaign_field_optional' => 'Campaign (optional)',
     'campaign_field_lead_count' => 'Leads',
     'campaign_field_created_by' => 'Created By',
-    'campaign_status_draft' => 'Draft',
+    'campaign_status_pending' => 'Pending',
     'campaign_status_running' => 'Running',
-    'campaign_status_paused' => 'Paused',
     'campaign_status_completed' => 'Completed',
+    'campaign_status_failed' => 'Failed',
 
     // Drafts
     'draft_resource_label' => 'Draft',

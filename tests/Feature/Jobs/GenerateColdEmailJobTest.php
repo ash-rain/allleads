@@ -33,7 +33,7 @@ it('includes prospect analysis in prompt when completed', function (): void {
         'body' => 'Cold email body here.',
     ]]);
 
-    GenerateColdEmailJob::dispatchSync($lead, $thread, null, $admin->id);
+    GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     expect(EmailDraft::where('lead_id', $lead->id)->count())->toBe(1);
 });
@@ -62,7 +62,7 @@ it('includes website analysis in prompt when completed', function (): void {
         'body' => 'Cold email body here.',
     ]]);
 
-    GenerateColdEmailJob::dispatchSync($lead, $thread, null, $admin->id);
+    GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     expect(EmailDraft::where('lead_id', $lead->id)->count())->toBe(1);
 });
@@ -79,7 +79,7 @@ it('generates email without analysis when none exists', function (): void {
         'body' => 'Cold email body here.',
     ]]);
 
-    GenerateColdEmailJob::dispatchSync($lead, $thread, null, $admin->id);
+    GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     expect(EmailDraft::where('lead_id', $lead->id)->count())->toBe(1);
     expect(LeadActivity::where('lead_id', $lead->id)->where('event', 'draft_generated')->exists())->toBeTrue();
@@ -101,7 +101,7 @@ it('includes business context — verifies draft is created for a named business
         'body' => 'Email body here.',
     ]]);
 
-    GenerateColdEmailJob::dispatchSync($lead, $thread, null, $admin->id);
+    GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     $draft = EmailDraft::where('lead_id', $lead->id)->firstOrFail();
     expect($draft->subject)->toBe('Email for Pixel Studio lead');
@@ -119,10 +119,22 @@ it('stores subject and body from structured agent response', function (): void {
         'body' => 'Здравейте, видях, че нямате уебсайт.',
     ]]);
 
-    GenerateColdEmailJob::dispatchSync($lead, $thread, null, $admin->id);
+    GenerateColdEmailJob::dispatchSync($lead, $thread, $admin->id);
 
     $draft = EmailDraft::where('lead_id', $lead->id)->firstOrFail();
 
     expect($draft->subject)->toBe('Бърз въпрос за онлайн присъствието ви')
         ->and($draft->body)->toBe('Здравейте, видях, че нямате уебсайт.');
+});
+
+it('deletes an empty conversation after generation fails permanently', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $lead = Lead::factory()->create(['business_id' => $business->id]);
+    $thread = EmailThread::factory()->create(['lead_id' => $lead->id]);
+
+    (new GenerateColdEmailJob($lead, $thread, $admin->id))
+        ->failed(new RuntimeException('Generation failed'));
+
+    expect(EmailThread::find($thread->id))->toBeNull();
 });

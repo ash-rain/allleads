@@ -1,13 +1,57 @@
 <div class="space-y-6" wire:poll.5s>
 
+    {{-- ─── Compose actions ─────────────────────────────────────────────────── --}}
+    <div
+        class="flex flex-wrap items-end gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-700 dark:bg-gray-800/60">
+        <button wire:click="openManualReply"
+            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
+                <path
+                    d="m19 8.839-7.77 3.885a2.75 2.75 0 0 1-2.46 0L1 8.839V14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.839Z" />
+            </svg>
+            {{ __('emails.action_send') }}
+        </button>
+        <label class="min-w-48 flex-1">
+            <select wire:model="selectedCampaignId"
+                aria-label="{{ __('emails.campaign_field_optional') }}"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                <option value="">{{ __('emails.campaign_field_optional') }}</option>
+                @foreach ($campaigns as $campaign)
+                    <option value="{{ $campaign->id }}">{{ $campaign->name }}</option>
+                @endforeach
+            </select>
+        </label>
+        <button wire:click="generateAiDraft" wire:loading.attr="disabled" wire:target="generateAiDraft"
+            class="inline-flex items-center gap-2 rounded-lg bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50">
+            <svg wire:loading.remove wire:target="generateAiDraft" class="h-4 w-4" xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20" fill="currentColor">
+                <path
+                    d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
+            </svg>
+            <svg wire:loading wire:target="generateAiDraft" class="h-4 w-4 animate-spin"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                    stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span wire:loading.remove wire:target="generateAiDraft">{{ __('emails.action_generate') }}</span>
+            <span wire:loading wire:target="generateAiDraft">{{ __('common.generating') }}…</span>
+        </button>
+    </div>
+
     {{-- ─── Threads ─────────────────────────────────────────────────────────── --}}
     @forelse ($threads as $thread)
-        <div
-            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
+        @php
+            $threadDrafts = $draftsByThread->get($thread->id, collect());
+        @endphp
+        <details {{ $loop->first ? 'open' : '' }}
+            wire:key="conversation-{{ $thread->id }}"
+            class="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
 
             {{-- Thread header --}}
-            <div
-                class="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-5 py-3 dark:border-gray-700 dark:bg-gray-800">
+            <summary
+                class="flex cursor-pointer list-none items-center gap-3 bg-gray-50 px-5 py-3 marker:content-none dark:bg-gray-800">
                 <div
                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900">
                     <svg class="h-4 w-4 text-primary-600 dark:text-primary-400" xmlns="http://www.w3.org/2000/svg"
@@ -25,6 +69,12 @@
                     <span class="ml-2 text-xs text-gray-400">
                         {{ $thread->messages->count() }} {{ Str::plural('message', $thread->messages->count()) }}
                     </span>
+                    @if ($thread->campaign)
+                        <span
+                            class="mt-1 block truncate text-xs text-primary-600 dark:text-primary-400">
+                            {{ $thread->campaign->name }}
+                        </span>
+                    @endif
                 </div>
                 <span @class([
                     'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold',
@@ -38,10 +88,16 @@
                 ])>
                     {{ __('emails.thread_status_' . $thread->status) }}
                 </span>
-            </div>
+                <svg class="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180"
+                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"
+                        clip-rule="evenodd" />
+                </svg>
+            </summary>
 
             {{-- Messages --}}
-            <div class="divide-y divide-gray-100 dark:divide-gray-700/60">
+            <div class="divide-y divide-gray-100 border-t border-gray-100 dark:divide-gray-700/60 dark:border-gray-700">
                 @foreach ($thread->messages as $message)
                     @php $isOut = $message->role === 'outbound'; @endphp
                     <div @class([
@@ -89,14 +145,22 @@
                         </div>
                     </div>
                 @endforeach
+
+                @if ($threadDrafts->isNotEmpty())
+                    <div class="space-y-3 bg-yellow-50/40 p-4 dark:bg-yellow-900/10">
+                        @foreach ($threadDrafts as $draft)
+                            @include('livewire.partials.email-draft', ['draft' => $draft])
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        </div>
+        </details>
     @empty
         <p class="text-sm text-gray-400">{{ __('common.no_records') }}</p>
     @endforelse
 
     {{-- ─── Drafts pending approval ─────────────────────────────────────────── --}}
-    @if ($drafts->isNotEmpty())
+    @if ($unthreadedDrafts->isNotEmpty())
         <div class="space-y-3">
             <div class="flex items-center gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">
@@ -104,104 +168,12 @@
                 </span>
                 <span
                     class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-bold text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300">
-                    {{ $drafts->count() }}
+                    {{ $unthreadedDrafts->count() }}
                 </span>
             </div>
 
-            @foreach ($drafts as $draft)
-                @if ($showDraftEditor && $selectedDraftId === $draft->id)
-                    {{-- ── Inline editor: replaces this draft card in-place ─── --}}
-                    <div class="overflow-hidden rounded-2xl border border-primary-300 bg-white shadow-md ring-2 ring-primary-100 dark:border-primary-700 dark:bg-gray-900 dark:ring-primary-900/50"
-                        wire:key="draft-editor-{{ $draft->id }}">
-                        {{-- Editor header --}}
-                        <div
-                            class="flex items-center justify-between border-b border-primary-100 bg-primary-50 px-5 py-3 dark:border-primary-800/60 dark:bg-primary-900/20">
-                            <div class="flex min-w-0 items-center gap-3">
-                                <div
-                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900/60">
-                                    <svg class="h-4 w-4 text-primary-600 dark:text-primary-400"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                        <path
-                                            d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        {{ $draft->subject }}</p>
-                                    <p class="text-xs text-primary-600 dark:text-primary-400">
-                                        {{ __('emails.draft_reviewing') }} · v{{ $draft->version }} ·
-                                        {{ $draft->created_at->diffForHumans() }}
-                                    </p>
-                                </div>
-                            </div>
-                            <button wire:click="closeDraftEditor"
-                                class="ml-4 shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-                                {{ __('common.cancel') }}
-                            </button>
-                        </div>
-                        {{-- Draft editor component --}}
-                        <div class="p-4">
-                            <livewire:draft-editor :draft-id="$selectedDraftId" :key="'draft-' . $selectedDraftId" />
-                        </div>
-                    </div>
-                @else
-                    {{-- ── Preview card ─────────────────────────────────────── --}}
-                    <div class="overflow-hidden rounded-2xl border border-yellow-300 bg-white shadow-sm dark:border-yellow-700/60 dark:bg-gray-900"
-                        wire:key="draft-preview-{{ $draft->id }}">
-                        <div class="border-l-4 border-yellow-400 px-5 py-4">
-                            {{-- Draft header --}}
-                            <div class="mb-2 flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <svg class="h-4 w-4 shrink-0 text-yellow-500" xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 20 20" fill="currentColor">
-                                        <path
-                                            d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
-                                    </svg>
-                                    <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        {{ __('emails.draft_status_' . $draft->status) }}
-                                    </span>
-                                    <span
-                                        class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">
-                                        v{{ $draft->version }}
-                                    </span>
-                                </div>
-                                <span class="text-xs text-gray-400">{{ $draft->created_at->diffForHumans() }}</span>
-                            </div>
-
-                            <p class="mb-1 text-sm font-semibold text-gray-800 dark:text-white">{{ $draft->subject }}
-                            </p>
-                            <p class="text-sm text-gray-500 line-clamp-3 dark:text-gray-400">
-                                {{ strip_tags($draft->body) }}</p>
-
-                            {{-- Actions --}}
-                            <div class="mt-4 flex items-center gap-2">
-                                <button wire:click="openDraftEditor({{ $draft->id }})"
-                                    class="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1">
-                                    <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
-                                        fill="currentColor">
-                                        <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
-                                        <path fill-rule="evenodd"
-                                            d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
-                                            clip-rule="evenodd" />
-                                    </svg>
-                                    {{ __('emails.draft_action_approve') }}
-                                </button>
-                                <button wire:click="deleteDraft({{ $draft->id }})"
-                                    wire:confirm="{{ __('emails.draft_delete_confirm') }}" wire:loading.attr="disabled"
-                                    wire:target="deleteDraft({{ $draft->id }})"
-                                    class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40">
-                                    <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
-                                        fill="currentColor">
-                                        <path fill-rule="evenodd"
-                                            d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z"
-                                            clip-rule="evenodd" />
-                                    </svg>
-                                    {{ __('emails.draft_action_delete') }}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                @endif
+            @foreach ($unthreadedDrafts as $draft)
+                @include('livewire.partials.email-draft', ['draft' => $draft])
             @endforeach
         </div>
     @endif
@@ -227,43 +199,20 @@
         </div>
     @endif
 
-    {{-- ─── Compose actions ─────────────────────────────────────────────────── --}}
-    <div
-        class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-700 dark:bg-gray-800/60">
-        <button wire:click="openManualReply"
-            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
-            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
-                <path
-                    d="m19 8.839-7.77 3.885a2.75 2.75 0 0 1-2.46 0L1 8.839V14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.839Z" />
-            </svg>
-            {{ __('emails.action_send') }}
-        </button>
-        <button wire:click="generateAiDraft" wire:loading.attr="disabled" wire:target="generateAiDraft"
-            class="inline-flex items-center gap-2 rounded-lg bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50">
-            <svg wire:loading.remove wire:target="generateAiDraft" class="h-4 w-4" xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20" fill="currentColor">
-                <path
-                    d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
-            </svg>
-            <svg wire:loading wire:target="generateAiDraft" class="h-4 w-4 animate-spin"
-                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                    stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-            <span wire:loading.remove wire:target="generateAiDraft">{{ __('emails.action_generate') }}</span>
-            <span wire:loading wire:target="generateAiDraft">{{ __('common.generating') }}…</span>
-        </button>
-    </div>
-
     {{-- ─── Manual reply compose ────────────────────────────────────────────── --}}
     @if ($showManualReply)
-        <div
-            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog" aria-modal="true" aria-labelledby="send-email-modal-title"
+            wire:keydown.escape.window="$set('showManualReply', false)">
+            <button type="button" wire:click="$set('showManualReply', false)"
+                class="absolute inset-0 cursor-default bg-gray-950/60"
+                aria-label="{{ __('common.cancel') }}"></button>
+            <div
+                class="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
             <div
                 class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-5 py-3 dark:border-gray-700 dark:bg-gray-800">
-                <span class="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
+                <span id="send-email-modal-title"
+                    class="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
                     <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
                         fill="currentColor">
                         <path
@@ -274,16 +223,28 @@
                     {{ __('emails.action_send') }}
                 </span>
                 <button wire:click="$set('showManualReply', false)"
-                    class="rounded-md px-2 py-1 text-xs text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700">
-                    {{ __('common.cancel') }}
+                    aria-label="{{ __('common.cancel') }}"
+                    class="rounded-md p-1 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path
+                            d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                    </svg>
                 </button>
             </div>
-            <div class="p-4">
+            <div class="space-y-3 p-5">
                 <input type="text" wire:model="manualReplySubject"
+                    x-init="$nextTick(() => $el.focus())"
                     placeholder="{{ __('emails.draft_field_subject') }}"
-                    class="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500" />
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500" />
+                @error('manualReplySubject')
+                    <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
                 <textarea wire:model="manualReplyBody" rows="6"
                     class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"></textarea>
+                @error('manualReplyBody')
+                    <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
                 <div class="mt-4 flex justify-end gap-3">
                     <button wire:click="$set('showManualReply', false)"
                         class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
@@ -294,6 +255,7 @@
                         {{ __('common.send') }}
                     </button>
                 </div>
+            </div>
             </div>
         </div>
     @endif

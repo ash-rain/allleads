@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Ai\Agents\ColdEmailAgent;
 use App\Models\AiSetting;
-use App\Models\EmailCampaign;
 use App\Models\EmailDraft;
 use App\Models\EmailThread;
 use App\Models\Lead;
@@ -30,7 +29,6 @@ class GenerateColdEmailJob implements ShouldQueue
     public function __construct(
         public readonly Lead $lead,
         public readonly EmailThread $thread,
-        public readonly ?EmailCampaign $campaign,
         public readonly int $userId,
     ) {}
 
@@ -50,7 +48,6 @@ class GenerateColdEmailJob implements ShouldQueue
 
         EmailDraft::create([
             'lead_id' => $this->lead->id,
-            'campaign_id' => $this->campaign?->id,
             'thread_id' => $this->thread->id,
             'subject' => $result['subject'],
             'body' => $result['body'],
@@ -66,6 +63,13 @@ class GenerateColdEmailJob implements ShouldQueue
 
     public function failed(\Throwable $e): void
     {
+        if (
+            ! $this->thread->messages()->exists()
+            && ! $this->thread->drafts()->exists()
+        ) {
+            $this->thread->delete();
+        }
+
         Log::error('GenerateColdEmailJob failed', [
             'lead_id' => $this->lead->id,
             'error' => $e->getMessage(),

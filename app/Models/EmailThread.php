@@ -11,12 +11,17 @@ class EmailThread extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['lead_id', 'thread_key', 'status'];
+    protected $fillable = ['lead_id', 'campaign_id', 'thread_key', 'status'];
 
     /** @return BelongsTo<Lead, $this> */
     public function lead(): BelongsTo
     {
         return $this->belongsTo(Lead::class);
+    }
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(EmailCampaign::class);
     }
 
     public function messages(): HasMany

@@ -85,6 +85,12 @@ class Business extends Model
         return $this->hasOne(AiSetting::class);
     }
 
+    /** @return HasMany<EmailCampaign, $this> */
+    public function emailCampaigns(): HasMany
+    {
+        return $this->hasMany(EmailCampaign::class);
+    }
+
     /** @return HasOne<IntegrationSetting, $this> */
     public function integrationSetting(): HasOne
     {

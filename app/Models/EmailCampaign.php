@@ -12,6 +12,7 @@ class EmailCampaign extends Model
     use HasFactory;
 
     protected $fillable = [
+        'business_id',
         'name',
         'status',
         'provider',
@@ -28,6 +29,11 @@ class EmailCampaign extends Model
         ];
     }
 
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -36,5 +42,10 @@ class EmailCampaign extends Model
     public function drafts(): HasMany
     {
         return $this->hasMany(EmailDraft::class, 'campaign_id');
+    }
+
+    public function threads(): HasMany
+    {
+        return $this->hasMany(EmailThread::class);
     }
 }

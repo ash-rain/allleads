@@ -91,9 +91,14 @@ class Lead extends Model
         return $this->hasMany(LeadActivity::class)->orderByDesc('created_at');
     }
 
+    public function threads(): HasMany
+    {
+        return $this->hasMany(EmailThread::class);
+    }
+
     public function thread(): HasOne
     {
-        return $this->hasOne(EmailThread::class);
+        return $this->hasOne(EmailThread::class)->latestOfMany();
     }
 
     /** @return HasManyThrough<EmailMessage, EmailThread, $this> */
