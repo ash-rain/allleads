@@ -6,21 +6,21 @@ class GroqProvider extends AbstractOpenAiCompatibleProvider
 {
     protected function endpoint(): string
     {
-        return config('ai.groq.endpoint', 'https://api.groq.com/openai/v1');
+        return config('ai.providers.groq.url', 'https://api.groq.com/openai/v1');
     }
 
     protected function apiKey(): string
     {
-        return $this->apiKeyOverride ?? (string) config('ai.groq.api_key', '');
+        return $this->apiKeyOverride ?? (string) config('ai.providers.groq.key', '');
     }
 
     protected function defaultModel(): string
     {
-        return config('ai.groq.default_model', 'llama-3.3-70b-versatile');
+        return config('ai.meta.groq.default_model', 'llama-3.3-70b-versatile');
     }
 
     protected function configFallbackModels(): array
     {
-        return config('ai.groq.models', []);
+        return config('ai.meta.groq.models', []);
     }
 }

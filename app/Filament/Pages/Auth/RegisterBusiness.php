@@ -190,7 +190,10 @@ class RegisterBusiness extends RegisterTenant
             Select::make('ai.model')
                 ->label(__('ai.model'))
                 ->options(function ($get): array {
-                    $models = config('ai.meta.'.($get('ai.provider') ?? 'openrouter').'.models', []);
+                    $provider = $get('ai.provider') ?? 'openrouter';
+                    $apiKey = $get("ai.{$provider}_api_key");
+                    $models = AiProviderFactory::makeFromName($provider, $apiKey)
+                        ->availableModels(refresh: true);
 
                     return array_combine($models, $models);
                 })
@@ -201,13 +204,16 @@ class RegisterBusiness extends RegisterTenant
                 ->label(__('ai.openrouter_api_key'))
                 ->password()
                 ->revealable()
+                ->live(onBlur: true)
                 ->visible(fn ($get): bool => $get('ai.provider') === 'openrouter')
-                ->helperText(__('ai.openrouter_api_key_help')),
+                ->helperText(__('ai.openrouter_api_key_help'))
+                ->required(),
 
             TextInput::make('ai.groq_api_key')
                 ->label(__('ai.groq_api_key'))
                 ->password()
                 ->revealable()
+                ->live(onBlur: true)
                 ->visible(fn ($get): bool => $get('ai.provider') === 'groq')
                 ->helperText(__('ai.groq_api_key_help')),
 
@@ -215,6 +221,7 @@ class RegisterBusiness extends RegisterTenant
                 ->label(__('ai.gemini_api_key'))
                 ->password()
                 ->revealable()
+                ->live(onBlur: true)
                 ->visible(fn ($get): bool => $get('ai.provider') === 'gemini')
                 ->helperText(__('ai.gemini_api_key_help')),
 

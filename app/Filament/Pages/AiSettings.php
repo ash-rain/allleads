@@ -121,7 +121,14 @@ class AiSettings extends Page
 
                         Select::make('model')
                             ->label(__('ai.model'))
-                            ->options(fn ($get) => $this->loadModels($get('provider') ?? 'openrouter'))
+                            ->options(function ($get): array {
+                                $provider = $get('provider') ?? 'openrouter';
+
+                                return $this->loadModels(
+                                    $provider,
+                                    $get("{$provider}_api_key")
+                                );
+                            })
                             ->searchable()
                             ->required(),
 
@@ -238,7 +245,9 @@ class AiSettings extends Page
     public function refreshModels(string $provider): void
     {
         try {
-            $models = AiProviderFactory::makeFromName($provider)->availableModels();
+            $apiKey = $this->data["{$provider}_api_key"] ?? null;
+            $models = AiProviderFactory::makeFromName($provider, $apiKey)
+                ->availableModels(refresh: true);
 
             Notification::make()
                 ->title(__('ai.models_refreshed', ['count' => count($models)]))
@@ -381,11 +390,12 @@ class AiSettings extends Page
         return $business->aiSettingOrCreate();
     }
 
-    /** Load available models for a provider, falling back to config. */
-    private function loadModels(string $provider): array
+    /** Load a fresh model list for a provider, falling back to config. */
+    private function loadModels(string $provider, ?string $apiKey = null): array
     {
         try {
-            $models = AiProviderFactory::makeFromName($provider)->availableModels();
+            $models = AiProviderFactory::makeFromName($provider, $apiKey)
+                ->availableModels(refresh: true);
 
             return array_combine($models, $models);
         } catch (\Throwable) {

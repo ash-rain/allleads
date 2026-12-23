@@ -20,7 +20,7 @@ function successProvider(string $response = 'ok'): AiProviderInterface
             return $this->r;
         }
 
-        public function availableModels(): array
+        public function availableModels(bool $refresh = false): array
         {
             return [];
         }
@@ -39,7 +39,7 @@ function rateLimitedProvider(): AiProviderInterface
             throw new RateLimitException('Rate limited.');
         }
 
-        public function availableModels(): array
+        public function availableModels(bool $refresh = false): array
         {
             return [];
         }
@@ -86,7 +86,7 @@ it('delegates availableModels to the first provider', function (): void {
             return '';
         }
 
-        public function availableModels(): array
+        public function availableModels(bool $refresh = false): array
         {
             return ['model-a', 'model-b'];
         }

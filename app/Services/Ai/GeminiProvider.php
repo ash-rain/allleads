@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -20,8 +21,8 @@ class GeminiProvider implements AiProviderInterface
     public function __construct(?string $apiKey = null)
     {
         $this->endpoint = config('ai.gemini.endpoint', 'https://generativelanguage.googleapis.com/v1beta');
-        $this->apiKey = $apiKey ?: (string) config('ai.gemini.api_key', '');
-        $this->defaultModel = config('ai.gemini.default_model', 'gemini-2.0-flash-lite');
+        $this->apiKey = $apiKey ?: (string) config('ai.providers.gemini.key', '');
+        $this->defaultModel = config('ai.meta.gemini.default_model', 'gemini-2.0-flash-lite');
     }
 
     public function complete(string $systemPrompt, string $userPrompt, array $options = []): string
@@ -32,7 +33,7 @@ class GeminiProvider implements AiProviderInterface
         $timeout = $options['timeout'] ?? 60;
 
         // Build an ordered list: requested model first, then any fallback models not yet tried.
-        $allModels = config('ai.gemini.models', []);
+        $allModels = config('ai.meta.gemini.models', []);
         $fallbacks = array_values(array_filter($allModels, fn (string $m) => $m !== $requestedModel));
         $modelsToTry = [$requestedModel, ...$fallbacks];
 
@@ -76,9 +77,47 @@ class GeminiProvider implements AiProviderInterface
         throw new RateLimitException('[GeminiProvider] All models are rate-limited.');
     }
 
-    /** Gemini has no public model-list endpoint — return static config. */
-    public function availableModels(): array
+    public function availableModels(bool $refresh = false): array
     {
-        return config('ai.gemini.models', []);
+        $cacheKey = 'ai_models_'.static::class;
+
+        if ($refresh) {
+            Cache::forget($cacheKey);
+        }
+
+        return Cache::remember(
+            $cacheKey,
+            (int) config('ai.models_cache_ttl', 3600),
+            function (): array {
+                try {
+                    $response = Http::timeout(10)->get("{$this->endpoint}/models", [
+                        'key' => $this->apiKey,
+                    ]);
+
+                    if (! $response->successful()) {
+                        throw new AiProviderException('Could not fetch model list.');
+                    }
+
+                    return array_values(array_filter(array_map(
+                        function (array $model): ?string {
+                            $methods = $model['supportedGenerationMethods'] ?? [];
+
+                            if (! in_array('generateContent', $methods, true)) {
+                                return null;
+                            }
+
+                            $name = $model['name'] ?? '';
+
+                            return str_starts_with($name, 'models/')
+                                ? mb_substr($name, 7)
+                                : $name;
+                        },
+                        $response->json('models', [])
+                    )));
+                } catch (\Throwable) {
+                    return config('ai.meta.gemini.models', []);
+                }
+            }
+        );
     }
 }

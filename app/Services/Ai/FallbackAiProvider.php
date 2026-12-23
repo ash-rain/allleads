@@ -37,8 +37,8 @@ class FallbackAiProvider implements AiProviderInterface
         throw new RateLimitException('All AI providers are rate-limited.', previous: $lastException);
     }
 
-    public function availableModels(): array
+    public function availableModels(bool $refresh = false): array
     {
-        return $this->providers[0]->availableModels();
+        return $this->providers[0]->availableModels($refresh);
     }
 }

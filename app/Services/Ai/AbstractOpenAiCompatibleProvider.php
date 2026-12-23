@@ -103,9 +103,13 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderInterface
         throw new RateLimitException(sprintf('[%s] All models are rate-limited.', static::class));
     }
 
-    public function availableModels(): array
+    public function availableModels(bool $refresh = false): array
     {
         $key = $this->cacheKey();
+
+        if ($refresh) {
+            Cache::forget($key);
+        }
 
         return Cache::remember($key, $this->modelsCacheTtl, function () {
             try {

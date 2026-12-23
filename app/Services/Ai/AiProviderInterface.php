@@ -20,7 +20,8 @@ interface AiProviderInterface
      * Return the list of available model IDs for this provider.
      * Results may be cached. Falls back to config on API error.
      *
+     * @param  bool  $refresh  Whether to replace the cached model list.
      * @return string[]
      */
-    public function availableModels(): array;
+    public function availableModels(bool $refresh = false): array;
 }

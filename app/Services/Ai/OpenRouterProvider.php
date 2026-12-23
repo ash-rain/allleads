@@ -11,17 +11,17 @@ class OpenRouterProvider extends AbstractOpenAiCompatibleProvider
 
     protected function apiKey(): string
     {
-        return $this->apiKeyOverride ?? (string) config('ai.openrouter.api_key', '');
+        return $this->apiKeyOverride ?? (string) config('ai.providers.openrouter.key', '');
     }
 
     protected function defaultModel(): string
     {
-        return config('ai.openrouter.default_model', 'nvidia/nemotron-3-super-120b-a12b:free');
+        return config('ai.meta.openrouter.default_model', 'nvidia/nemotron-3-super-120b-a12b:free');
     }
 
     protected function configFallbackModels(): array
     {
-        return config('ai.openrouter.models', []);
+        return config('ai.meta.openrouter.models', []);
     }
 
     /** OpenRouter: only `:free` suffix models for cost = $0 */
