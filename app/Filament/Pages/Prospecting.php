@@ -259,7 +259,7 @@ class Prospecting extends Page implements HasForms
                                 ->pluck('category')
                                 ->all();
 
-                            foreach (Playbook::where('business_id', $businessId)->get(['filters']) as $playbook) {
+                            foreach (Playbook::availableTo((int) $businessId)->get(['filters']) as $playbook) {
                                 /** @var array<string, mixed>|null $playbookFilters */
                                 $playbookFilters = $playbook->filters;
                                 if (is_array($playbookFilters['categories'] ?? null)) {
@@ -296,8 +296,11 @@ class Prospecting extends Page implements HasForms
             'selectedPlaybookId' => [
                 'nullable',
                 Rule::exists('playbooks', 'id')
-                    ->where('business_id', $businessId)
-                    ->where('is_active', true),
+                    ->where('is_active', true)
+                    ->where(function ($query) use ($businessId): void {
+                        $query->whereNull('business_id')
+                            ->orWhere('business_id', $businessId);
+                    }),
             ],
             'min_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
             'max_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
@@ -354,7 +357,7 @@ class Prospecting extends Page implements HasForms
             return;
         }
 
-        $playbook = Playbook::where('business_id', filament()->getTenant()->getKey())
+        $playbook = Playbook::availableTo(filament()->getTenant()->getKey())
             ->where('is_active', true)
             ->find($playbookId);
 

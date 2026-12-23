@@ -7,7 +7,9 @@ use App\Filament\Resources\PlaybookResource\Pages\ListPlaybooks;
 use App\Models\Business;
 use App\Models\Lead;
 use App\Models\Playbook;
+use Database\Seeders\PlaybookSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────
@@ -87,7 +89,7 @@ it('can toggle a playbook inactive', function (): void {
     expect($playbook->fresh()->is_active)->toBeFalse();
 });
 
-it('only shows playbooks for the current business', function (): void {
+it('shows global and current-business playbooks but not another business playbooks', function (): void {
     $admin = actingAsAdmin();
     $business = Business::factory()->create();
     $otherBusiness = Business::factory()->create();
@@ -95,11 +97,39 @@ it('only shows playbooks for the current business', function (): void {
     Filament::setTenant($business);
 
     $myPlaybook = Playbook::factory()->forBusiness($business)->create();
+    $globalPlaybook = Playbook::factory()->global()->create();
     $otherPlaybook = Playbook::factory()->forBusiness($otherBusiness)->create();
 
     Livewire::test(ListPlaybooks::class, ['tenant' => $business])
-        ->assertCanSeeTableRecords([$myPlaybook])
+        ->assertCanSeeTableRecords([$myPlaybook, $globalPlaybook])
         ->assertCanNotSeeTableRecords([$otherPlaybook]);
+});
+
+it('seeds one set of global playbooks for all businesses', function (): void {
+    Business::factory()->count(2)->create();
+
+    (new PlaybookSeeder)->run();
+
+    $globalPlaybooks = Playbook::whereNull('business_id')->get();
+
+    expect($globalPlaybooks)->toHaveCount(count(PlaybookSeeder::defaults()))
+        ->and(Playbook::whereNotNull('business_id')
+            ->whereIn('name', collect(PlaybookSeeder::defaults())->pluck('name'))
+            ->count())->toBe(0);
+});
+
+it('prevents global playbooks from being edited or deleted', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+    $globalPlaybook = Playbook::factory()->global()->create();
+
+    expect(Gate::forUser($admin)->denies('update', $globalPlaybook))->toBeTrue()
+        ->and(Gate::forUser($admin)->denies('delete', $globalPlaybook))->toBeTrue();
+
+    Livewire::test(EditPlaybook::class, ['record' => $globalPlaybook->id, 'tenant' => $business])
+        ->assertForbidden();
 });
 
 // ─── HasPlaybooks on ListLeads ─────────────────────────────────────────────────
@@ -130,6 +160,47 @@ it('filters leads when a playbook is selected', function (): void {
         ->call('applyPlaybook', $playbook->id)
         ->assertCanSeeTableRecords([$matchingLead])
         ->assertCanNotSeeTableRecords([$nonMatchingLead]);
+});
+
+it('filters leads with a global playbook', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+    $matchingLead = Lead::factory()->create([
+        'business_id' => $business->id,
+        'website' => null,
+    ]);
+    $nonMatchingLead = Lead::factory()->create([
+        'business_id' => $business->id,
+        'website' => 'https://example.com',
+    ]);
+    $playbook = Playbook::factory()->global()->withFilters(['no_website' => true])->create();
+
+    Livewire::test(ListLeads::class, ['tenant' => $business])
+        ->call('applyPlaybook', $playbook->id)
+        ->assertCanSeeTableRecords([$matchingLead])
+        ->assertCanNotSeeTableRecords([$nonMatchingLead]);
+});
+
+it('ignores a playbook owned by another business', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $otherBusiness = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+    $lead = Lead::factory()->create([
+        'business_id' => $business->id,
+        'website' => 'https://example.com',
+    ]);
+    $otherPlaybook = Playbook::factory()
+        ->forBusiness($otherBusiness)
+        ->withFilters(['no_website' => true])
+        ->create();
+
+    Livewire::test(ListLeads::class, ['tenant' => $business])
+        ->call('applyPlaybook', $otherPlaybook->id)
+        ->assertCanSeeTableRecords([$lead]);
 });
 
 it('clears filter when playbook is set to null', function (): void {

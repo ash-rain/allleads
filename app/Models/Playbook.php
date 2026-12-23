@@ -37,6 +37,14 @@ class Playbook extends Model
         return $this->belongsTo(Business::class);
     }
 
+    public function scopeAvailableTo(Builder $query, int $businessId): Builder
+    {
+        return $query->where(function (Builder $query) use ($businessId): void {
+            $query->whereNull('business_id')
+                ->orWhere('business_id', $businessId);
+        });
+    }
+
     // ─── Query Modification ─────────────────────────────────────────────────
 
     public function applyToQuery(Builder $query): Builder
@@ -67,6 +75,11 @@ class Playbook extends Model
     }
 
     // ─── Helpers ────────────────────────────────────────────────────────────
+
+    public function isGlobal(): bool
+    {
+        return $this->business_id === null;
+    }
 
     public function filterSummary(): string
     {

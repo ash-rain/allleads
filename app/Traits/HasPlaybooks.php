@@ -14,7 +14,7 @@ trait HasPlaybooks
      */
     public function getPlaybookOptions(): array
     {
-        return Playbook::where('business_id', filament()->getTenant()->id)
+        return Playbook::availableTo((int) filament()->getTenant()->getKey())
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -36,7 +36,9 @@ trait HasPlaybooks
         $query = parent::getTableQuery();
 
         if ($this->selectedPlaybookId) {
-            $playbook = Playbook::find($this->selectedPlaybookId);
+            $playbook = Playbook::availableTo((int) filament()->getTenant()->getKey())
+                ->where('is_active', true)
+                ->find($this->selectedPlaybookId);
             $playbook?->applyToQuery($query);
         }
 

@@ -2,15 +2,17 @@
 
 namespace Database\Seeders;
 
-use App\Models\Business;
 use App\Models\Playbook;
 use Illuminate\Database\Seeder;
 
 class PlaybookSeeder extends Seeder
 {
-    public function run(): void
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function defaults(): array
     {
-        $defaults = [
+        return [
             [
                 'name' => 'Web Dev Prospects',
                 'description' => 'Businesses without a website and high rating — prime web dev targets.',
@@ -54,14 +56,22 @@ class PlaybookSeeder extends Seeder
                 'sort_order' => 7,
             ],
         ];
+    }
 
-        foreach (Business::all() as $business) {
-            foreach ($defaults as $data) {
-                Playbook::firstOrCreate(
-                    ['business_id' => $business->id, 'name' => $data['name']],
-                    array_merge($data, ['business_id' => $business->id, 'is_active' => true])
-                );
-            }
+    public function run(): void
+    {
+        foreach (static::defaults() as $data) {
+            Playbook::query()
+                ->whereNotNull('business_id')
+                ->where('name', $data['name'])
+                ->get()
+                ->filter(fn (Playbook $playbook): bool => $playbook->filters === $data['filters'])
+                ->each->delete();
+
+            Playbook::query()->updateOrCreate(
+                ['business_id' => null, 'name' => $data['name']],
+                array_merge($data, ['is_active' => true])
+            );
         }
     }
 }

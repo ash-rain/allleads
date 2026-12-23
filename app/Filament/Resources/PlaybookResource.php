@@ -97,6 +97,7 @@ class PlaybookResource extends Resource
                     ->searchable()
                     ->options(
                         fn () => Lead::query()
+                            ->where('business_id', filament()->getTenant()->getKey())
                             ->select('category')
                             ->distinct()
                             ->whereNotNull('category')
@@ -108,7 +109,15 @@ class PlaybookResource extends Resource
                 Forms\Components\Select::make('filters.tags')
                     ->label(__('playbooks.filter_tags'))
                     ->multiple()
-                    ->options(Tag::pluck('name', 'id')),
+                    ->options(
+                        fn () => Tag::query()
+                            ->where(function (Builder $query): void {
+                                $query->whereNull('business_id')
+                                    ->orWhere('business_id', filament()->getTenant()->getKey());
+                            })
+                            ->orderBy('name')
+                            ->pluck('name', 'id')
+                    ),
             ]),
         ]);
     }
@@ -151,12 +160,15 @@ class PlaybookResource extends Resource
                     ->label(__('playbooks.field_is_active')),
             ])
             ->actions([
-                Actions\EditAction::make(),
-                Actions\DeleteAction::make(),
+                Actions\EditAction::make()
+                    ->visible(fn (Playbook $record): bool => ! $record->isGlobal()),
+                Actions\DeleteAction::make()
+                    ->visible(fn (Playbook $record): bool => ! $record->isGlobal()),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([
-                    Actions\DeleteBulkAction::make(),
+                    Actions\DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }
@@ -174,7 +186,12 @@ class PlaybookResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
+        $businessId = (int) filament()->getTenant()->getKey();
+
         return parent::getEloquentQuery()
-            ->where('business_id', filament()->getTenant()->id);
+            ->where(function (Builder $query) use ($businessId): void {
+                $query->whereNull('business_id')
+                    ->orWhere('business_id', $businessId);
+            });
     }
 }

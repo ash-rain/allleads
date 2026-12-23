@@ -150,6 +150,57 @@ it('fills filters from a playbook and preserves manual overrides', function (): 
     Queue::assertPushed(RunProspectingSearchJob::class);
 });
 
+it('fills filters from a global playbook', function (): void {
+    Queue::fake();
+
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()
+        ->forBusiness($business)
+        ->createdBy($admin)
+        ->create();
+    $playbook = Playbook::factory()
+        ->global()
+        ->withFilters(['no_website' => true, 'rating_min' => 4.5])
+        ->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->set('territory_id', $territory->id)
+        ->set('search_queries', ['restaurant'])
+        ->set('selectedPlaybookId', $playbook->id)
+        ->assertSet('min_rating', 4.5)
+        ->assertSet('has_website', 0)
+        ->call('startSearch')
+        ->assertHasNoErrors();
+
+    expect(ProspectingSession::where('business_id', $business->id)->sole()->filters)
+        ->toMatchArray([
+            'min_rating' => 4.5,
+            'has_website' => false,
+            'search_queries' => ['restaurant'],
+        ]);
+});
+
+it('offers global and business playbooks in the prospect search dropdown', function (): void {
+    $business = Business::factory()->create();
+    $otherBusiness = Business::factory()->create();
+    $globalPlaybook = Playbook::factory()->global()->create(['is_active' => true]);
+    $businessPlaybook = Playbook::factory()->forBusiness($business)->create(['is_active' => true]);
+    $otherPlaybook = Playbook::factory()->forBusiness($otherBusiness)->create(['is_active' => true]);
+    $inactivePlaybook = Playbook::factory()->global()->inactive()->create();
+    Filament::setTenant($business);
+
+    $options = (new Prospecting)->getPlaybookOptions();
+
+    expect($options)
+        ->toHaveKey($globalPlaybook->id, $globalPlaybook->name)
+        ->toHaveKey($businessPlaybook->id, $businessPlaybook->name)
+        ->not->toHaveKey($otherPlaybook->id)
+        ->not->toHaveKey($inactivePlaybook->id);
+});
+
 it('starts a prospecting search with manual filters', function (): void {
     Queue::fake();
 

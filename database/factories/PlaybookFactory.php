@@ -31,6 +31,11 @@ class PlaybookFactory extends Factory
         return $this->state(['business_id' => $business->id]);
     }
 
+    public function global(): static
+    {
+        return $this->state(['business_id' => null]);
+    }
+
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
