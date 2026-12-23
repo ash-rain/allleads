@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\GeoAnalysisAgent;
-use App\Models\AiSetting;
 use App\Models\Business;
 use App\Models\GeoAnalysis;
 use App\Services\Ai\AiProviderContext;
@@ -25,21 +24,22 @@ class RunCompanyGeoAnalysisJob implements ShouldQueue
     public function __construct(
         public readonly string $url,
         public readonly int $userId,
-        public readonly ?Business $business = null,
+        public readonly Business $business,
     ) {}
 
     public function handle(): void
     {
         $analysis = GeoAnalysis::create([
             'user_id' => $this->userId,
+            'business_id' => $this->business->getKey(),
             'url' => $this->url,
             'status' => GeoAnalysis::STATUS_PENDING,
             'started_at' => now(),
         ]);
 
-        $brandName = $this->business?->name ?? parse_url($this->url, PHP_URL_HOST) ?? $this->url;
+        $brandName = $this->business->name;
 
-        $setting = $this->business?->aiSettingOrCreate() ?? AiSetting::singleton();
+        $setting = $this->business->aiSettingOrCreate();
 
         $result = AiProviderContext::using(
             $setting,
@@ -69,6 +69,7 @@ class RunCompanyGeoAnalysisJob implements ShouldQueue
         ]);
 
         GeoAnalysis::where('user_id', $this->userId)
+            ->where('business_id', $this->business->getKey())
             ->where('url', $this->url)
             ->where('status', GeoAnalysis::STATUS_PENDING)
             ->update([

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Business;
 use App\Models\GeoAnalysis;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,6 +19,7 @@ class GeoAnalysisFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'business_id' => Business::factory(),
             'url' => $this->faker->url(),
             'status' => GeoAnalysis::STATUS_COMPLETED,
             'raw_data' => [

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Business;
 use App\Models\GeoAnalysis;
 use App\Models\Lead;
 use App\Models\LeadGeoAnalysis;
@@ -99,12 +100,19 @@ it('redirects unauthenticated users from lead analysis DOCX', function (): void 
 // ── Company-scoped analysis DOCX downloads ───────────────────────────────────
 
 it('downloads company trend analysis DOCX', function (): void {
-    $user = actingAsAdmin();
-    $analysis = TrendAnalysis::factory()->create(['user_id' => $user->id]);
+    $user = User::factory()->create();
+    auth()->setUser($user);
+    $business = Business::factory()->create();
+    $business->users()->attach($user, ['role' => 'owner']);
+    $analysis = TrendAnalysis::factory()->create([
+        'user_id' => $user->id,
+        'business_id' => $business->id,
+    ]);
 
     $response = $this->get(route('business-intelligence.analysis.docx', [
         'type' => 'trend',
         'id' => $analysis->id,
+        'business' => $business->id,
     ]));
 
     $response->assertOk()
@@ -112,12 +120,19 @@ it('downloads company trend analysis DOCX', function (): void {
 });
 
 it('downloads company geo analysis DOCX', function (): void {
-    $user = actingAsAdmin();
-    $analysis = GeoAnalysis::factory()->create(['user_id' => $user->id]);
+    $user = User::factory()->create();
+    auth()->setUser($user);
+    $business = Business::factory()->create();
+    $business->users()->attach($user, ['role' => 'owner']);
+    $analysis = GeoAnalysis::factory()->create([
+        'user_id' => $user->id,
+        'business_id' => $business->id,
+    ]);
 
     $response = $this->get(route('business-intelligence.analysis.docx', [
         'type' => 'geo',
         'id' => $analysis->id,
+        'business' => $business->id,
     ]));
 
     $response->assertOk()
@@ -125,26 +140,46 @@ it('downloads company geo analysis DOCX', function (): void {
 });
 
 it('returns 404 for invalid company analysis type (docx)', function (): void {
-    actingAsAdmin();
+    auth()->setUser(User::factory()->create());
 
     $this->get(route('business-intelligence.analysis.docx', ['type' => 'prospect', 'id' => 1]))
         ->assertNotFound();
 });
 
-it('returns 404 when company analysis belongs to another user (docx)', function (): void {
-    actingAsAdmin();
-    $other = User::factory()->create();
-    $analysis = TrendAnalysis::factory()->create(['user_id' => $other->id]);
+it('returns 404 when company analysis belongs to another business (docx)', function (): void {
+    $user = User::factory()->create();
+    auth()->setUser($user);
+    $business = Business::factory()->create();
+    $business->users()->attach($user, ['role' => 'owner']);
+    $otherBusiness = Business::factory()->create();
+    $analysis = TrendAnalysis::factory()->create([
+        'user_id' => User::factory(),
+        'business_id' => $otherBusiness->id,
+    ]);
 
-    $this->get(route('business-intelligence.analysis.docx', ['type' => 'trend', 'id' => $analysis->id]))
+    $this->get(route('business-intelligence.analysis.docx', [
+        'type' => 'trend',
+        'id' => $analysis->id,
+        'business' => $business->id,
+    ]))
         ->assertNotFound();
 });
 
 it('returns 404 when company analysis is not completed (docx)', function (): void {
-    $user = actingAsAdmin();
-    $analysis = TrendAnalysis::factory()->pending()->create(['user_id' => $user->id]);
+    $user = User::factory()->create();
+    auth()->setUser($user);
+    $business = Business::factory()->create();
+    $business->users()->attach($user, ['role' => 'owner']);
+    $analysis = TrendAnalysis::factory()->pending()->create([
+        'user_id' => $user->id,
+        'business_id' => $business->id,
+    ]);
 
-    $this->get(route('business-intelligence.analysis.docx', ['type' => 'trend', 'id' => $analysis->id]))
+    $this->get(route('business-intelligence.analysis.docx', [
+        'type' => 'trend',
+        'id' => $analysis->id,
+        'business' => $business->id,
+    ]))
         ->assertNotFound();
 });
 

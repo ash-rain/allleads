@@ -67,6 +67,18 @@ class Business extends Model
         return $this->hasMany(ProspectingSession::class);
     }
 
+    /** @return HasMany<TrendAnalysis, $this> */
+    public function trendAnalyses(): HasMany
+    {
+        return $this->hasMany(TrendAnalysis::class);
+    }
+
+    /** @return HasMany<GeoAnalysis, $this> */
+    public function geoAnalyses(): HasMany
+    {
+        return $this->hasMany(GeoAnalysis::class);
+    }
+
     /** @return HasOne<AiSetting, $this> */
     public function aiSetting(): HasOne
     {

@@ -40,7 +40,8 @@ class BusinessIntelligence extends Page
 
     public function deleteAnalysis(int $id): void
     {
-        $analysis = TrendAnalysis::where('user_id', auth()->id())->findOrFail($id);
+        $analysis = TrendAnalysis::where('business_id', Filament::getTenant()->getKey())
+            ->findOrFail($id);
         $analysis->delete();
 
         Notification::make()
@@ -51,14 +52,14 @@ class BusinessIntelligence extends Page
 
     public function archiveAnalysis(int $id): void
     {
-        TrendAnalysis::where('user_id', auth()->id())
+        TrendAnalysis::where('business_id', Filament::getTenant()->getKey())
             ->findOrFail($id)
             ->update(['archived_at' => now()]);
     }
 
     public function unarchiveAnalysis(int $id): void
     {
-        TrendAnalysis::where('user_id', auth()->id())
+        TrendAnalysis::where('business_id', Filament::getTenant()->getKey())
             ->findOrFail($id)
             ->update(['archived_at' => null]);
     }
@@ -131,7 +132,8 @@ class BusinessIntelligence extends Page
 
     public function getViewData(): array
     {
-        $query = TrendAnalysis::where('user_id', auth()->id())->latest();
+        $businessId = Filament::getTenant()->getKey();
+        $query = TrendAnalysis::where('business_id', $businessId)->latest();
 
         if ($this->activeTab === 'archived') {
             $query->whereNotNull('archived_at');
@@ -141,7 +143,8 @@ class BusinessIntelligence extends Page
 
         return [
             'analyses' => $query->limit(20)->get(),
-            'archivedCount' => TrendAnalysis::where('user_id', auth()->id())
+            'businessId' => $businessId,
+            'archivedCount' => TrendAnalysis::where('business_id', $businessId)
                 ->whereNotNull('archived_at')
                 ->count(),
         ];
@@ -150,6 +153,8 @@ class BusinessIntelligence extends Page
     protected function getHeaderActions(): array
     {
         $suggestionsHtml = $this->buildSuggestionsHtml();
+        /** @var Business $business */
+        $business = Filament::getTenant();
 
         return [
             Action::make('run_trend_analysis')
@@ -165,11 +170,11 @@ class BusinessIntelligence extends Page
 
                     Html::make($suggestionsHtml),
                 ])
-                ->action(function (array $data): void {
+                ->action(function (array $data) use ($business): void {
                     RunCompanyTrendAnalysisJob::dispatch(
                         $data['topic'],
                         auth()->id(),
-                        Filament::getTenant()
+                        $business
                     );
 
                     Notification::make()

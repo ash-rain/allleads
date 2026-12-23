@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Business;
 use App\Models\TrendAnalysis;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,6 +19,7 @@ class TrendAnalysisFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'business_id' => Business::factory(),
             'topic' => $this->faker->words(3, true),
             'status' => TrendAnalysis::STATUS_COMPLETED,
             'raw_data' => [

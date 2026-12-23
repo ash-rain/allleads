@@ -37,7 +37,9 @@ class BusinessGeoAnalysis extends Page
 
     public function deleteAnalysis(int $id): void
     {
-        GeoAnalysis::where('user_id', auth()->id())->findOrFail($id)->delete();
+        GeoAnalysis::where('business_id', Filament::getTenant()->getKey())
+            ->findOrFail($id)
+            ->delete();
 
         Notification::make()
             ->title(__('leads.geo_analysis_deleted'))
@@ -47,21 +49,22 @@ class BusinessGeoAnalysis extends Page
 
     public function archiveAnalysis(int $id): void
     {
-        GeoAnalysis::where('user_id', auth()->id())
+        GeoAnalysis::where('business_id', Filament::getTenant()->getKey())
             ->findOrFail($id)
             ->update(['archived_at' => now()]);
     }
 
     public function unarchiveAnalysis(int $id): void
     {
-        GeoAnalysis::where('user_id', auth()->id())
+        GeoAnalysis::where('business_id', Filament::getTenant()->getKey())
             ->findOrFail($id)
             ->update(['archived_at' => null]);
     }
 
     public function getViewData(): array
     {
-        $query = GeoAnalysis::where('user_id', auth()->id())->latest();
+        $businessId = Filament::getTenant()->getKey();
+        $query = GeoAnalysis::where('business_id', $businessId)->latest();
 
         if ($this->activeTab === 'archived') {
             $query->whereNotNull('archived_at');
@@ -71,7 +74,8 @@ class BusinessGeoAnalysis extends Page
 
         return [
             'analyses' => $query->limit(20)->get(),
-            'archivedCount' => GeoAnalysis::where('user_id', auth()->id())
+            'businessId' => $businessId,
+            'archivedCount' => GeoAnalysis::where('business_id', $businessId)
                 ->whereNotNull('archived_at')
                 ->count(),
         ];
@@ -94,8 +98,8 @@ class BusinessGeoAnalysis extends Page
                     ? __('leads.geo_analysis_company_modal_description', ['url' => $websiteUrl])
                     : __('leads.geo_analysis_company_no_url'))
                 ->disabled(! $websiteUrl)
-                ->action(function () use ($websiteUrl): void {
-                    RunCompanyGeoAnalysisJob::dispatch($websiteUrl, auth()->id(), Filament::getTenant());
+                ->action(function () use ($business, $websiteUrl): void {
+                    RunCompanyGeoAnalysisJob::dispatch($websiteUrl, auth()->id(), $business);
 
                     Notification::make()
                         ->title(__('leads.geo_analysis_queued'))

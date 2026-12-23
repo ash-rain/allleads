@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GeoAnalysis;
 use App\Models\Lead;
 use App\Models\TrendAnalysis;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\IOFactory;
@@ -42,7 +43,7 @@ class AnalysisDocxController extends Controller
         return $this->streamDocx($phpWord, $filename);
     }
 
-    public function downloadCompanyAnalysis(string $type, int $id): Response
+    public function downloadCompanyAnalysis(Request $request, string $type, int $id): Response
     {
         abort_unless(in_array($type, self::COMPANY_ANALYSIS_TYPES, true), 404);
 
@@ -51,7 +52,14 @@ class AnalysisDocxController extends Controller
             'geo' => GeoAnalysis::class,
         };
 
-        $analysis = $model::where('user_id', auth()->id())->findOrFail($id);
+        $businessId = $request->integer('business');
+
+        abort_unless(
+            $businessId > 0 && $request->user()->businesses()->whereKey($businessId)->exists(),
+            404
+        );
+
+        $analysis = $model::where('business_id', $businessId)->findOrFail($id);
 
         abort_if($analysis->status !== 'completed', 404);
 

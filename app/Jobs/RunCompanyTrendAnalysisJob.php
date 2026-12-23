@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\TrendAnalysisAgent;
-use App\Models\AiSetting;
 use App\Models\Business;
 use App\Models\TrendAnalysis;
 use App\Services\Ai\AiProviderContext;
@@ -25,19 +24,20 @@ class RunCompanyTrendAnalysisJob implements ShouldQueue
     public function __construct(
         public readonly string $topic,
         public readonly int $userId,
-        public readonly ?Business $business = null,
+        public readonly Business $business,
     ) {}
 
     public function handle(): void
     {
         $analysis = TrendAnalysis::create([
             'user_id' => $this->userId,
+            'business_id' => $this->business->getKey(),
             'topic' => $this->topic,
             'status' => TrendAnalysis::STATUS_PENDING,
             'started_at' => now(),
         ]);
 
-        $setting = $this->business?->aiSettingOrCreate() ?? AiSetting::singleton();
+        $setting = $this->business->aiSettingOrCreate();
 
         $result = AiProviderContext::using(
             $setting,
@@ -66,6 +66,7 @@ class RunCompanyTrendAnalysisJob implements ShouldQueue
         ]);
 
         TrendAnalysis::where('user_id', $this->userId)
+            ->where('business_id', $this->business->getKey())
             ->where('topic', $this->topic)
             ->where('status', TrendAnalysis::STATUS_PENDING)
             ->update([

@@ -6,6 +6,7 @@ use App\Models\GeoAnalysis;
 use App\Models\Lead;
 use App\Models\TrendAnalysis;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class AnalysisPdfController extends Controller
@@ -33,7 +34,7 @@ class AnalysisPdfController extends Controller
         return $pdf->download($filename);
     }
 
-    public function downloadCompanyAnalysis(string $type, int $id): Response
+    public function downloadCompanyAnalysis(Request $request, string $type, int $id): Response
     {
         abort_unless(in_array($type, self::COMPANY_ANALYSIS_TYPES, true), 404);
 
@@ -42,7 +43,14 @@ class AnalysisPdfController extends Controller
             'geo' => GeoAnalysis::class,
         };
 
-        $analysis = $model::where('user_id', auth()->id())->findOrFail($id);
+        $businessId = $request->integer('business');
+
+        abort_unless(
+            $businessId > 0 && $request->user()->businesses()->whereKey($businessId)->exists(),
+            404
+        );
+
+        $analysis = $model::where('business_id', $businessId)->findOrFail($id);
 
         abort_if($analysis->status !== 'completed', 404);
 
