@@ -35,6 +35,36 @@ it('has_email filter returns leads with an email', function (): void {
         ->not->toContain($noEmail->id);
 });
 
+it('has_phone filter returns leads with a phone number', function (): void {
+    $business = Business::factory()->create();
+    $hasPhone = Lead::factory()->create(['business_id' => $business->id, 'phone' => '+359888123456']);
+    $noPhone = Lead::factory()->create(['business_id' => $business->id, 'phone' => null]);
+    $playbook = Playbook::factory()
+        ->forBusiness($business)
+        ->withFilters(['has_phone' => true])
+        ->create();
+
+    $results = $playbook->applyToQuery(Lead::where('business_id', $business->id))->pluck('id');
+
+    expect($results)->toContain($hasPhone->id)
+        ->not->toContain($noPhone->id);
+});
+
+it('rating_max filter returns leads at or below the threshold', function (): void {
+    $business = Business::factory()->create();
+    $withinRange = Lead::factory()->create(['business_id' => $business->id, 'review_rating' => 4.5]);
+    $aboveRange = Lead::factory()->create(['business_id' => $business->id, 'review_rating' => 4.9]);
+    $playbook = Playbook::factory()
+        ->forBusiness($business)
+        ->withFilters(['rating_max' => 4.5])
+        ->create();
+
+    $results = $playbook->applyToQuery(Lead::where('business_id', $business->id))->pluck('id');
+
+    expect($results)->toContain($withinRange->id)
+        ->not->toContain($aboveRange->id);
+});
+
 it('rating_min filter returns leads at or above the threshold', function (): void {
     $business = Business::factory()->create();
 

@@ -9,6 +9,7 @@ use App\Models\Playbook;
 use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
 use App\Models\Territory;
+use Database\Seeders\PlaybookSeeder;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Queue;
@@ -119,22 +120,27 @@ it('fills filters from a playbook and preserves manual overrides', function (): 
         ->withFilters([
             'no_website' => true,
             'has_email' => true,
+            'has_phone' => true,
             'rating_min' => 4.5,
+            'rating_max' => 4.9,
             'categories' => ['restaurant', 'cafe'],
         ])
         ->create();
     Filament::setTenant($business);
 
     Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->assertFormFieldDoesNotExist('categories', 'searchForm')
         ->set('territory_id', $territory->id)
         ->set('search_queries', ['restaurant'])
         ->set('selectedPlaybookId', $playbook->id)
         ->assertSet('min_rating', 4.5)
+        ->assertSet('max_rating', 4.9)
         ->assertSet('has_website', 0)
+        ->assertSet('has_phone', 1)
         ->assertSet('has_email', 1)
-        ->assertSet('categories', ['restaurant', 'cafe'])
+        ->assertSet('search_queries', ['restaurant', 'cafe'])
         ->set('min_rating', 4.8)
-        ->set('categories', ['cafe'])
+        ->set('search_queries', ['cafe'])
         ->call('startSearch')
         ->assertHasNoErrors();
 
@@ -142,10 +148,11 @@ it('fills filters from a playbook and preserves manual overrides', function (): 
 
     expect($session->filters)->toBe([
         'min_rating' => 4.8,
+        'max_rating' => 4.9,
         'has_website' => false,
+        'has_phone' => true,
         'has_email' => true,
-        'categories' => ['cafe'],
-        'search_queries' => ['restaurant'],
+        'search_queries' => ['cafe'],
     ]);
     Queue::assertPushed(RunProspectingSearchJob::class);
 });
@@ -189,7 +196,11 @@ it('offers global and business playbooks in the prospect search dropdown', funct
     $globalPlaybook = Playbook::factory()->global()->create(['is_active' => true]);
     $businessPlaybook = Playbook::factory()->forBusiness($business)->create(['is_active' => true]);
     $otherPlaybook = Playbook::factory()->forBusiness($otherBusiness)->create(['is_active' => true]);
-    $inactivePlaybook = Playbook::factory()->global()->inactive()->create();
+    $inactiveGlobalPlaybook = Playbook::factory()->global()->inactive()->create();
+    $inactiveBusinessPlaybook = Playbook::factory()
+        ->forBusiness($business)
+        ->inactive()
+        ->create();
     Filament::setTenant($business);
 
     $options = (new Prospecting)->getPlaybookOptions();
@@ -197,8 +208,61 @@ it('offers global and business playbooks in the prospect search dropdown', funct
     expect($options)
         ->toHaveKey($globalPlaybook->id, $globalPlaybook->name)
         ->toHaveKey($businessPlaybook->id, $businessPlaybook->name)
+        ->toHaveKey($inactiveGlobalPlaybook->id, $inactiveGlobalPlaybook->name)
         ->not->toHaveKey($otherPlaybook->id)
-        ->not->toHaveKey($inactivePlaybook->id);
+        ->not->toHaveKey($inactiveBusinessPlaybook->id);
+});
+
+it('shows seeded global playbooks in the discovery form field', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    (new PlaybookSeeder)->run();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->assertFormFieldExists(
+            'selectedPlaybookId',
+            'searchForm',
+            function (Select $field): bool {
+                $options = $field->getOptions();
+
+                return collect(PlaybookSeeder::defaults())
+                    ->every(fn (array $default): bool => in_array($default['name'], $options, true));
+            },
+        );
+});
+
+it('creates and selects a playbook from the discovery dropdown', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->callFormComponentAction(
+            'selectedPlaybookId',
+            'createOption',
+            [
+                'name' => 'Dental outreach',
+                'filters' => [
+                    'no_website' => true,
+                    'rating_min' => 4.5,
+                    'categories' => ['Dentist'],
+                ],
+                'is_active' => true,
+            ],
+            formName: 'searchForm',
+        )
+        ->assertHasNoFormErrors(form: 'searchForm')
+        ->assertSet('selectedPlaybookId', Playbook::where('name', 'Dental outreach')->value('id'))
+        ->assertSet('min_rating', 4.5)
+        ->assertSet('has_website', 0)
+        ->assertSet('search_queries', ['Dentist']);
+
+    $playbook = Playbook::where('name', 'Dental outreach')->sole();
+
+    expect($playbook->business_id)->toBe($business->id);
 });
 
 it('starts a prospecting search with manual filters', function (): void {

@@ -18,7 +18,6 @@ class PlaybookFactory extends Factory
         return [
             'business_id' => Business::factory(),
             'name' => fake()->words(3, true),
-            'description' => fake()->optional()->sentence(),
             'icon' => null,
             'filters' => [],
             'sort_order' => fake()->numberBetween(0, 10),

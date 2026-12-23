@@ -3,9 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PlaybookResource\Pages;
-use App\Models\Lead;
 use App\Models\Playbook;
 use App\Models\Tag;
+use App\Support\BusinessCategoryOptions;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class PlaybookResource extends Resource
 {
@@ -50,26 +51,20 @@ class PlaybookResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->schema(static::getFormSchema());
+    }
+
+    /**
+     * @return array<int, Schemas\Components\Component>
+     */
+    public static function getFormSchema(): array
+    {
+        return [
             Schemas\Components\Section::make()->columns(2)->schema([
                 Forms\Components\TextInput::make('name')
                     ->label(__('playbooks.field_name'))
                     ->required()
                     ->maxLength(255),
-
-                Forms\Components\TextInput::make('description')
-                    ->label(__('playbooks.field_description'))
-                    ->maxLength(500),
-
-                Forms\Components\TextInput::make('icon')
-                    ->label(__('playbooks.field_icon'))
-                    ->placeholder('heroicon-o-star')
-                    ->maxLength(100),
-
-                Forms\Components\TextInput::make('sort_order')
-                    ->label(__('playbooks.field_sort_order'))
-                    ->numeric()
-                    ->default(0),
 
                 Forms\Components\Toggle::make('is_active')
                     ->label(__('playbooks.field_is_active'))
@@ -84,6 +79,9 @@ class PlaybookResource extends Resource
                 Forms\Components\Toggle::make('filters.has_email')
                     ->label(__('playbooks.filter_has_email')),
 
+                Forms\Components\Toggle::make('filters.has_phone')
+                    ->label(__('playbooks.filter_has_phone')),
+
                 Forms\Components\TextInput::make('filters.rating_min')
                     ->label(__('playbooks.filter_rating_min'))
                     ->numeric()
@@ -91,24 +89,27 @@ class PlaybookResource extends Resource
                     ->maxValue(5)
                     ->step(0.1),
 
+                Forms\Components\TextInput::make('filters.rating_max')
+                    ->label(__('playbooks.filter_rating_max'))
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(5)
+                    ->step(0.1),
+
                 Forms\Components\Select::make('filters.categories')
                     ->label(__('playbooks.filter_categories'))
+                    ->options(BusinessCategoryOptions::all())
+                    ->getOptionLabelsUsing(BusinessCategoryOptions::labels(...))
+                    ->getSearchResultsUsing(BusinessCategoryOptions::search(...))
                     ->multiple()
                     ->searchable()
-                    ->options(
-                        fn () => Lead::query()
-                            ->where('business_id', filament()->getTenant()->getKey())
-                            ->select('category')
-                            ->distinct()
-                            ->whereNotNull('category')
-                            ->orderBy('category')
-                            ->pluck('category', 'category')
-                            ->toArray()
-                    ),
+                    ->preload(),
 
                 Forms\Components\Select::make('filters.tags')
                     ->label(__('playbooks.filter_tags'))
                     ->multiple()
+                    ->searchable()
+                    ->preload()
                     ->options(
                         fn () => Tag::query()
                             ->where(function (Builder $query): void {
@@ -117,9 +118,18 @@ class PlaybookResource extends Resource
                             })
                             ->orderBy('name')
                             ->pluck('name', 'id')
-                    ),
+                    )
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('name')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\ColorPicker::make('color')
+                            ->default('#6b7280')
+                            ->required(),
+                    ])
+                    ->createOptionUsing(fn (array $data): int => static::createTag($data)),
             ]),
-        ]);
+        ];
     }
 
     // ─── Table ────────────────────────────────────────────────────────────────
@@ -130,25 +140,14 @@ class PlaybookResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label(__('playbooks.field_name'))
-                    ->icon(fn (Playbook $record): string => $record->icon ?? 'heroicon-o-bookmark')
                     ->searchable()
                     ->sortable()
                     ->weight('semibold'),
-
-                Tables\Columns\TextColumn::make('description')
-                    ->label(__('playbooks.field_description'))
-                    ->limit(60)
-                    ->toggleable(),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->label(__('playbooks.field_is_active'))
                     ->boolean()
                     ->sortable(),
-
-                Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('playbooks.field_sort_order'))
-                    ->sortable()
-                    ->toggleable(),
 
                 Tables\Columns\TextColumn::make('filter_summary')
                     ->label(__('playbooks.column_filter_summary'))
@@ -193,5 +192,26 @@ class PlaybookResource extends Resource
                 $query->whereNull('business_id')
                     ->orWhere('business_id', $businessId);
             });
+    }
+
+    /**
+     * @param  array{name: string, color: string}  $data
+     */
+    public static function createTag(array $data): int
+    {
+        $baseSlug = Str::slug($data['name']) ?: 'tag';
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (Tag::where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$suffix++;
+        }
+
+        return Tag::create([
+            'business_id' => filament()->getTenant()->getKey(),
+            'name' => $data['name'],
+            'slug' => $slug,
+            'color' => $data['color'],
+        ])->getKey();
     }
 }

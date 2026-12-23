@@ -14,7 +14,6 @@ class Playbook extends Model
     protected $fillable = [
         'business_id',
         'name',
-        'description',
         'icon',
         'filters',
         'sort_order',
@@ -45,6 +44,17 @@ class Playbook extends Model
         });
     }
 
+    public function scopeSelectableBy(Builder $query, int $businessId): Builder
+    {
+        return $query->where(function (Builder $query) use ($businessId): void {
+            $query->whereNull('business_id')
+                ->orWhere(function (Builder $query) use ($businessId): void {
+                    $query->where('business_id', $businessId)
+                        ->where('is_active', true);
+                });
+        });
+    }
+
     // ─── Query Modification ─────────────────────────────────────────────────
 
     public function applyToQuery(Builder $query): Builder
@@ -59,8 +69,16 @@ class Playbook extends Model
             $query->whereNotNull('email');
         }
 
+        if (isset($filters['has_phone']) && $filters['has_phone'] === true) {
+            $query->whereNotNull('phone');
+        }
+
         if (isset($filters['rating_min']) && is_numeric($filters['rating_min'])) {
             $query->highRating((float) $filters['rating_min']);
+        }
+
+        if (isset($filters['rating_max']) && is_numeric($filters['rating_max'])) {
+            $query->where('review_rating', '<=', (float) $filters['rating_max']);
         }
 
         if (! empty($filters['categories']) && is_array($filters['categories'])) {
@@ -94,8 +112,16 @@ class Playbook extends Model
             $parts[] = __('playbooks.filter_has_email');
         }
 
+        if (isset($filters['has_phone']) && $filters['has_phone'] === true) {
+            $parts[] = __('playbooks.filter_has_phone');
+        }
+
         if (isset($filters['rating_min']) && is_numeric($filters['rating_min'])) {
             $parts[] = __('playbooks.filter_rating_min_summary', ['min' => $filters['rating_min']]);
+        }
+
+        if (isset($filters['rating_max']) && is_numeric($filters['rating_max'])) {
+            $parts[] = __('playbooks.filter_rating_max_summary', ['max' => $filters['rating_max']]);
         }
 
         if (! empty($filters['categories']) && is_array($filters['categories'])) {

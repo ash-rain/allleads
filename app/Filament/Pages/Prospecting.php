@@ -2,16 +2,17 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\PlaybookResource;
 use App\Filament\Resources\TerritoryResource;
 use App\Jobs\ImportProspectingResultsJob;
 use App\Jobs\RunProspectingSearchJob;
-use App\Models\Lead;
 use App\Models\Playbook;
 use App\Models\ProspectingResult;
 use App\Models\ProspectingSession;
 use App\Models\Tag;
 use App\Models\Territory;
 use App\Models\User;
+use App\Support\BusinessCategoryOptions;
 use App\Traits\HasPlaybooks;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -69,8 +70,6 @@ class Prospecting extends Page implements HasForms
     public ?int $has_phone = null;
 
     public ?int $has_email = null;
-
-    public array $categories = [];
 
     // ─── Session State ───────────────────────────────────────────────────────
     public ?int $activeSessionId = null;
@@ -160,27 +159,9 @@ class Prospecting extends Page implements HasForms
             Forms\Components\Select::make('search_queries')
                 ->label(__('prospecting.search_query'))
                 ->placeholder(__('prospecting.search_query_placeholder'))
-                ->options(fn (): array => collect(__('prospecting.business_categories'))
-                    ->mapWithKeys(fn (string $category): array => [$category => $category])
-                    ->all())
-                ->getOptionLabelsUsing(fn (array $values): array => collect($values)
-                    ->mapWithKeys(fn (string $value): array => [$value => $value])
-                    ->all())
-                ->getSearchResultsUsing(function (string $search): array {
-                    $search = trim($search);
-                    $categories = collect(__('prospecting.business_categories'))
-                        ->filter(fn (string $category): bool => str_contains(
-                            mb_strtolower($category),
-                            mb_strtolower($search),
-                        ))
-                        ->mapWithKeys(fn (string $category): array => [$category => $category]);
-
-                    if ($search !== '' && ! $categories->has($search)) {
-                        $categories->put($search, $search);
-                    }
-
-                    return $categories->all();
-                })
+                ->options(BusinessCategoryOptions::all())
+                ->getOptionLabelsUsing(BusinessCategoryOptions::labels(...))
+                ->getSearchResultsUsing(BusinessCategoryOptions::search(...))
                 ->multiple()
                 ->searchable()
                 ->preload()
@@ -189,15 +170,25 @@ class Prospecting extends Page implements HasForms
             Forms\Components\Select::make('selectedPlaybookId')
                 ->label(__('prospecting.playbook'))
                 ->options(fn () => $this->getPlaybookOptions())
+                ->getOptionLabelsUsing(fn (array $values): array => $this->getPlaybookOptionLabels($values))
+                ->getSearchResultsUsing(fn (string $search): array => $this->getPlaybookSearchResults($search))
                 ->placeholder(__('prospecting.choose_playbook'))
                 ->searchable()
                 ->preload()
                 ->live()
+                ->afterStateUpdated(fn (mixed $state) => $this->populateFiltersFromPlaybook(
+                    filled($state) ? (int) $state : null,
+                ))
+                ->createOptionForm(PlaybookResource::getFormSchema())
+                ->createOptionUsing(fn (array $data): int => Playbook::create([
+                    ...$data,
+                    'business_id' => filament()->getTenant()->getKey(),
+                ])->getKey())
                 ->helperText(__('prospecting.playbook_helper'))
                 ->columnSpanFull(),
 
             Fieldset::make(__('prospecting.filters'))
-                ->columns(3)
+                ->columns(4)
                 ->schema([
                     Forms\Components\TextInput::make('min_rating')
                         ->label(__('prospecting.min_rating'))
@@ -247,35 +238,6 @@ class Prospecting extends Page implements HasForms
                             '0' => __('prospecting.no'),
                         ]),
 
-                    Forms\Components\Select::make('categories')
-                        ->label(__('prospecting.categories'))
-                        ->multiple()
-                        ->searchable()
-                        ->options(function (): array {
-                            $businessId = filament()->getTenant()->getKey();
-                            $categories = Lead::query()
-                                ->where('business_id', $businessId)
-                                ->whereNotNull('category')
-                                ->pluck('category')
-                                ->all();
-
-                            foreach (Playbook::availableTo((int) $businessId)->get(['filters']) as $playbook) {
-                                /** @var array<string, mixed>|null $playbookFilters */
-                                $playbookFilters = $playbook->filters;
-                                if (is_array($playbookFilters['categories'] ?? null)) {
-                                    array_push($categories, ...$playbookFilters['categories']);
-                                }
-                            }
-
-                            array_push($categories, ...$this->categories);
-
-                            return collect($categories)
-                                ->filter()
-                                ->unique()
-                                ->sort()
-                                ->mapWithKeys(fn ($category) => [$category => $category])
-                                ->all();
-                        }),
                 ]),
         ]);
     }
@@ -296,10 +258,12 @@ class Prospecting extends Page implements HasForms
             'selectedPlaybookId' => [
                 'nullable',
                 Rule::exists('playbooks', 'id')
-                    ->where('is_active', true)
                     ->where(function ($query) use ($businessId): void {
                         $query->whereNull('business_id')
-                            ->orWhere('business_id', $businessId);
+                            ->orWhere(function ($query) use ($businessId): void {
+                                $query->where('business_id', $businessId)
+                                    ->where('is_active', true);
+                            });
                     }),
             ],
             'min_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
@@ -309,8 +273,6 @@ class Prospecting extends Page implements HasForms
             'has_website' => ['nullable', 'in:0,1'],
             'has_phone' => ['nullable', 'in:0,1'],
             'has_email' => ['nullable', 'in:0,1'],
-            'categories' => ['nullable', 'array'],
-            'categories.*' => ['string', 'max:255'],
         ]);
 
         $territory = Territory::where('business_id', $businessId)->findOrFail($this->territory_id);
@@ -357,8 +319,7 @@ class Prospecting extends Page implements HasForms
             return;
         }
 
-        $playbook = Playbook::availableTo(filament()->getTenant()->getKey())
-            ->where('is_active', true)
+        $playbook = Playbook::selectableBy((int) filament()->getTenant()->getKey())
             ->find($playbookId);
 
         if (! $playbook) {
@@ -372,15 +333,17 @@ class Prospecting extends Page implements HasForms
         $this->min_rating = is_numeric($filters['rating_min'] ?? null)
             ? (float) $filters['rating_min']
             : null;
-        $this->max_rating = null;
+        $this->max_rating = is_numeric($filters['rating_max'] ?? null)
+            ? (float) $filters['rating_max']
+            : null;
         $this->min_reviews = null;
         $this->max_reviews = null;
         $this->has_website = ! empty($filters['no_website']) ? 0 : null;
-        $this->has_phone = null;
+        $this->has_phone = ($filters['has_phone'] ?? null) === true ? 1 : null;
         $this->has_email = ($filters['has_email'] ?? null) === true ? 1 : null;
-        $this->categories = is_array($filters['categories'] ?? null)
-            ? array_values($filters['categories'])
-            : [];
+        if (is_array($filters['categories'] ?? null)) {
+            $this->search_queries = array_values($filters['categories']);
+        }
     }
 
     /**
@@ -396,9 +359,6 @@ class Prospecting extends Page implements HasForms
             'has_website' => $this->has_website !== null ? (bool) $this->has_website : null,
             'has_phone' => $this->has_phone !== null ? (bool) $this->has_phone : null,
             'has_email' => $this->has_email !== null ? (bool) $this->has_email : null,
-            'categories' => ! empty($this->categories)
-                ? array_values($this->categories)
-                : null,
         ], fn ($value) => $value !== null);
     }
 

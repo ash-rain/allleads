@@ -170,7 +170,7 @@
                         <x-filament::section>
                             <div
                                 id="prospecting-map"
-                                class="h-[600px] w-full rounded-lg"
+                                class="relative isolate z-0 h-[600px] w-full rounded-lg"
                                 wire:key="map-{{ $this->activeSessionId }}"
                                 wire:ignore
                                 x-data="prospectingMap(@js($this->getActiveSession()), @js($this->getResults()))"

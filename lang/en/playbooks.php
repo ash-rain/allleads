@@ -8,9 +8,6 @@ return [
 
     // Fields
     'field_name' => 'Name',
-    'field_description' => 'Description',
-    'field_icon' => 'Icon',
-    'field_sort_order' => 'Sort Order',
     'field_is_active' => 'Active',
 
     // Sections
@@ -19,12 +16,15 @@ return [
     // Filters (form)
     'filter_no_website' => 'No website',
     'filter_has_email' => 'Has email',
+    'filter_has_phone' => 'Has phone',
     'filter_rating_min' => 'Minimum rating',
+    'filter_rating_max' => 'Maximum rating',
     'filter_categories' => 'Categories',
     'filter_tags' => 'Tags',
 
     // Filter summary (table column)
     'filter_rating_min_summary' => 'Rating ≥ :min',
+    'filter_rating_max_summary' => 'Rating ≤ :max',
     'column_filter_summary' => 'Filters',
 
     // Selector UI

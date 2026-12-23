@@ -1,12 +1,15 @@
 <?php
 
 use App\Filament\Resources\LeadResource\Pages\ListLeads;
+use App\Filament\Resources\PlaybookResource;
 use App\Filament\Resources\PlaybookResource\Pages\CreatePlaybook;
 use App\Filament\Resources\PlaybookResource\Pages\EditPlaybook;
 use App\Filament\Resources\PlaybookResource\Pages\ListPlaybooks;
 use App\Models\Business;
 use App\Models\Lead;
 use App\Models\Playbook;
+use App\Models\Tag;
+use App\Support\BusinessCategoryOptions;
 use Database\Seeders\PlaybookSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Gate;
@@ -35,7 +38,6 @@ it('can create a playbook', function (): void {
     Livewire::test(CreatePlaybook::class, ['tenant' => $business])
         ->fillForm([
             'name' => 'Web Dev Prospects',
-            'description' => 'No website, high rating',
             'sort_order' => 1,
             'is_active' => true,
         ])
@@ -43,6 +45,31 @@ it('can create a playbook', function (): void {
         ->assertHasNoFormErrors();
 
     expect(Playbook::where('business_id', $business->id)->where('name', 'Web Dev Prospects')->exists())->toBeTrue();
+});
+
+it('offers discovery categories in the playbook category selector', function (): void {
+    expect(BusinessCategoryOptions::all())
+        ->toHaveKey('Dentist', 'Dentist')
+        ->and(BusinessCategoryOptions::search('Custom category'))
+        ->toHaveKey('Custom category', 'Custom category');
+});
+
+it('creates a custom playbook tag for the current business', function (): void {
+    $business = Business::factory()->create();
+    Filament::setTenant($business);
+    Tag::factory()->create(['slug' => 'priority']);
+
+    $tagId = PlaybookResource::createTag([
+        'name' => 'Priority',
+        'color' => '#ff0000',
+    ]);
+
+    $tag = Tag::findOrFail($tagId);
+
+    expect($tag->business_id)->toBe($business->id)
+        ->and($tag->name)->toBe('Priority')
+        ->and($tag->slug)->toBe('priority-2')
+        ->and($tag->color)->toBe('#ff0000');
 });
 
 it('requires a name when creating a playbook', function (): void {

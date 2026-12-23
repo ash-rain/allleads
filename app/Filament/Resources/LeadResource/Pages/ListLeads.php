@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LeadResource\Pages;
 
+use App\Filament\Pages\Prospecting;
 use App\Filament\Resources\LeadResource;
 use App\Jobs\ImportLeadsJob;
 use App\Models\ImportBatch;
@@ -52,6 +53,12 @@ class ListLeads extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('discover')
+                ->label(__('prospecting.discover_leads'))
+                ->icon('heroicon-o-magnifying-glass-circle')
+                ->color('primary')
+                ->url(Prospecting::getUrl()),
+
             Actions\Action::make('import')
                 ->label(__('leads.action_import'))
                 ->icon('heroicon-o-arrow-up-tray')
