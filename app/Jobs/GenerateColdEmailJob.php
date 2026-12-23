@@ -30,15 +30,26 @@ class GenerateColdEmailJob implements ShouldQueue
         public readonly Lead $lead,
         public readonly EmailThread $thread,
         public readonly int $userId,
+        public readonly array $overrides = [],
     ) {}
 
     public function handle(): void
     {
         $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
+        $promptSetting = clone $setting;
+        $promptSetting->forceFill(array_intersect_key($this->overrides, array_flip([
+            'language',
+            'tone',
+            'length',
+            'personalisation',
+            'opener_style',
+            'include_cta',
+            'include_ps',
+        ])));
 
         $result = AiProviderContext::using(
             $setting,
-            fn () => (new ColdEmailAgent($this->lead, $setting))->prompt(
+            fn () => (new ColdEmailAgent($this->lead, $promptSetting))->prompt(
                 $this->buildUserPrompt(),
                 provider: $setting->provider,
                 model: $setting->model,

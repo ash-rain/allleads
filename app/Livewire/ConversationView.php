@@ -28,7 +28,23 @@ class ConversationView extends Component
 
     public bool $showManualReply = false;
 
+    public bool $showGenerateEmail = false;
+
     public ?int $selectedCampaignId = null;
+
+    public string $generationLanguage = '';
+
+    public string $generationTone = '';
+
+    public string $generationLength = '';
+
+    public string $generationPersonalisation = '';
+
+    public string $generationOpenerStyle = '';
+
+    public bool $generationIncludeCta = true;
+
+    public bool $generationIncludePs = false;
 
     public string $manualReplyBody = '';
 
@@ -57,6 +73,24 @@ class ConversationView extends Component
     public function openManualReply(): void
     {
         $this->showManualReply = true;
+        $this->showGenerateEmail = false;
+        $this->showDraftEditor = false;
+    }
+
+    public function openGenerateEmail(): void
+    {
+        $lead = Lead::with('business.aiSetting')->findOrFail($this->leadId);
+        $setting = $lead->business?->aiSettingOrCreate();
+
+        $this->generationLanguage = $setting?->language ?? 'English';
+        $this->generationTone = $setting?->tone ?? 'professional';
+        $this->generationLength = $setting?->length ?? 'medium';
+        $this->generationPersonalisation = $setting?->personalisation ?? 'medium';
+        $this->generationOpenerStyle = $setting?->opener_style ?? 'question';
+        $this->generationIncludeCta = $setting?->include_cta ?? true;
+        $this->generationIncludePs = $setting?->include_ps ?? false;
+        $this->showGenerateEmail = true;
+        $this->showManualReply = false;
         $this->showDraftEditor = false;
     }
 
@@ -120,13 +154,20 @@ class ConversationView extends Component
     public function generateAiDraft(): void
     {
         $lead = Lead::findOrFail($this->leadId);
-        $this->validate([
+        $validated = $this->validate([
             'selectedCampaignId' => [
                 'nullable',
                 'integer',
                 Rule::exists('email_campaigns', 'id')
                     ->where('business_id', $lead->business_id),
             ],
+            'generationLanguage' => ['required', Rule::in(['English', 'Bulgarian', 'German', 'French', 'Spanish'])],
+            'generationTone' => ['required', Rule::in(['professional', 'friendly', 'casual', 'formal'])],
+            'generationLength' => ['required', Rule::in(['short', 'medium', 'long'])],
+            'generationPersonalisation' => ['required', Rule::in(['low', 'medium', 'high'])],
+            'generationOpenerStyle' => ['required', Rule::in(['question', 'compliment', 'observation', 'direct'])],
+            'generationIncludeCta' => ['required', 'boolean'],
+            'generationIncludePs' => ['required', 'boolean'],
         ]);
 
         $thread = EmailThread::create([
@@ -136,10 +177,18 @@ class ConversationView extends Component
             'thread_key' => 'ai-'.Str::uuid(),
         ]);
 
-        GenerateColdEmailJob::dispatch($lead, $thread, Auth::id());
+        GenerateColdEmailJob::dispatch($lead, $thread, Auth::id(), [
+            'language' => $validated['generationLanguage'],
+            'tone' => $validated['generationTone'],
+            'length' => $validated['generationLength'],
+            'personalisation' => $validated['generationPersonalisation'],
+            'opener_style' => $validated['generationOpenerStyle'],
+            'include_cta' => $validated['generationIncludeCta'],
+            'include_ps' => $validated['generationIncludePs'],
+        ]);
 
         $this->awaitingDraftSince = now()->timestamp;
-        $this->reset('selectedCampaignId');
+        $this->reset(['selectedCampaignId', 'showGenerateEmail']);
 
         Notification::make()
             ->title(__('emails.action_generate'))

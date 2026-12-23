@@ -34,9 +34,41 @@ it('dispatches GenerateColdEmailJob from ConversationView', function (): void {
     $thread = EmailThread::factory()->create(['lead_id' => $lead->id]);
 
     Livewire::test(ConversationView::class, ['leadId' => $lead->id])
+        ->call('openGenerateEmail')
         ->call('generateAiDraft');
 
     Queue::assertPushed(GenerateColdEmailJob::class);
+});
+
+it('opens email generation settings in a modal and passes per-email overrides', function (): void {
+    Queue::fake();
+    actingAsAdmin();
+
+    $business = Business::factory()->create();
+    $setting = $business->aiSettingOrCreate();
+    $setting->update([
+        'language' => 'Bulgarian',
+        'tone' => 'professional',
+    ]);
+    $lead = Lead::factory()->create(['business_id' => $business->id]);
+
+    Livewire::test(ConversationView::class, ['leadId' => $lead->id])
+        ->call('openGenerateEmail')
+        ->assertSet('showGenerateEmail', true)
+        ->assertSet('generationLanguage', 'Bulgarian')
+        ->assertSet('generationTone', 'professional')
+        ->set('generationLanguage', 'English')
+        ->set('generationTone', 'friendly')
+        ->call('generateAiDraft')
+        ->assertHasNoErrors();
+
+    Queue::assertPushed(
+        GenerateColdEmailJob::class,
+        fn (GenerateColdEmailJob $job): bool => $job->overrides['language'] === 'English'
+            && $job->overrides['tone'] === 'friendly',
+    );
+    expect($setting->fresh()->language)->toBe('Bulgarian')
+        ->and($setting->fresh()->tone)->toBe('professional');
 });
 
 it('renders drafts inside expandable conversations with the latest open', function (): void {

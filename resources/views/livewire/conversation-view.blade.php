@@ -12,31 +12,14 @@
             </svg>
             {{ __('emails.action_send') }}
         </button>
-        <label class="min-w-48 flex-1">
-            <select wire:model="selectedCampaignId"
-                aria-label="{{ __('emails.campaign_field_optional') }}"
-                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
-                <option value="">{{ __('emails.campaign_field_optional') }}</option>
-                @foreach ($campaigns as $campaign)
-                    <option value="{{ $campaign->id }}">{{ $campaign->name }}</option>
-                @endforeach
-            </select>
-        </label>
-        <button wire:click="generateAiDraft" wire:loading.attr="disabled" wire:target="generateAiDraft"
+        <button wire:click="openGenerateEmail"
             class="inline-flex items-center gap-2 rounded-lg bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50">
-            <svg wire:loading.remove wire:target="generateAiDraft" class="h-4 w-4" xmlns="http://www.w3.org/2000/svg"
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20" fill="currentColor">
                 <path
                     d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
             </svg>
-            <svg wire:loading wire:target="generateAiDraft" class="h-4 w-4 animate-spin"
-                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                    stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-            <span wire:loading.remove wire:target="generateAiDraft">{{ __('emails.action_generate') }}</span>
-            <span wire:loading wire:target="generateAiDraft">{{ __('common.generating') }}…</span>
+            <span>{{ __('emails.action_generate') }}</span>
         </button>
     </div>
 
@@ -199,6 +182,123 @@
         </div>
     @endif
 
+    {{-- ─── AI email generation modal ──────────────────────────────────────── --}}
+    @if ($showGenerateEmail)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog" aria-modal="true" aria-labelledby="generate-email-modal-title"
+            wire:keydown.escape.window="$set('showGenerateEmail', false)">
+            <button type="button" wire:click="$set('showGenerateEmail', false)"
+                class="absolute inset-0 cursor-default bg-gray-950/60"
+                aria-label="{{ __('common.cancel') }}"></button>
+            <div
+                class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
+                <div
+                    class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
+                    <h2 id="generate-email-modal-title"
+                        class="text-base font-semibold text-gray-800 dark:text-gray-100">
+                        {{ __('emails.action_generate') }}
+                    </h2>
+                    <button wire:click="$set('showGenerateEmail', false)"
+                        aria-label="{{ __('common.cancel') }}"
+                        class="rounded-md p-1 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                            fill="currentColor">
+                            <path
+                                d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="grid gap-4 p-5 sm:grid-cols-2">
+                    <label class="space-y-1 sm:col-span-2">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            {{ __('emails.campaign_field_optional') }}
+                        </span>
+                        <select wire:model="selectedCampaignId"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            <option value="">{{ __('emails.campaign_field_optional') }}</option>
+                            @foreach ($campaigns as $campaign)
+                                <option value="{{ $campaign->id }}">{{ $campaign->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('selectedCampaignId')
+                            <span class="text-sm text-red-600">{{ $message }}</span>
+                        @enderror
+                    </label>
+
+                    <label class="space-y-1">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ai.language') }}</span>
+                        <select wire:model="generationLanguage"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            @foreach (['English', 'Bulgarian', 'German', 'French', 'Spanish'] as $language)
+                                <option value="{{ $language }}">{{ $language }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="space-y-1">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ai.tone') }}</span>
+                        <select wire:model="generationTone"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            @foreach (['professional', 'friendly', 'casual', 'formal'] as $tone)
+                                <option value="{{ $tone }}">{{ __("ai.tone_{$tone}") }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="space-y-1">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ai.length') }}</span>
+                        <select wire:model="generationLength"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            @foreach (['short', 'medium', 'long'] as $length)
+                                <option value="{{ $length }}">{{ __("ai.length_{$length}") }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="space-y-1">
+                        <span
+                            class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ai.personalisation') }}</span>
+                        <select wire:model="generationPersonalisation"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            @foreach (['low', 'medium', 'high'] as $personalisation)
+                                <option value="{{ $personalisation }}">{{ __("ai.personalisation_{$personalisation}") }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="space-y-1 sm:col-span-2">
+                        <span
+                            class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('ai.opener_style') }}</span>
+                        <select wire:model="generationOpenerStyle"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            @foreach (['question', 'compliment', 'observation', 'direct'] as $opener)
+                                <option value="{{ $opener }}">{{ __("ai.opener_{$opener}") }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="checkbox" wire:model="generationIncludeCta"
+                            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800">
+                        {{ __('ai.include_cta') }}
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="checkbox" wire:model="generationIncludePs"
+                            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800">
+                        {{ __('ai.include_ps') }}
+                    </label>
+                </div>
+                <div
+                    class="flex justify-end gap-3 border-t border-gray-100 px-5 py-4 dark:border-gray-700">
+                    <button wire:click="$set('showGenerateEmail', false)"
+                        class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                        {{ __('common.cancel') }}
+                    </button>
+                    <button wire:click="generateAiDraft" wire:loading.attr="disabled"
+                        class="rounded-lg bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-50">
+                        <span wire:loading.remove wire:target="generateAiDraft">{{ __('emails.action_generate') }}</span>
+                        <span wire:loading wire:target="generateAiDraft">{{ __('common.generating') }}…</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- ─── Manual reply compose ────────────────────────────────────────────── --}}
     @if ($showManualReply)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
@@ -233,6 +333,18 @@
                 </button>
             </div>
             <div class="space-y-3 p-5">
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        {{ __('emails.campaign_field_optional') }}
+                    </span>
+                    <select wire:model="selectedCampaignId"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                        <option value="">{{ __('emails.campaign_field_optional') }}</option>
+                        @foreach ($campaigns as $campaign)
+                            <option value="{{ $campaign->id }}">{{ $campaign->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <input type="text" wire:model="manualReplySubject"
                     x-init="$nextTick(() => $el.focus())"
                     placeholder="{{ __('emails.draft_field_subject') }}"

@@ -81,6 +81,7 @@ it('can optionally assign a campaign when generating an email', function (): voi
     ]);
 
     Livewire::test(ConversationView::class, ['leadId' => $lead->id])
+        ->call('openGenerateEmail')
         ->set('selectedCampaignId', $campaign->id)
         ->call('generateAiDraft')
         ->assertHasNoErrors();
@@ -106,6 +107,7 @@ it('rejects a campaign from another business when generating an email', function
     ]);
 
     Livewire::test(ConversationView::class, ['leadId' => $lead->id])
+        ->call('openGenerateEmail')
         ->set('selectedCampaignId', $campaign->id)
         ->call('generateAiDraft')
         ->assertHasErrors(['selectedCampaignId']);
