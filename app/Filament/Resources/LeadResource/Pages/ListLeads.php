@@ -57,7 +57,7 @@ class ListLeads extends ListRecords
                 ->label(__('prospecting.discover_leads'))
                 ->icon('heroicon-o-magnifying-glass-circle')
                 ->color('primary')
-                ->url(Prospecting::getUrl()),
+                ->url(fn (): string => Prospecting::getUrl()),
 
             Actions\Action::make('import')
                 ->label(__('leads.action_import'))

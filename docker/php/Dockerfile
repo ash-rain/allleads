@@ -17,6 +17,7 @@ RUN apk add --no-cache \
     npm \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
+    pdo_mysql \
     pdo_pgsql \
     pgsql \
     mbstring \
@@ -48,4 +49,4 @@ RUN composer run-script post-autoload-dump --no-interaction --ansi
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 EXPOSE 9000
-CMD ["php-fpm"]
+CMD ["sh", "-c", "php artisan optimize:clear --no-interaction && exec php-fpm"]
