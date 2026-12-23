@@ -62,6 +62,21 @@ it('returns the response when the first model succeeds', function (): void {
     expect($result)->toBe('Great!');
 });
 
+it('forwards reasoning controls to OpenAI compatible providers', function (): void {
+    Http::fake(function (Request $request) {
+        expect($request->data()['reasoning'])->toBe(['effort' => 'low']);
+
+        return Http::response(chatSuccess('Complete'));
+    });
+
+    $result = makeTestProvider()->complete('system', 'user', [
+        'model' => 'model-a',
+        'reasoning' => ['effort' => 'low'],
+    ]);
+
+    expect($result)->toBe('Complete');
+});
+
 it('cycles to the next model on a 429 and returns its response', function (): void {
     Http::fake(function (Request $request) {
         $model = $request->data()['model'] ?? '';
@@ -74,6 +89,24 @@ it('cycles to the next model on a 429 and returns its response', function (): vo
     $result = makeTestProvider('model-a', ['model-b'])->complete('system', 'user', ['model' => 'model-a']);
 
     expect($result)->toBe('Fallback!');
+});
+
+it('does not cycle models when model fallbacks are disabled', function (): void {
+    $calls = [];
+
+    Http::fake(function (Request $request) use (&$calls) {
+        $calls[] = $request->data()['model'] ?? '';
+
+        return Http::response(['error' => 'rate limited'], 429);
+    });
+
+    expect(fn () => makeTestProvider('model-a', ['model-b'])->complete(
+        'system',
+        'user',
+        ['model' => 'model-a', 'model_fallbacks' => false],
+    ))->toThrow(RateLimitException::class);
+
+    expect($calls)->toBe(['model-a']);
 });
 
 it('throws RateLimitException when every model is rate-limited', function (): void {

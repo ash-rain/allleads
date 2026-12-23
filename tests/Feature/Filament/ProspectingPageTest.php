@@ -167,6 +167,36 @@ it('selects and clears results for the active session', function (): void {
     expect($session->results()->where('status', ProspectingResult::STATUS_NEW)->count())->toBe(3);
 });
 
+it('reconciles filtered result counts when loading a session', function (): void {
+    $admin = actingAsAdmin();
+    $business = Business::factory()->create();
+    $business->users()->attach($admin, ['role' => 'owner']);
+    $territory = Territory::factory()->forBusiness($business)->createdBy($admin)->create();
+    $session = ProspectingSession::factory()
+        ->forTerritory($territory)
+        ->completed()
+        ->create([
+            'created_by' => $admin->id,
+            'result_count' => 3,
+        ]);
+    ProspectingResult::factory()
+        ->forSession($session)
+        ->dismissed()
+        ->count(3)
+        ->create();
+    Filament::setTenant($business);
+
+    Livewire::test(Prospecting::class, ['tenant' => $business])
+        ->call('loadSession', $session->id)
+        ->assertSee('0 '.trans_choice('prospecting.results_found', 0))
+        ->assertSee('3 '.__('prospecting.filtered_out'))
+        ->assertSee(__('prospecting.no_results'));
+
+    expect($session->fresh())
+        ->result_count->toBe(0)
+        ->dismissed_count->toBe(3);
+});
+
 it('opens the import modal and dispatches only active session results', function (): void {
     Queue::fake();
 

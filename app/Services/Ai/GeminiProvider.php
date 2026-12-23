@@ -31,16 +31,20 @@ class GeminiProvider implements AiProviderInterface
         $temperature = $options['temperature'] ?? 0.7;
         $maxTokens = $options['max_tokens'] ?? 1024;
         $timeout = $options['timeout'] ?? 60;
+        $connectTimeout = $options['connect_timeout'] ?? 10;
+        $allowModelFallbacks = (bool) ($options['model_fallbacks'] ?? true);
 
         // Build an ordered list: requested model first, then any fallback models not yet tried.
         $allModels = config('ai.meta.gemini.models', []);
-        $fallbacks = array_values(array_filter($allModels, fn (string $m) => $m !== $requestedModel));
+        $fallbacks = $allowModelFallbacks
+            ? array_values(array_filter($allModels, fn (string $m) => $m !== $requestedModel))
+            : [];
         $modelsToTry = [$requestedModel, ...$fallbacks];
 
         foreach ($modelsToTry as $model) {
             $url = "{$this->endpoint}/models/{$model}:generateContent?key={$this->apiKey}";
 
-            $response = Http::timeout($timeout)->post($url, [
+            $response = Http::connectTimeout($connectTimeout)->timeout($timeout)->post($url, [
                 'system_instruction' => [
                     'parts' => [['text' => $systemPrompt]],
                 ],

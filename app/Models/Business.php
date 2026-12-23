@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\HasAvatar;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Business extends Model
+class Business extends Model implements HasAvatar
 {
     use HasFactory;
 
@@ -98,6 +99,23 @@ class Business extends Model
     }
 
     // ─── Helpers ────────────────────────────────────────────────────────────
+
+    public function getFilamentAvatarUrl(): ?string
+    {
+        $initials = str($this->name)
+            ->trim()
+            ->explode(' ')
+            ->map(fn (string $segment): string => filled($segment) ? mb_substr($segment, 0, 1) : '')
+            ->join(' ');
+        $background = ltrim($this->tag_color ?: '#3b82f6', '#');
+
+        if (! preg_match('/^[0-9a-f]{6}$/i', $background)) {
+            $background = '3b82f6';
+        }
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($initials)
+            .'&color=FFFFFF&background='.urlencode($background);
+    }
 
     /** Whether the essential fields are configured. */
     public function isConfigured(): bool

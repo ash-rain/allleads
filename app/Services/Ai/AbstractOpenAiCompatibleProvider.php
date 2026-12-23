@@ -48,27 +48,38 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderInterface
         $temperature = $options['temperature'] ?? 0.7;
         $maxTokens = $options['max_tokens'] ?? 1024;
         $timeout = $options['timeout'] ?? 60;
+        $connectTimeout = $options['connect_timeout'] ?? 10;
+        $allowModelFallbacks = (bool) ($options['model_fallbacks'] ?? true);
 
         // Build an ordered list: requested model first, then any fallback models not yet tried.
-        $fallbacks = array_values(array_filter(
-            $this->configFallbackModels(),
-            fn (string $m) => $m !== $requestedModel,
-        ));
+        $fallbacks = $allowModelFallbacks
+            ? array_values(array_filter(
+                $this->configFallbackModels(),
+                fn (string $m) => $m !== $requestedModel,
+            ))
+            : [];
         $modelsToTry = [$requestedModel, ...$fallbacks];
 
         foreach ($modelsToTry as $model) {
             try {
+                $payload = [
+                    'model' => $model,
+                    'temperature' => $temperature,
+                    'max_tokens' => $maxTokens,
+                    'messages' => [
+                        ['role' => 'system', 'content' => $systemPrompt],
+                        ['role' => 'user',   'content' => $userPrompt],
+                    ],
+                ];
+
+                if (isset($options['reasoning'])) {
+                    $payload['reasoning'] = $options['reasoning'];
+                }
+
                 $response = Http::withToken($this->apiKey())
+                    ->connectTimeout($connectTimeout)
                     ->timeout($timeout)
-                    ->post($this->endpoint().'/chat/completions', [
-                        'model' => $model,
-                        'temperature' => $temperature,
-                        'max_tokens' => $maxTokens,
-                        'messages' => [
-                            ['role' => 'system', 'content' => $systemPrompt],
-                            ['role' => 'user',   'content' => $userPrompt],
-                        ],
-                    ]);
+                    ->post($this->endpoint().'/chat/completions', $payload);
             } catch (ConnectionException $e) {
                 Log::warning(sprintf('[%s] Model %s timed out, trying next. Error: %s', static::class, $model, $e->getMessage()));
 
@@ -90,6 +101,13 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderInterface
             $content = $response->json('choices.0.message.content');
 
             if (! is_string($content)) {
+                if ($response->json('choices.0.finish_reason') === 'length') {
+                    throw new AiProviderException(sprintf(
+                        '[%s] The model exhausted its output token limit before producing a final response.',
+                        static::class
+                    ));
+                }
+
                 throw new AiProviderException(sprintf(
                     '[%s] Unexpected response format. Body: %s',
                     static::class,

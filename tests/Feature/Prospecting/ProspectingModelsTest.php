@@ -82,7 +82,7 @@ it('refreshes counts from results', function (): void {
 
     $session->refreshCounts();
 
-    expect($session->result_count)->toBe(10);
+    expect($session->result_count)->toBe(8);
     expect($session->imported_count)->toBe(3);
     expect($session->dismissed_count)->toBe(2);
 });

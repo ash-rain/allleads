@@ -72,6 +72,7 @@ return [
     'recent_sessions' => 'Recent Searches',
     'in_territory' => 'in :territory',
     'results' => 'results',
+    'filtered_out' => 'filtered out',
     'results_found' => 'results found',
     'imported' => 'imported',
     'dismissed' => 'dismissed',

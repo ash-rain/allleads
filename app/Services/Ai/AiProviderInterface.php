@@ -9,7 +9,7 @@ interface AiProviderInterface
      *
      * @param  string  $systemPrompt  The system / instruction part.
      * @param  string  $userPrompt  The user / content part.
-     * @param  array<string, mixed>  $options  Optional overrides (temperature, max_tokens, model).
+     * @param  array<string, mixed>  $options  Optional overrides (temperature, max_tokens, model, model_fallbacks, reasoning).
      * @return string The generated text.
      *
      * @throws AiProviderException On API errors or parse failures.

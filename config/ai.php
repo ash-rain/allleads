@@ -107,30 +107,29 @@ return [
     */
     'meta' => [
         'openrouter' => [
-            'default_model' => 'nvidia/nemotron-3-super-120b-a12b:free',
+            'default_model' => 'nvidia/nemotron-3.5-super-vl:free',
             'models' => [
-                'nvidia/nemotron-3-super-120b-a12b:free',
-                'minimax/minimax-m2.5:free',
-                'qwen/qwen3-next-80b-a3b-instruct:free',
-                'nvidia/nemotron-3-nano-30b-a3b:free',
+                'z-ai/glm-5.3:free',
+                'nvidia/nemotron-3.5-lightning:free',
+                'nvidia/nemotron-3-ultra-550b-a55b:free',
+                'google/gemma-4-31b-it:free',
+                'google/gemma-4-26b-a4b-it:free',
             ],
         ],
         'groq' => [
-            'default_model' => 'llama-3.3-70b-versatile',
+            'default_model' => 'openai/gpt-oss-120b',
             'models' => [
-                'llama-3.3-70b-versatile',
-                'llama-3.1-8b-instant',
-                'meta-llama/llama-4-scout-17b-16e-instruct',
-                'qwen/qwen3-32b',
-                'moonshotai/kimi-k2-instruct',
+                'openai/gpt-oss-120b',
+                'openai/gpt-oss-20b',
             ],
         ],
         'gemini' => [
-            'default_model' => 'gemini-2.0-flash-lite',
+            'default_model' => 'gemini-helium',
             'models' => [
-                'gemini-2.0-flash-lite',
-                'gemini-1.5-flash-8b',
-                'gemini-1.5-flash',
+                'gemini-helium',
+                'gemini-4-neon',
+                'gemini-3.8-flash',
+                'gemini-3.5-flash-lite',
             ],
         ],
     ],

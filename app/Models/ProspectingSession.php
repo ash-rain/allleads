@@ -92,9 +92,13 @@ class ProspectingSession extends Model
     public function refreshCounts(): void
     {
         $this->update([
-            'result_count' => $this->results()->count(),
+            'result_count' => $this->results()
+                ->where('status', '!=', ProspectingResult::STATUS_DISMISSED)
+                ->count(),
             'imported_count' => $this->results()->where('status', 'imported')->count(),
-            'dismissed_count' => $this->results()->where('status', 'dismissed')->count(),
+            'dismissed_count' => $this->results()
+                ->where('status', ProspectingResult::STATUS_DISMISSED)
+                ->count(),
         ]);
     }
 }

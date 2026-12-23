@@ -59,6 +59,8 @@ return [
     'register_step_ai' => 'AI Settings',
     'register_step_ai_description' => 'Choose the AI provider used to analyse and write for this business.',
     'register_step_business' => 'Business Profile',
+    'register_step_territory' => 'First Territory',
+    'register_step_territory_description' => 'Choose the area where this business will discover prospects.',
     'register_from_url_section' => 'Quick Start from URL',
     'register_from_url_description' => 'Paste a website URL and we\'ll use AI to fill in the business profile for you.',
     'register_url_required' => 'Please enter a website URL first.',

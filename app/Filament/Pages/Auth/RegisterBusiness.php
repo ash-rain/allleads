@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages\Auth;
 
+use App\Filament\Pages\Prospecting;
+use App\Filament\Resources\TerritoryResource;
 use App\Models\AiSetting;
 use App\Models\Business;
 use App\Services\Ai\AiProviderFactory;
@@ -20,10 +22,11 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use Filament\Support\Exceptions\Halt;
 
 class RegisterBusiness extends RegisterTenant
 {
-    public function getMaxWidth(): Width | string | null
+    public function getMaxWidth(): Width|string|null
     {
         return Width::FiveExtraLarge;
     }
@@ -40,7 +43,8 @@ class RegisterBusiness extends RegisterTenant
                 Wizard::make([
                     Step::make(__('business.register_step_ai'))
                         ->description(__('business.register_step_ai_description'))
-                        ->schema($this->aiSettingsFields()),
+                        ->schema($this->aiSettingsFields())
+                        ->afterValidation(fn () => $this->testSelectedAiModel()),
 
                     Step::make(__('business.register_step_business'))
                         ->schema([
@@ -163,6 +167,10 @@ class RegisterBusiness extends RegisterTenant
                                 ->collapsible()
                                 ->collapsed(),
                         ]),
+
+                    Step::make(__('business.register_step_territory'))
+                        ->description(__('business.register_step_territory_description'))
+                        ->schema($this->territoryFields()),
                 ])
                     ->submitAction($this->getRegisterFormAction())
                     ->columnSpanFull(),
@@ -197,6 +205,9 @@ class RegisterBusiness extends RegisterTenant
 
                     return array_combine($models, $models);
                 })
+                ->default(config(
+                    'ai.meta.'.config('ai.default', 'openrouter').'.default_model'
+                ))
                 ->searchable()
                 ->required(),
 
@@ -239,6 +250,44 @@ class RegisterBusiness extends RegisterTenant
         ];
     }
 
+    /**
+     * @return array<int, Component>
+     */
+    private function territoryFields(): array
+    {
+        return [
+            TerritoryResource::locationSearchField('territory.'),
+
+            TextInput::make('territory.name')
+                ->label(__('prospecting.territory_name'))
+                ->placeholder('e.g. Central Manchester')
+                ->required()
+                ->maxLength(255),
+
+            TextInput::make('territory.radius_km')
+                ->label(__('prospecting.radius_km'))
+                ->numeric()
+                ->minValue(1)
+                ->maxValue(50)
+                ->step(0.5)
+                ->default(10)
+                ->suffix('km')
+                ->required(),
+
+            TextInput::make('territory.latitude')
+                ->label(__('prospecting.latitude'))
+                ->numeric()
+                ->step(0.0000001)
+                ->required(),
+
+            TextInput::make('territory.longitude')
+                ->label(__('prospecting.longitude'))
+                ->numeric()
+                ->step(0.0000001)
+                ->required(),
+        ];
+    }
+
     /** @return array<int, Action> */
     protected function getFormActions(): array
     {
@@ -248,15 +297,28 @@ class RegisterBusiness extends RegisterTenant
     protected function handleRegistration(array $data): Business
     {
         $aiData = array_filter($data['ai'] ?? [], fn ($value) => filled($value));
+        $territoryData = $data['territory'] ?? [];
         unset($data['ai']);
+        unset($data['territory']);
 
         $business = Business::create($data);
 
         $business->users()->attach(auth()->user(), ['role' => 'owner']);
 
         $business->aiSettingOrCreate()->update($aiData);
+        $business->territories()->create([
+            ...$territoryData,
+            'created_by' => auth()->id(),
+        ]);
 
         return $business;
+    }
+
+    protected function getRedirectUrl(): ?string
+    {
+        return $this->tenant
+            ? Prospecting::getUrl(tenant: $this->tenant)
+            : null;
     }
 
     private function generateFromUrl(string $url, callable $set): void
@@ -287,6 +349,44 @@ class RegisterBusiness extends RegisterTenant
         }
     }
 
+    private function testSelectedAiModel(): void
+    {
+        $settings = $this->data['ai'];
+        $provider = (string) $settings['provider'];
+        $apiKey = filled($settings["{$provider}_api_key"] ?? null)
+            ? (string) $settings["{$provider}_api_key"]
+            : null;
+
+        try {
+            AiProviderFactory::makeFromName($provider, $apiKey)
+                ->complete(
+                    'Respond only with the requested word.',
+                    'Reply with OK.',
+                    [
+                        'model' => (string) $settings['model'],
+                        'temperature' => 0,
+                        'max_tokens' => 256,
+                        'timeout' => 15,
+                        'connect_timeout' => 5,
+                        'model_fallbacks' => false,
+                    ],
+                );
+
+            Notification::make()
+                ->title(__('ai.test_model_success'))
+                ->success()
+                ->send();
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title(__('ai.test_model_failed'))
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+
+            throw new Halt;
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $scrapedData
      * @return array<string, mixed>
@@ -304,7 +404,10 @@ class RegisterBusiness extends RegisterTenant
         $raw = $provider->complete($system, $userPrompt, [
             'model' => $aiSetting->model,
             'temperature' => 0.3,
-            'max_tokens' => 2000,
+            'max_tokens' => 6000,
+            'reasoning' => [
+                'effort' => 'low',
+            ],
             'timeout' => (int) $aiSetting->timeout,
         ]);
 

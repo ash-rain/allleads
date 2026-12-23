@@ -21,6 +21,8 @@ return [
     'test_provider_no_key' => 'No API key set for this provider.',
     'test_provider_success' => 'Connected successfully.',
     'test_provider_failed' => 'Connection failed.',
+    'test_model_success' => 'The selected AI model is ready.',
+    'test_model_failed' => 'The selected AI model could not be used.',
 
     // Provider
     'active_provider' => 'Active Provider',

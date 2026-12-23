@@ -54,6 +54,8 @@ class TerritoryResource extends Resource
             Schemas\Components\Section::make(__('prospecting.territory_details'))
                 ->columns(2)
                 ->schema([
+                    static::locationSearchField(),
+
                     Forms\Components\TextInput::make('name')
                         ->label(__('prospecting.territory_name'))
                         ->placeholder('e.g. Central Manchester')
@@ -70,8 +72,6 @@ class TerritoryResource extends Resource
                         ->suffix('km')
                         ->required(),
 
-                    static::locationSearchField(),
-
                     Forms\Components\TextInput::make('latitude')
                         ->label(__('prospecting.latitude'))
                         ->numeric()
@@ -87,9 +87,9 @@ class TerritoryResource extends Resource
         ]);
     }
 
-    public static function locationSearchField(): Forms\Components\Select
+    public static function locationSearchField(string $statePathPrefix = ''): Forms\Components\Select
     {
-        return Forms\Components\Select::make('location_search')
+        return Forms\Components\Select::make($statePathPrefix.'location_search')
             ->label(__('prospecting.location_search'))
             ->placeholder(__('prospecting.location_search_placeholder'))
             ->helperText(__('prospecting.location_search_helper'))
@@ -119,7 +119,7 @@ class TerritoryResource extends Resource
                     ])
                     ->all();
             })
-            ->afterStateUpdated(function (?string $state, Set $set, Get $get): void {
+            ->afterStateUpdated(function (?string $state, Set $set, Get $get) use ($statePathPrefix): void {
                 if (! $state) {
                     return;
                 }
@@ -130,11 +130,11 @@ class TerritoryResource extends Resource
                     return;
                 }
 
-                $set('latitude', $data['lat']);
-                $set('longitude', $data['lon']);
+                $set($statePathPrefix.'latitude', $data['lat']);
+                $set($statePathPrefix.'longitude', $data['lon']);
 
-                if (! filled($get('name'))) {
-                    $set('name', Str::limit($data['name'], 100));
+                if (! filled($get($statePathPrefix.'name'))) {
+                    $set($statePathPrefix.'name', Str::limit($data['name'], 100));
                 }
             })
             ->live()

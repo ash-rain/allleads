@@ -344,6 +344,7 @@ class Prospecting extends Page implements HasForms
             ->where('business_id', filament()->getTenant()->getKey())
             ->findOrFail($sessionId);
 
+        $session->refreshCounts();
         $this->activeSessionId = $session->id;
         $this->selectedResultIds = $session->results()
             ->where('status', ProspectingResult::STATUS_SELECTED)
@@ -553,6 +554,12 @@ class Prospecting extends Page implements HasForms
     public function getRecentSessions(): Collection
     {
         return ProspectingSession::with('territory')
+            ->withCount([
+                'results as visible_results_count' => fn ($query) => $query
+                    ->where('status', '!=', ProspectingResult::STATUS_DISMISSED),
+                'results as filtered_results_count' => fn ($query) => $query
+                    ->where('status', ProspectingResult::STATUS_DISMISSED),
+            ])
             ->where('business_id', filament()->getTenant()->getKey())
             ->orderByDesc('created_at')
             ->limit(10)

@@ -11,6 +11,27 @@ it('can be created with required fields', function (): void {
     expect($business->name)->toBe('Acme Corp');
 });
 
+it('uses the business tag color for its Filament avatar', function (): void {
+    $business = Business::factory()->create([
+        'name' => 'Acme Corp',
+        'tag_color' => '#22c55e',
+    ]);
+
+    parse_str((string) parse_url($business->getFilamentAvatarUrl(), PHP_URL_QUERY), $query);
+
+    expect($query)
+        ->name->toBe('A C')
+        ->background->toBe('22c55e');
+});
+
+it('falls back to the default color for an invalid tag color', function (): void {
+    $business = Business::factory()->create(['tag_color' => 'invalid']);
+
+    parse_str((string) parse_url($business->getFilamentAvatarUrl(), PHP_URL_QUERY), $query);
+
+    expect($query['background'])->toBe('3b82f6');
+});
+
 it('has a many-to-many relationship with users', function (): void {
     $business = Business::factory()->create();
     $user = User::factory()->create();

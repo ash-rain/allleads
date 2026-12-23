@@ -41,7 +41,10 @@
                                     {{ $session->status }}
                                 </x-filament::badge>
                                 <span class="text-sm text-gray-500">
-                                    {{ $session->result_count }} {{ __('prospecting.results') }}
+                                    {{ $session->visible_results_count }} {{ __('prospecting.results') }}
+                                    @if($session->filtered_results_count)
+                                        · {{ $session->filtered_results_count }} {{ __('prospecting.filtered_out') }}
+                                    @endif
                                     · {{ $session->imported_count }} {{ __('prospecting.imported') }}
                                 </span>
                                 <span class="text-xs text-gray-400">{{ $session->created_at->diffForHumans() }}</span>
@@ -75,6 +78,9 @@
                             </h3>
                             <p class="text-sm text-gray-500 dark:text-gray-400">
                                 {{ $session->result_count }} {{ __('prospecting.results_found') }}
+                                @if($session->dismissed_count)
+                                    · {{ $session->dismissed_count }} {{ __('prospecting.filtered_out') }}
+                                @endif
                                 @if($session->sources_used)
                                     · {{ __('prospecting.sources') }}: {{ implode(', ', $session->sources_used) }}
                                 @endif
