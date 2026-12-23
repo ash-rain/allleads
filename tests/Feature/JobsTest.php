@@ -190,7 +190,10 @@ it('SendEmailJob marks draft as sent', function (): void {
         ->once()
         ->andReturn('<msg-123@brevo>');
 
-    $lead = Lead::factory()->create(['email' => 'b@example.com']);
+    $lead = Lead::factory()->create([
+        'email' => 'b@example.com',
+        'status' => Lead::STATUS_NEW,
+    ]);
     $thread = EmailThread::factory()->create(['lead_id' => $lead->id]);
     $draft = EmailDraft::factory()->create([
         'lead_id' => $lead->id,
@@ -205,6 +208,7 @@ it('SendEmailJob marks draft as sent', function (): void {
     SendEmailJob::dispatchSync($draft, $admin->id, 'b@example.com');
 
     expect($draft->fresh()->status)->toBe('sent')
+        ->and($lead->fresh()->status)->toBe(Lead::STATUS_CONTACTED)
         ->and(EmailMessage::where([
             'thread_id' => $thread->id,
             'role' => 'outbound',
@@ -217,12 +221,47 @@ it('SendEmailJob marks draft as sent', function (): void {
 
     expect($activity->created_by)->toBe($admin->id);
 
+    $statusActivity = LeadActivity::where('lead_id', $lead->id)
+        ->where('event', 'status_changed')
+        ->sole();
+
+    expect($statusActivity->payload)->toBe([
+        'from' => Lead::STATUS_NEW,
+        'to' => Lead::STATUS_CONTACTED,
+    ])->and($statusActivity->created_by)->toBe($admin->id);
+
     Livewire::test(ConversationView::class, ['leadId' => $lead->id])
         ->assertSee('Test')
         ->assertSee('Body')
         ->assertSeeHtml("wire:key=\"draft-preview-{$draft->id}\"")
         ->assertSee(__('emails.draft_status_sent'));
 });
+
+it('does not change an advanced lead status after sending', function (string $status): void {
+    mock(BrevoMailService::class)
+        ->shouldReceive('send')
+        ->once()
+        ->andReturn('<msg-advanced@brevo>');
+
+    $lead = Lead::factory()->create(['status' => $status]);
+    $thread = EmailThread::factory()->create(['lead_id' => $lead->id]);
+    $draft = EmailDraft::factory()->create([
+        'lead_id' => $lead->id,
+        'thread_id' => $thread->id,
+    ]);
+
+    SendEmailJob::dispatchSync($draft, actingAsAdmin()->id, 'lead@example.com');
+
+    expect($lead->fresh()->status)->toBe($status)
+        ->and(LeadActivity::where('lead_id', $lead->id)
+            ->where('event', 'status_changed')
+            ->exists())->toBeFalse();
+})->with([
+    Lead::STATUS_CONTACTED,
+    Lead::STATUS_REPLIED,
+    Lead::STATUS_CLOSED,
+    Lead::STATUS_DISQUALIFIED,
+]);
 
 it('uses the business Brevo key when sending', function (): void {
     $admin = actingAsAdmin();
@@ -287,7 +326,8 @@ it('fails sending when Brevo is disabled for the business', function (): void {
     SendEmailJob::dispatchSync($draft, $admin->id, 'recipient@example.com');
 
     expect($draft->fresh()->status)->toBe('failed')
-        ->and($draft->fresh()->error)->toContain('disabled');
+        ->and($draft->fresh()->error)->toContain('disabled')
+        ->and($lead->fresh()->status)->toBe(Lead::STATUS_NEW);
 });
 
 // ─── ConversationView: deleteDraft ───────────────────────────────────────────

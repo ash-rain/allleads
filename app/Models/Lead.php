@@ -167,7 +167,7 @@ class Lead extends Model
 
         $from = $this->status;
         $this->status = $to;
-        $this->save();
+        $this->saveQuietly();
 
         LeadActivity::record($this, 'status_changed', ['from' => $from, 'to' => $to], $userId);
     }

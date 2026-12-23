@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\EmailDraft;
 use App\Models\EmailMessage;
+use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
 use App\Notifications\DraftFailedNotification;
@@ -86,7 +87,7 @@ class SendEmailJob implements ShouldQueue
         $senderEmail = $integration?->brevoSenderEmail()
             ?? (string) config('mail.from.address');
 
-        DB::transaction(function () use ($thread, $messageId, $senderEmail): void {
+        DB::transaction(function () use ($lead, $thread, $messageId, $senderEmail): void {
             EmailMessage::updateOrCreate(
                 [
                     'thread_id' => $thread->id,
@@ -103,6 +104,10 @@ class SendEmailJob implements ShouldQueue
             );
 
             $this->draft->update(['status' => 'sent']);
+
+            if ($lead->status === Lead::STATUS_NEW) {
+                $lead->transitionStatus(Lead::STATUS_CONTACTED, $this->userId);
+            }
         });
 
         LeadActivity::record($lead, 'email_sent', [
