@@ -129,16 +129,16 @@ class Prospecting extends Page implements HasForms
                 ->searchable()
                 ->required()
                 ->createOptionForm([
-                    Forms\Components\TextInput::make('name')
-                        ->label(__('prospecting.territory_name'))
-                        ->required(),
+                    TerritoryResource::locationSearchField(),
                     Forms\Components\TextInput::make('radius_km')
                         ->label(__('prospecting.radius_km'))
                         ->numeric()
                         ->default(10)
                         ->suffix('km')
                         ->required(),
-                    TerritoryResource::locationSearchField(),
+                    Forms\Components\TextInput::make('name')
+                        ->label(__('prospecting.territory_name'))
+                        ->required(),
                     Forms\Components\TextInput::make('latitude')
                         ->label(__('prospecting.latitude'))
                         ->numeric()
@@ -166,7 +166,6 @@ class Prospecting extends Page implements HasForms
                 ->getSearchResultsUsing(BusinessCategoryOptions::search(...))
                 ->multiple()
                 ->searchable()
-                ->preload()
                 ->required(),
 
             Forms\Components\Select::make('selectedPlaybookId')

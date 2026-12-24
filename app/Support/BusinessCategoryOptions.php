@@ -9,7 +9,7 @@ class BusinessCategoryOptions
      */
     public static function all(): array
     {
-        return static::labels(__('prospecting.business_categories'));
+        return OpenStreetMapCategories::options();
     }
 
     /**
@@ -18,14 +18,11 @@ class BusinessCategoryOptions
     public static function search(string $search): array
     {
         $search = trim($search);
-        $categories = collect(__('prospecting.business_categories'))
-            ->filter(fn (string $category): bool => str_contains(
-                mb_strtolower($category),
-                mb_strtolower($search),
-            ))
-            ->mapWithKeys(fn (string $category): array => [$category => $category]);
+        $categories = collect(OpenStreetMapCategories::search($search));
 
-        if ($search !== '' && ! $categories->has($search)) {
+        if ($search !== '' && ! $categories->contains(
+            fn (string $category): bool => mb_strtolower($category) === mb_strtolower($search),
+        )) {
             $categories->put($search, $search);
         }
 

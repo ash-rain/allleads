@@ -91,7 +91,9 @@ it('offers common business categories while accepting a custom category', functi
             fn (Select $field): bool => $field->isMultiple()
                 && $field->isSearchable()
                 && $field->getOptions()['Dentist'] === 'Dentist'
-                && $field->getOptions()['Plumber'] === 'Plumber',
+                && $field->getOptions()['Plumber'] === 'Plumber'
+                && $field->getOptions()['Nail Salon'] === 'Nail Salon'
+                && $field->getOptions()['Physical Therapist'] === 'Physical Therapist',
         )
         ->set('territory_id', $territory->id)
         ->set('search_queries', ['Solar panel installer', 'Roofing contractor'])

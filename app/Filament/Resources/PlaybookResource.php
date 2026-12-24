@@ -139,7 +139,6 @@ class PlaybookResource extends Resource
                     ->getSearchResultsUsing(BusinessCategoryOptions::search(...))
                     ->multiple()
                     ->searchable()
-                    ->preload()
                     ->default($filters['categories'] ?? []),
 
                 Forms\Components\Select::make('filters.tags')

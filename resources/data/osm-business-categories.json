@@ -1,0 +1,8298 @@
+[
+    {
+        "label": "Abortion Clinic",
+        "tags": {
+            "amenity": "clinic",
+            "healthcare": "clinic",
+            "healthcare:speciality": "abortion"
+        },
+        "aliases": [],
+        "terms": [
+            "women's healthcare"
+        ]
+    },
+    {
+        "label": "Accountant Office",
+        "tags": {
+            "office": "accountant"
+        },
+        "aliases": [],
+        "terms": [
+            "accountancy",
+            "accounting firm",
+            "bookkeeper"
+        ]
+    },
+    {
+        "label": "Acupuncture Practitioner",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "acupuncture"
+        },
+        "aliases": [
+            "Acupuncturist"
+        ],
+        "terms": []
+    },
+    {
+        "label": "Adoption Agency",
+        "tags": {
+            "office": "adoption_agency"
+        },
+        "aliases": [],
+        "terms": [
+            "children"
+        ]
+    },
+    {
+        "label": "Adult Gaming Center",
+        "tags": {
+            "leisure": "adult_gaming_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "gambling",
+            "slot machine"
+        ]
+    },
+    {
+        "label": "Adventure Park",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "climbing_adventure"
+        },
+        "aliases": [],
+        "terms": [
+            "obstacle course",
+            "rope climbing",
+            "ropes course",
+            "zip line"
+        ]
+    },
+    {
+        "label": "Advertising Agency",
+        "tags": {
+            "office": "advertising_agency"
+        },
+        "aliases": [],
+        "terms": [
+            "ad",
+            "ad agency",
+            "advert agency",
+            "advertising",
+            "marketing"
+        ]
+    },
+    {
+        "label": "Agricultural Engines Mechanic",
+        "tags": {
+            "craft": "agricultural_engines"
+        },
+        "aliases": [],
+        "terms": [
+            "combines",
+            "farm equipment",
+            "harvesters",
+            "tractors"
+        ]
+    },
+    {
+        "label": "Allergologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "allergology"
+        },
+        "aliases": [],
+        "terms": [
+            "allergy",
+            "asthma"
+        ]
+    },
+    {
+        "label": "Alternative Medicine",
+        "tags": {
+            "healthcare": "alternative"
+        },
+        "aliases": [],
+        "terms": [
+            "anthroposophical",
+            "applied kinesiology",
+            "aromatherapy",
+            "herbalism",
+            "hydrotherapy",
+            "hypnosis",
+            "reflexology",
+            "traditional",
+            "unani"
+        ]
+    },
+    {
+        "label": "Ambulatory Care",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "ambulatory_care"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "American Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "american"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "coffee",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Amusement Arcade",
+        "tags": {
+            "leisure": "amusement_arcade"
+        },
+        "aliases": [],
+        "terms": [
+            "driving simulators",
+            "pay-to-play games",
+            "pinball machines",
+            "video games"
+        ]
+    },
+    {
+        "label": "Animal Boarding Facility",
+        "tags": {
+            "amenity": "animal_boarding"
+        },
+        "aliases": [],
+        "terms": [
+            "boarding",
+            "cat",
+            "cattery",
+            "dog",
+            "horse",
+            "kennel",
+            "kitten",
+            "pet",
+            "pet boarding",
+            "pet care",
+            "pet hotel",
+            "puppy",
+            "reptile"
+        ]
+    },
+    {
+        "label": "Animal Breeding Facility",
+        "tags": {
+            "amenity": "animal_breeding"
+        },
+        "aliases": [],
+        "terms": [
+            "breeding",
+            "bull",
+            "cat",
+            "cow",
+            "dog",
+            "horse",
+            "husbandry",
+            "kitten",
+            "livestock",
+            "pet breeding",
+            "puppy",
+            "reptile"
+        ]
+    },
+    {
+        "label": "Animal Shelter",
+        "tags": {
+            "amenity": "animal_shelter"
+        },
+        "aliases": [],
+        "terms": [
+            "adoption",
+            "aspca",
+            "cat",
+            "dog",
+            "horse",
+            "kitten",
+            "pet care",
+            "pet rescue",
+            "pound",
+            "puppy",
+            "raptor",
+            "reptile",
+            "rescue",
+            "spca"
+        ]
+    },
+    {
+        "label": "Anime / Manga Shop",
+        "tags": {
+            "shop": "anime"
+        },
+        "aliases": [],
+        "terms": [
+            "cosplay",
+            "dakimakura",
+            "figurine",
+            "hobby",
+            "japan",
+            "manga"
+        ]
+    },
+    {
+        "label": "Antique Shop",
+        "tags": {
+            "shop": "antiques"
+        },
+        "aliases": [
+            "Antique Store",
+            "Antiques Shop",
+            "Antiques Store"
+        ],
+        "terms": [
+            "old",
+            "vintage"
+        ]
+    },
+    {
+        "label": "Appliance Store",
+        "tags": {
+            "shop": "appliance"
+        },
+        "aliases": [],
+        "terms": [
+            "air conditioner",
+            "appliance",
+            "dishwasher",
+            "dryer",
+            "freezer",
+            "fridge",
+            "grill",
+            "kitchen",
+            "oven",
+            "refrigerator",
+            "stove",
+            "washer",
+            "washing machine",
+            "white goods"
+        ]
+    },
+    {
+        "label": "Aquarium",
+        "tags": {
+            "tourism": "aquarium"
+        },
+        "aliases": [],
+        "terms": [
+            "aquatic",
+            "fish",
+            "marine life",
+            "sea",
+            "sea life",
+            "water"
+        ]
+    },
+    {
+        "label": "Architect Office",
+        "tags": {
+            "office": "architect"
+        },
+        "aliases": [],
+        "terms": [
+            "architecture",
+            "landscape design"
+        ]
+    },
+    {
+        "label": "Art Gallery",
+        "tags": {
+            "tourism": "gallery"
+        },
+        "aliases": [],
+        "terms": [
+            "art",
+            "exhibition",
+            "painting",
+            "photograph",
+            "sculpture"
+        ]
+    },
+    {
+        "label": "Arts & Crafts Store",
+        "tags": {
+            "shop": "craft"
+        },
+        "aliases": [],
+        "terms": [
+            "art",
+            "canvas",
+            "crafting",
+            "crafts",
+            "draw",
+            "frame",
+            "handicraft",
+            "hobby",
+            "paint",
+            "paper",
+            "pencil",
+            "wood"
+        ]
+    },
+    {
+        "label": "Arts Center",
+        "tags": {
+            "amenity": "arts_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "arts centre",
+            "community arts",
+            "cultural center",
+            "performance venue",
+            "theater space",
+            "theatre space"
+        ]
+    },
+    {
+        "label": "Art Store",
+        "tags": {
+            "shop": "art"
+        },
+        "aliases": [],
+        "terms": [
+            "art",
+            "exhibition",
+            "gallery"
+        ]
+    },
+    {
+        "label": "Asian Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "asian"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Audiologist",
+        "tags": {
+            "healthcare": "audiologist"
+        },
+        "aliases": [],
+        "terms": [
+            "ear",
+            "hearing",
+            "sound"
+        ]
+    },
+    {
+        "label": "Ayurveda Practitioner",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "ayurveda"
+        },
+        "aliases": [],
+        "terms": [
+            "traditional indian medicine"
+        ]
+    },
+    {
+        "label": "Baby Goods Store",
+        "tags": {
+            "shop": "baby_goods"
+        },
+        "aliases": [],
+        "terms": [
+            "infant",
+            "newborn",
+            "toddler"
+        ]
+    },
+    {
+        "label": "Bag / Luggage Store",
+        "tags": {
+            "shop": "bag"
+        },
+        "aliases": [],
+        "terms": [
+            "handbag",
+            "purse"
+        ]
+    },
+    {
+        "label": "Bagel Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "bagel"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "lox"
+        ]
+    },
+    {
+        "label": "Bail Bond Agent",
+        "tags": {
+            "office": "bail_bond_agent"
+        },
+        "aliases": [],
+        "terms": [
+            "bail bond dealer",
+            "bail bond man",
+            "bail bondsman",
+            "bail bondsperson"
+        ]
+    },
+    {
+        "label": "Bakery",
+        "tags": {
+            "shop": "bakery"
+        },
+        "aliases": [],
+        "terms": [
+            "bakeshop",
+            "bread",
+            "cakes",
+            "rolls"
+        ]
+    },
+    {
+        "label": "Bank",
+        "tags": {
+            "amenity": "bank"
+        },
+        "aliases": [
+            "Credit Union"
+        ],
+        "terms": [
+            "check",
+            "deposit",
+            "financial",
+            "fund",
+            "investment",
+            "repository",
+            "reserve",
+            "safe",
+            "savings",
+            "stock",
+            "treasury",
+            "trust",
+            "vault"
+        ]
+    },
+    {
+        "label": "Bar",
+        "tags": {
+            "amenity": "bar"
+        },
+        "aliases": [],
+        "terms": [
+            "beer",
+            "bier",
+            "booze",
+            "cocktails",
+            "dive",
+            "drink",
+            "pub",
+            "tavern"
+        ]
+    },
+    {
+        "label": "Barangay Hall",
+        "tags": {
+            "amenity": "townhall",
+            "townhall:type": "barangay"
+        },
+        "aliases": [],
+        "terms": [
+            "barrio hall"
+        ]
+    },
+    {
+        "label": "Barbecue Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "barbecue"
+        },
+        "aliases": [
+            "Barbeque Restaurant"
+        ],
+        "terms": [
+            "bar",
+            "bbq",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Barbecue Shop",
+        "tags": {
+            "shop": "bbq"
+        },
+        "aliases": [],
+        "terms": [
+            "barbecue",
+            "barbeque",
+            "bbq",
+            "grill"
+        ]
+    },
+    {
+        "label": "Barber",
+        "tags": {
+            "shop": "hairdresser",
+            "hairdresser": "barber"
+        },
+        "aliases": [
+            "Barber's",
+            "Barber Shop",
+            "Barbershop"
+        ],
+        "terms": [
+            "beard",
+            "groom",
+            "grooming",
+            "hair cut",
+            "hairdresser",
+            "moustache",
+            "razor",
+            "shave",
+            "shaving"
+        ]
+    },
+    {
+        "label": "Basket Maker",
+        "tags": {
+            "craft": "basket_maker"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Bathroom Furnishing Store",
+        "tags": {
+            "shop": "bathroom_furnishing"
+        },
+        "aliases": [],
+        "terms": [
+            "bathroom fixtures"
+        ]
+    },
+    {
+        "label": "Beach Resort",
+        "tags": {
+            "leisure": "beach_resort"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Beauty Shop",
+        "tags": {
+            "shop": "beauty"
+        },
+        "aliases": [],
+        "terms": [
+            "salon",
+            "spa",
+            "tanning"
+        ]
+    },
+    {
+        "label": "Bedding / Mattress Store",
+        "tags": {
+            "shop": "bed"
+        },
+        "aliases": [],
+        "terms": [
+            "bed",
+            "duvet",
+            "mattress",
+            "pillow"
+        ]
+    },
+    {
+        "label": "Beekeeper",
+        "tags": {
+            "craft": "beekeeper"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Beverage Store",
+        "tags": {
+            "shop": "beverages"
+        },
+        "aliases": [],
+        "terms": [
+            "drinks"
+        ]
+    },
+    {
+        "label": "Bicycle Rental",
+        "tags": {
+            "amenity": "bicycle_rental"
+        },
+        "aliases": [],
+        "terms": [
+            "bicycle",
+            "bicycle share",
+            "bike",
+            "bike share",
+            "bikeshare",
+            "cycle dock",
+            "cycle hub",
+            "cycleshare",
+            "cycling",
+            "rent a bike"
+        ]
+    },
+    {
+        "label": "Bicycle Shop",
+        "tags": {
+            "shop": "bicycle"
+        },
+        "aliases": [
+            "Bike Shop"
+        ],
+        "terms": [
+            "bicycle store",
+            "bike",
+            "bike parts",
+            "bike store",
+            "hobby",
+            "repair",
+            "tricycle",
+            "unicycle"
+        ]
+    },
+    {
+        "label": "Bicycle Wash",
+        "tags": {
+            "amenity": "bicycle_wash"
+        },
+        "aliases": [],
+        "terms": [
+            "bicycle",
+            "bicycle cleaning",
+            "bike",
+            "bike wash",
+            "cycle rinse station",
+            "cycle wash",
+            "cycling"
+        ]
+    },
+    {
+        "label": "Biergarten",
+        "tags": {
+            "amenity": "biergarten"
+        },
+        "aliases": [],
+        "terms": [
+            "beer",
+            "beer garden",
+            "bier",
+            "booze"
+        ]
+    },
+    {
+        "label": "Birthing Center",
+        "tags": {
+            "healthcare": "birthing_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "baby",
+            "childbirth",
+            "delivery",
+            "labor",
+            "labour",
+            "midwive",
+            "pregnancy",
+            "pregnant"
+        ]
+    },
+    {
+        "label": "Blacksmith",
+        "tags": {
+            "craft": "blacksmith"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Blood Donation Center",
+        "tags": {
+            "healthcare": "blood_donation"
+        },
+        "aliases": [],
+        "terms": [
+            "apheresis",
+            "blood bank",
+            "blood donation",
+            "blood transfusion",
+            "plasmapheresis",
+            "plateletpheresis",
+            "stem cell donation"
+        ]
+    },
+    {
+        "label": "Boat Builder",
+        "tags": {
+            "craft": "boatbuilder"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Boat Rental",
+        "tags": {
+            "amenity": "boat_rental"
+        },
+        "aliases": [],
+        "terms": [
+            "boat hire",
+            "boat livery",
+            "canoe",
+            "dinghy",
+            "houseboat",
+            "jetski",
+            "kayak",
+            "motorboat",
+            "pedalboat",
+            "rowboat",
+            "sailboat",
+            "stand up paddleboard",
+            "stand-up paddleboard",
+            "standup paddleboard",
+            "sup",
+            "yacht"
+        ]
+    },
+    {
+        "label": "Boat Store",
+        "tags": {
+            "shop": "boat"
+        },
+        "aliases": [],
+        "terms": [
+            "fishing boat",
+            "hobby",
+            "jetski",
+            "motorboat",
+            "rowboat",
+            "sailboat",
+            "vessel",
+            "watercraft"
+        ]
+    },
+    {
+        "label": "Bookbinder",
+        "tags": {
+            "craft": "bookbinder"
+        },
+        "aliases": [],
+        "terms": [
+            "book repair"
+        ]
+    },
+    {
+        "label": "Bookmaker",
+        "tags": {
+            "shop": "bookmaker"
+        },
+        "aliases": [
+            "Bookie",
+            "Turf Accountant"
+        ],
+        "terms": [
+            "betting",
+            "gamble",
+            "gambling"
+        ]
+    },
+    {
+        "label": "Bookstore",
+        "tags": {
+            "shop": "books"
+        },
+        "aliases": [
+            "Bookshop",
+            "Bookseller",
+            "Book Store",
+            "Book Shop",
+            "Book Seller"
+        ],
+        "terms": [
+            "hobby"
+        ]
+    },
+    {
+        "label": "Botanical Garden",
+        "tags": {
+            "leisure": "garden",
+            "garden:type": "botanical"
+        },
+        "aliases": [],
+        "terms": [
+            "botanic garden",
+            "plant collection",
+            "rare plants"
+        ]
+    },
+    {
+        "label": "Bottled Gas Shop",
+        "tags": {
+            "shop": "gas"
+        },
+        "aliases": [],
+        "terms": [
+            "cng",
+            "lpg",
+            "natural gas",
+            "propane",
+            "refill",
+            "tank"
+        ]
+    },
+    {
+        "label": "Bowling Alley",
+        "tags": {
+            "leisure": "bowling_alley"
+        },
+        "aliases": [],
+        "terms": [
+            "bowling center"
+        ]
+    },
+    {
+        "label": "Brewing Supply Store",
+        "tags": {
+            "shop": "brewing_supplies"
+        },
+        "aliases": [],
+        "terms": [
+            "brew shop",
+            "hobby",
+            "homebrew supply store"
+        ]
+    },
+    {
+        "label": "Bubble Tea Cafe",
+        "tags": {
+            "amenity": "cafe",
+            "cuisine": "bubble_tea"
+        },
+        "aliases": [],
+        "terms": [
+            "boba",
+            "boba drink",
+            "bubble milk tea",
+            "pearl milk tea",
+            "pearl tea",
+            "taiwanese tea drink",
+            "tapioca"
+        ]
+    },
+    {
+        "label": "Buddhist Temple",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "buddhist"
+        },
+        "aliases": [],
+        "terms": [
+            "dojo",
+            "monastery",
+            "pagoda",
+            "religion",
+            "religious",
+            "stupa",
+            "temple",
+            "vihara",
+            "zendo"
+        ]
+    },
+    {
+        "label": "Burger Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "burger"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "french fries",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Butcher",
+        "tags": {
+            "shop": "butcher"
+        },
+        "aliases": [
+            "Butcher Shop",
+            "Pork Store",
+            "Butchery"
+        ],
+        "terms": [
+            "beef",
+            "chicken",
+            "lamb",
+            "meat",
+            "pork"
+        ]
+    },
+    {
+        "label": "Cafe",
+        "tags": {
+            "amenity": "cafe"
+        },
+        "aliases": [],
+        "terms": [
+            "bistro",
+            "coffee",
+            "espresso",
+            "latte",
+            "tea"
+        ]
+    },
+    {
+        "label": "Cafeteria",
+        "tags": {
+            "amenity": "fast_food",
+            "fast_food": "cafeteria"
+        },
+        "aliases": [],
+        "terms": [
+            "canteen",
+            "dining hall",
+            "lunchroom",
+            "refectory"
+        ]
+    },
+    {
+        "label": "Camera Equipment Store",
+        "tags": {
+            "shop": "camera"
+        },
+        "aliases": [],
+        "terms": [
+            "camera",
+            "film",
+            "lens",
+            "photo"
+        ]
+    },
+    {
+        "label": "Campground",
+        "tags": {
+            "tourism": "camp_site"
+        },
+        "aliases": [],
+        "terms": [
+            "camp ground",
+            "camp pitch",
+            "camp site",
+            "campers",
+            "campsite",
+            "caravans",
+            "mobile homes",
+            "recreational vehicles",
+            "rv",
+            "tenting"
+        ]
+    },
+    {
+        "label": "Candle Shop",
+        "tags": {
+            "shop": "candles"
+        },
+        "aliases": [],
+        "terms": [
+            "wax"
+        ]
+    },
+    {
+        "label": "Candy Maker",
+        "tags": {
+            "craft": "confectionery"
+        },
+        "aliases": [],
+        "terms": [
+            "candy",
+            "sweet"
+        ]
+    },
+    {
+        "label": "Candy Store",
+        "tags": {
+            "shop": "confectionery"
+        },
+        "aliases": [
+            "Candy Shop",
+            "Confectionery Store"
+        ],
+        "terms": [
+            "fudge",
+            "lollipop",
+            "sugar",
+            "sweet"
+        ]
+    },
+    {
+        "label": "Cannabis Shop",
+        "tags": {
+            "shop": "cannabis"
+        },
+        "aliases": [],
+        "terms": [
+            "420",
+            "cannabis dispensary",
+            "marijuana",
+            "pot",
+            "reefer",
+            "weed"
+        ]
+    },
+    {
+        "label": "Car Dealership",
+        "tags": {
+            "shop": "car"
+        },
+        "aliases": [
+            "Car Dealer"
+        ],
+        "terms": [
+            "automobile",
+            "automotive",
+            "vehicle"
+        ]
+    },
+    {
+        "label": "Cardiologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "cardiology"
+        },
+        "aliases": [],
+        "terms": [
+            "cardiac surgeon",
+            "cardiology",
+            "cardiovascular system",
+            "coronary artery",
+            "heart"
+        ]
+    },
+    {
+        "label": "Car Parts Store",
+        "tags": {
+            "shop": "car_parts"
+        },
+        "aliases": [],
+        "terms": [
+            "automobile",
+            "automotive"
+        ]
+    },
+    {
+        "label": "Carpenter",
+        "tags": {
+            "craft": "carpenter"
+        },
+        "aliases": [],
+        "terms": [
+            "woodworker"
+        ]
+    },
+    {
+        "label": "Carpet Layer",
+        "tags": {
+            "craft": "carpet_layer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Carpet Store",
+        "tags": {
+            "shop": "carpet"
+        },
+        "aliases": [],
+        "terms": [
+            "rug"
+        ]
+    },
+    {
+        "label": "Car Pooling Station",
+        "tags": {
+            "amenity": "car_pooling"
+        },
+        "aliases": [],
+        "terms": [
+            "car sharing",
+            "carpooling",
+            "lift sharing",
+            "ride sharing"
+        ]
+    },
+    {
+        "label": "Car Rental",
+        "tags": {
+            "amenity": "car_rental"
+        },
+        "aliases": [],
+        "terms": [
+            "hire",
+            "vehicle"
+        ]
+    },
+    {
+        "label": "Car Repair Shop",
+        "tags": {
+            "shop": "car_repair"
+        },
+        "aliases": [
+            "Automobile Repair Shop",
+            "Car Mechanic",
+            "Auto Mechanic"
+        ],
+        "terms": [
+            "automechanic",
+            "automotive",
+            "garage",
+            "inspection",
+            "mechanic",
+            "oil change",
+            "panel beater",
+            "panelbeater",
+            "service"
+        ]
+    },
+    {
+        "label": "Car Sharing Station",
+        "tags": {
+            "amenity": "car_sharing"
+        },
+        "aliases": [],
+        "terms": [
+            "car pool",
+            "carpooling",
+            "lift sharing",
+            "ride sharing"
+        ]
+    },
+    {
+        "label": "Car Wash",
+        "tags": {
+            "amenity": "car_wash"
+        },
+        "aliases": [],
+        "terms": [
+            "auto wash",
+            "car cleaning",
+            "wash bay"
+        ]
+    },
+    {
+        "label": "Casino",
+        "tags": {
+            "amenity": "casino"
+        },
+        "aliases": [],
+        "terms": [
+            "blackjack",
+            "craps",
+            "gambling",
+            "poker",
+            "roulette",
+            "slot machines"
+        ]
+    },
+    {
+        "label": "Catalog Shop",
+        "tags": {
+            "shop": "catalogue"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Caterer",
+        "tags": {
+            "craft": "caterer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Charity Office",
+        "tags": {
+            "office": "charity"
+        },
+        "aliases": [],
+        "terms": [
+            "charitable organization"
+        ]
+    },
+    {
+        "label": "Charity Store",
+        "tags": {
+            "shop": "charity"
+        },
+        "aliases": [],
+        "terms": [
+            "nonprofit",
+            "op shop",
+            "thrift"
+        ]
+    },
+    {
+        "label": "Cheese Store",
+        "tags": {
+            "shop": "cheese"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Chicken Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "chicken"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "fried chicken",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Chicken Wings Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "wings"
+        },
+        "aliases": [],
+        "terms": [
+            "chicken",
+            "dine",
+            "dining",
+            "dinner",
+            "eat",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Child and Adolescent Psychiatrist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "child_psychiatry"
+        },
+        "aliases": [
+            "Pediatric Psychiatrist"
+        ],
+        "terms": [
+            "adolescent psychiatry",
+            "child psychiatry",
+            "pediatric psychiatry"
+        ]
+    },
+    {
+        "label": "Chimney Sweeper",
+        "tags": {
+            "craft": "chimney_sweeper"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Chinese Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "chinese"
+        },
+        "aliases": [],
+        "terms": [
+            "dim sum"
+        ]
+    },
+    {
+        "label": "Chinese Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "chinese"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dim sum",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Chiropractor",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "chiropractic"
+        },
+        "aliases": [],
+        "terms": [
+            "back",
+            "pain",
+            "spine"
+        ]
+    },
+    {
+        "label": "Chocolate Store",
+        "tags": {
+            "shop": "chocolate"
+        },
+        "aliases": [],
+        "terms": [
+            "cocoa",
+            "confectionery"
+        ]
+    },
+    {
+        "label": "Christian Church",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "christian"
+        },
+        "aliases": [],
+        "terms": [
+            "abbey",
+            "anglican",
+            "baptist",
+            "basilica",
+            "bethel",
+            "cathedral",
+            "chancel",
+            "chantry",
+            "chapel",
+            "christian",
+            "episcopal",
+            "evangelical",
+            "fold",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "latter day saints",
+            "lds",
+            "lutheran",
+            "methodist",
+            "minster",
+            "mission",
+            "mormon",
+            "nondenominational",
+            "oratory",
+            "orthodox",
+            "parish",
+            "pentecostal",
+            "presbyterian",
+            "protestant",
+            "reformed",
+            "religion",
+            "religious",
+            "roman catholic",
+            "sacellum",
+            "sanctuary",
+            "seventh day adventist",
+            "shrine",
+            "tabernacle",
+            "temple"
+        ]
+    },
+    {
+        "label": "Cinema",
+        "tags": {
+            "amenity": "cinema"
+        },
+        "aliases": [],
+        "terms": [
+            "drive-in",
+            "film",
+            "flick",
+            "imax",
+            "movie",
+            "multiplex",
+            "picture",
+            "screen",
+            "show",
+            "theater"
+        ]
+    },
+    {
+        "label": "City Hall",
+        "tags": {
+            "amenity": "townhall",
+            "townhall:type": "city"
+        },
+        "aliases": [],
+        "terms": [
+            "council",
+            "courthouse",
+            "government",
+            "mayor",
+            "municipality"
+        ]
+    },
+    {
+        "label": "Cleaning Service",
+        "tags": {
+            "craft": "cleaning"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Climbing Gym",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "climbing"
+        },
+        "aliases": [],
+        "terms": [
+            "abseiling",
+            "artificial climbing wall",
+            "belaying",
+            "bouldering",
+            "indoor rock wall",
+            "rappeling",
+            "rock climbing facility",
+            "rock gym",
+            "ropes"
+        ]
+    },
+    {
+        "label": "Clinic",
+        "tags": {
+            "amenity": "clinic"
+        },
+        "aliases": [],
+        "terms": [
+            "medical",
+            "urgentcare"
+        ]
+    },
+    {
+        "label": "Clockmaker",
+        "tags": {
+            "craft": "clockmaker"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Clothing Store",
+        "tags": {
+            "shop": "clothes"
+        },
+        "aliases": [],
+        "terms": [
+            "apparel",
+            "blouses",
+            "boutique",
+            "bras",
+            "clothes",
+            "dresses",
+            "fashion",
+            "outfits",
+            "pants",
+            "shirts",
+            "shorts",
+            "skirts",
+            "slacks",
+            "socks",
+            "suits",
+            "underwear"
+        ]
+    },
+    {
+        "label": "Club Home",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "club_home"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Coffeehouse",
+        "tags": {
+            "amenity": "cafe",
+            "cuisine": "coffee_shop"
+        },
+        "aliases": [],
+        "terms": [
+            "americano",
+            "brew",
+            "cafe",
+            "caffe",
+            "caffè",
+            "café",
+            "cappuccino",
+            "cocoa",
+            "coffee shop",
+            "drip",
+            "espresso",
+            "hot drinks",
+            "latte",
+            "macchiato",
+            "tea"
+        ]
+    },
+    {
+        "label": "Coffee Store",
+        "tags": {
+            "shop": "coffee"
+        },
+        "aliases": [],
+        "terms": [
+            "cafe",
+            "espresso",
+            "latte"
+        ]
+    },
+    {
+        "label": "Collectibles Shop",
+        "tags": {
+            "shop": "collector"
+        },
+        "aliases": [],
+        "terms": [
+            "antiques",
+            "coins",
+            "collection",
+            "collectors",
+            "comics",
+            "dolls",
+            "figurines",
+            "hobby",
+            "numismatics",
+            "philately",
+            "stamps",
+            "thrift"
+        ]
+    },
+    {
+        "label": "Colorectal Surgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "proctology"
+        },
+        "aliases": [
+            "Proctologist"
+        ],
+        "terms": [
+            "assman",
+            "colorectal surgery",
+            "proctology"
+        ]
+    },
+    {
+        "label": "Community Center",
+        "tags": {
+            "amenity": "community_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "event",
+            "hall"
+        ]
+    },
+    {
+        "label": "Community Garden",
+        "tags": {
+            "leisure": "garden",
+            "garden:type": "community"
+        },
+        "aliases": [],
+        "terms": [
+            "co-op garden",
+            "collective garden",
+            "communal garden"
+        ]
+    },
+    {
+        "label": "Community Hall",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "community_hall"
+        },
+        "aliases": [],
+        "terms": [
+            "community center"
+        ]
+    },
+    {
+        "label": "Computer Store",
+        "tags": {
+            "shop": "computer"
+        },
+        "aliases": [],
+        "terms": [
+            "desktop",
+            "hardware",
+            "laptop",
+            "operating system",
+            "software"
+        ]
+    },
+    {
+        "label": "Consulate",
+        "tags": {
+            "office": "diplomatic",
+            "diplomatic": "consulate"
+        },
+        "aliases": [],
+        "terms": [
+            "consular post",
+            "passports",
+            "visas"
+        ]
+    },
+    {
+        "label": "Consultancy Office",
+        "tags": {
+            "office": "consulting"
+        },
+        "aliases": [],
+        "terms": [
+            "consulting firm office"
+        ]
+    },
+    {
+        "label": "Convenience Store",
+        "tags": {
+            "shop": "convenience"
+        },
+        "aliases": [
+            "Convenience Shop",
+            "Corner Store",
+            "Corner Shop",
+            "Superette",
+            "Bodega"
+        ],
+        "terms": [
+            "mini-market",
+            "mini-mart"
+        ]
+    },
+    {
+        "label": "Convention Center",
+        "tags": {
+            "amenity": "conference_centre"
+        },
+        "aliases": [
+            "Conference Center"
+        ],
+        "terms": [
+            "auditorium",
+            "exhibition",
+            "exposition",
+            "lecture"
+        ]
+    },
+    {
+        "label": "Copy Store",
+        "tags": {
+            "shop": "copyshop"
+        },
+        "aliases": [
+            "Copy Shop"
+        ],
+        "terms": [
+            "print",
+            "scan"
+        ]
+    },
+    {
+        "label": "Corporate Office",
+        "tags": {
+            "office": "company"
+        },
+        "aliases": [],
+        "terms": [
+            "corporation",
+            "office park"
+        ]
+    },
+    {
+        "label": "Cosmetics Store",
+        "tags": {
+            "shop": "cosmetics"
+        },
+        "aliases": [],
+        "terms": [
+            "make-up",
+            "makeup"
+        ]
+    },
+    {
+        "label": "Counseling Center",
+        "tags": {
+            "healthcare": "counselling"
+        },
+        "aliases": [],
+        "terms": [
+            "sex therapist"
+        ]
+    },
+    {
+        "label": "Courthouse",
+        "tags": {
+            "amenity": "courthouse"
+        },
+        "aliases": [],
+        "terms": [
+            "judicial",
+            "justice",
+            "law court"
+        ]
+    },
+    {
+        "label": "Coworking Space",
+        "tags": {
+            "office": "coworking"
+        },
+        "aliases": [],
+        "terms": [
+            "coworking",
+            "office"
+        ]
+    },
+    {
+        "label": "Craft Brewery",
+        "tags": {
+            "craft": "brewery"
+        },
+        "aliases": [],
+        "terms": [
+            "alcohol",
+            "beer",
+            "beverage",
+            "bier",
+            "booze",
+            "cider"
+        ]
+    },
+    {
+        "label": "Crematorium",
+        "tags": {
+            "amenity": "crematorium"
+        },
+        "aliases": [],
+        "terms": [
+            "cemetery",
+            "funeral"
+        ]
+    },
+    {
+        "label": "Cultural Center",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "cultural_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "cultural centre"
+        ]
+    },
+    {
+        "label": "Currency Exchange",
+        "tags": {
+            "amenity": "bureau_de_change"
+        },
+        "aliases": [
+            "Bureau de Change"
+        ],
+        "terms": [
+            "foreign exchange",
+            "money changer"
+        ]
+    },
+    {
+        "label": "Curtain Store",
+        "tags": {
+            "shop": "curtain"
+        },
+        "aliases": [],
+        "terms": [
+            "drape",
+            "drapery",
+            "window"
+        ]
+    },
+    {
+        "label": "Dairy Store",
+        "tags": {
+            "shop": "dairy"
+        },
+        "aliases": [],
+        "terms": [
+            "cheese",
+            "egg",
+            "milk"
+        ]
+    },
+    {
+        "label": "Dance Hall",
+        "tags": {
+            "leisure": "dance"
+        },
+        "aliases": [],
+        "terms": [
+            "ballet",
+            "ballet studio",
+            "ballroom",
+            "dance studio",
+            "jive",
+            "swing",
+            "tango",
+            "waltz"
+        ]
+    },
+    {
+        "label": "Delicatessen",
+        "tags": {
+            "shop": "deli"
+        },
+        "aliases": [
+            "Specialty Food Store",
+            "Gourmet Food Store",
+            "Fine Food Store",
+            "Gourmet Food Shop"
+        ],
+        "terms": [
+            "charcuterie",
+            "cold cuts",
+            "deli"
+        ]
+    },
+    {
+        "label": "Dentist",
+        "tags": {
+            "amenity": "dentist"
+        },
+        "aliases": [],
+        "terms": [
+            "dental",
+            "teeth",
+            "tooth"
+        ]
+    },
+    {
+        "label": "Department Store",
+        "tags": {
+            "shop": "department_store"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Depot",
+        "tags": {
+            "industrial": "depot"
+        },
+        "aliases": [],
+        "terms": [
+            "bus",
+            "parking",
+            "storage",
+            "truck",
+            "vehicle",
+            "yard"
+        ]
+    },
+    {
+        "label": "Dermatologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "dermatology"
+        },
+        "aliases": [],
+        "terms": [
+            "dermatology",
+            "hair",
+            "nails",
+            "skin"
+        ]
+    },
+    {
+        "label": "Dialysis Center",
+        "tags": {
+            "healthcare": "dialysis"
+        },
+        "aliases": [],
+        "terms": [
+            "dialysis clinic",
+            "kidney dialysis"
+        ]
+    },
+    {
+        "label": "Diplomatic Office",
+        "tags": {
+            "office": "diplomatic"
+        },
+        "aliases": [],
+        "terms": [
+            "consulate",
+            "diplomatic mission",
+            "embassy",
+            "foreign mission",
+            "high commission",
+            "legation",
+            "liaison",
+            "permanent mission"
+        ]
+    },
+    {
+        "label": "Disc Golf Course",
+        "tags": {
+            "leisure": "disc_golf_course"
+        },
+        "aliases": [],
+        "terms": [
+            "disk golf",
+            "flying disc golf",
+            "frisbee golf",
+            "frolf",
+            "ultimate"
+        ]
+    },
+    {
+        "label": "Discount Store",
+        "tags": {
+            "shop": "variety_store"
+        },
+        "aliases": [
+            "Dollar Store",
+            "Variety Store"
+        ],
+        "terms": [
+            "five and dime",
+            "five and ten"
+        ]
+    },
+    {
+        "label": "Distillery",
+        "tags": {
+            "craft": "distillery"
+        },
+        "aliases": [],
+        "terms": [
+            "alcohol",
+            "beverage",
+            "booze",
+            "bourbon",
+            "brandy",
+            "gin",
+            "hooch",
+            "liquor",
+            "mezcal",
+            "moonshine",
+            "rum",
+            "scotch",
+            "spirits",
+            "still",
+            "tequila",
+            "vodka",
+            "whiskey",
+            "whisky"
+        ]
+    },
+    {
+        "label": "Dive Center",
+        "tags": {
+            "amenity": "dive_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "diving",
+            "scuba"
+        ]
+    },
+    {
+        "label": "DIY Store",
+        "tags": {
+            "shop": "doityourself"
+        },
+        "aliases": [],
+        "terms": [
+            "craft",
+            "diy",
+            "do it yourself",
+            "hardware",
+            "hobby",
+            "home improvement",
+            "tools"
+        ]
+    },
+    {
+        "label": "Doctor",
+        "tags": {
+            "amenity": "doctors"
+        },
+        "aliases": [],
+        "terms": [
+            "general practitioner",
+            "medic",
+            "medical doctor",
+            "physician"
+        ]
+    },
+    {
+        "label": "Dog Park",
+        "tags": {
+            "leisure": "dog_park"
+        },
+        "aliases": [],
+        "terms": [
+            "dog exercise area",
+            "dog play area",
+            "dog playground",
+            "off-leash",
+            "offleash",
+            "puppy park"
+        ]
+    },
+    {
+        "label": "Dog Toilet",
+        "tags": {
+            "amenity": "dog_toilet"
+        },
+        "aliases": [],
+        "terms": [
+            "dog excrement",
+            "dog excrete",
+            "dog poo area",
+            "dog relief area",
+            "dog urinate",
+            "dog urine"
+        ]
+    },
+    {
+        "label": "Dojo / Martial Arts Academy",
+        "tags": {
+            "amenity": "dojo"
+        },
+        "aliases": [],
+        "terms": [
+            "dojang",
+            "martial arts"
+        ]
+    },
+    {
+        "label": "Donut Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "donut"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "brunch",
+            "cafe",
+            "canteen",
+            "coffee",
+            "dine",
+            "diner",
+            "dining",
+            "donut",
+            "doughnut",
+            "eat",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Door Shop",
+        "tags": {
+            "shop": "doors"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Dressmaker",
+        "tags": {
+            "craft": "dressmaker"
+        },
+        "aliases": [],
+        "terms": [
+            "seamstress"
+        ]
+    },
+    {
+        "label": "Drinking Water Shop",
+        "tags": {
+            "shop": "water"
+        },
+        "aliases": [],
+        "terms": [
+            "bottled water",
+            "mineral water",
+            "purified water",
+            "water refilling",
+            "water station"
+        ]
+    },
+    {
+        "label": "Driver Training Grounds",
+        "tags": {
+            "amenity": "driver_training"
+        },
+        "aliases": [
+            "Driving Safety Center"
+        ],
+        "terms": [
+            "driving school"
+        ]
+    },
+    {
+        "label": "Drugstore",
+        "tags": {
+            "shop": "chemist"
+        },
+        "aliases": [],
+        "terms": [
+            "apothecary",
+            "beauty",
+            "chemist",
+            "dispensary",
+            "drug store",
+            "gift",
+            "hair",
+            "medicine",
+            "pharmacy",
+            "prescription",
+            "tooth"
+        ]
+    },
+    {
+        "label": "Dry Cleaner",
+        "tags": {
+            "shop": "dry_cleaning"
+        },
+        "aliases": [],
+        "terms": [
+            "dry cleaning"
+        ]
+    },
+    {
+        "label": "E-Cigarette Shop",
+        "tags": {
+            "shop": "e-cigarette"
+        },
+        "aliases": [],
+        "terms": [
+            "ecigarette",
+            "electronic",
+            "vape",
+            "vaping",
+            "vapor"
+        ]
+    },
+    {
+        "label": "Educational Institution",
+        "tags": {
+            "office": "educational_institution"
+        },
+        "aliases": [],
+        "terms": [
+            "school"
+        ]
+    },
+    {
+        "label": "Elderly Group Home",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "group_home",
+            "social_facility:for": "senior"
+        },
+        "aliases": [],
+        "terms": [
+            "assisted living",
+            "care home",
+            "elderly",
+            "living",
+            "old",
+            "retired",
+            "retirement",
+            "retirement home",
+            "senior"
+        ]
+    },
+    {
+        "label": "Electrical Equipment Store",
+        "tags": {
+            "shop": "electrical"
+        },
+        "aliases": [],
+        "terms": [
+            "cable",
+            "electric",
+            "fan",
+            "led",
+            "lighting",
+            "power",
+            "wire"
+        ]
+    },
+    {
+        "label": "Electrician",
+        "tags": {
+            "craft": "electrician"
+        },
+        "aliases": [],
+        "terms": [
+            "power",
+            "wire"
+        ]
+    },
+    {
+        "label": "Electronics Repair Shop",
+        "tags": {
+            "craft": "electronics_repair"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Electronics Store",
+        "tags": {
+            "shop": "electronics"
+        },
+        "aliases": [],
+        "terms": [
+            "appliance",
+            "audio",
+            "blueray",
+            "camera",
+            "computer",
+            "consumer electronics",
+            "dvd",
+            "gadgets",
+            "home theater",
+            "phone",
+            "radio",
+            "smartphone",
+            "speaker",
+            "tv",
+            "video"
+        ]
+    },
+    {
+        "label": "Embassy",
+        "tags": {
+            "office": "diplomatic",
+            "diplomatic": "embassy"
+        },
+        "aliases": [],
+        "terms": [
+            "consulate",
+            "diplomatic mission",
+            "foreign mission",
+            "high commission",
+            "permanent mission"
+        ]
+    },
+    {
+        "label": "Employment Agency",
+        "tags": {
+            "office": "employment_agency"
+        },
+        "aliases": [],
+        "terms": [
+            "job"
+        ]
+    },
+    {
+        "label": "Energy Supplier Office",
+        "tags": {
+            "office": "energy_supplier"
+        },
+        "aliases": [],
+        "terms": [
+            "electricity",
+            "energy company",
+            "energy utility",
+            "gas utility"
+        ]
+    },
+    {
+        "label": "Engineering Office",
+        "tags": {
+            "office": "engineer"
+        },
+        "aliases": [],
+        "terms": [
+            "civil engineer",
+            "electrical engineer",
+            "engineer",
+            "engineering firm",
+            "mechanical engineer",
+            "structural engineer",
+            "technical engineer"
+        ]
+    },
+    {
+        "label": "Erotic Store",
+        "tags": {
+            "shop": "erotic"
+        },
+        "aliases": [],
+        "terms": [
+            "18+",
+            "porn",
+            "sex"
+        ]
+    },
+    {
+        "label": "Escape Room",
+        "tags": {
+            "leisure": "escape_game"
+        },
+        "aliases": [],
+        "terms": [
+            "escape game",
+            "escape the room",
+            "puzzle room",
+            "quest room"
+        ]
+    },
+    {
+        "label": "Esoteric Store",
+        "tags": {
+            "shop": "esoteric"
+        },
+        "aliases": [],
+        "terms": [
+            "acupuncture",
+            "alternative",
+            "aromatherapy",
+            "crystal",
+            "essential oil",
+            "meditation",
+            "new age",
+            "pendant",
+            "psychic",
+            "woo"
+        ]
+    },
+    {
+        "label": "Events Venue",
+        "tags": {
+            "amenity": "events_venue"
+        },
+        "aliases": [],
+        "terms": [
+            "banquet hall",
+            "baptism",
+            "bar mitzvah",
+            "bat mitzvah",
+            "birthdays",
+            "celebrations",
+            "conferences",
+            "confirmation",
+            "conventions",
+            "event hall",
+            "meetings",
+            "parties",
+            "party",
+            "quinceañera",
+            "reunions",
+            "weddings"
+        ]
+    },
+    {
+        "label": "Exposition Center",
+        "tags": {
+            "amenity": "exhibition_centre"
+        },
+        "aliases": [
+            "Exhibition Center"
+        ],
+        "terms": [
+            "convention center",
+            "expo",
+            "fair",
+            "trade exhibition",
+            "trade fair",
+            "trade show",
+            "tradeshow"
+        ]
+    },
+    {
+        "label": "Fabric Store",
+        "tags": {
+            "shop": "fabric"
+        },
+        "aliases": [],
+        "terms": [
+            "sew",
+            "textile",
+            "textiles"
+        ]
+    },
+    {
+        "label": "Factory",
+        "tags": {
+            "man_made": "works"
+        },
+        "aliases": [],
+        "terms": [
+            "assembly",
+            "brewery",
+            "build",
+            "car",
+            "manufacture",
+            "plant",
+            "plastic",
+            "processing",
+            "refinery"
+        ]
+    },
+    {
+        "label": "Family Center",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "family_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "family centre"
+        ]
+    },
+    {
+        "label": "Farm Supply Shop",
+        "tags": {
+            "shop": "agrarian"
+        },
+        "aliases": [],
+        "terms": [
+            "agricultural inputs",
+            "agricultural machines",
+            "agricultural tools",
+            "fertilizer",
+            "pesticides",
+            "seeds"
+        ]
+    },
+    {
+        "label": "Fashion Accessories Store",
+        "tags": {
+            "shop": "fashion_accessories"
+        },
+        "aliases": [],
+        "terms": [
+            "bag",
+            "cologne",
+            "fragrance",
+            "hat",
+            "jewelry",
+            "perfume",
+            "purse",
+            "scarf",
+            "sunglasses",
+            "umbrella",
+            "wallet",
+            "watch"
+        ]
+    },
+    {
+        "label": "Fast Food",
+        "tags": {
+            "amenity": "fast_food"
+        },
+        "aliases": [],
+        "terms": [
+            "drive thru",
+            "drive-through",
+            "food truck",
+            "restaurant",
+            "takeaway",
+            "takeout"
+        ]
+    },
+    {
+        "label": "Fertility Clinic",
+        "tags": {
+            "amenity": "clinic",
+            "healthcare": "clinic",
+            "healthcare:speciality": "fertility"
+        },
+        "aliases": [],
+        "terms": [
+            "egg",
+            "fertility",
+            "ovulation",
+            "reproductive",
+            "sperm"
+        ]
+    },
+    {
+        "label": "Film Studio",
+        "tags": {
+            "amenity": "studio",
+            "studio": "video"
+        },
+        "aliases": [],
+        "terms": [
+            "movie production",
+            "movie studio",
+            "video production",
+            "video recording",
+            "video studio"
+        ]
+    },
+    {
+        "label": "Financial Advisor",
+        "tags": {
+            "office": "financial_advisor"
+        },
+        "aliases": [],
+        "terms": [
+            "401k",
+            "inheritance",
+            "retirement",
+            "savings",
+            "stocks",
+            "wealth management"
+        ]
+    },
+    {
+        "label": "Financial Office",
+        "tags": {
+            "office": "financial"
+        },
+        "aliases": [],
+        "terms": [
+            "bank"
+        ]
+    },
+    {
+        "label": "Fireplace Store",
+        "tags": {
+            "shop": "fireplace"
+        },
+        "aliases": [],
+        "terms": [
+            "fireplace",
+            "masonry heater",
+            "stove"
+        ]
+    },
+    {
+        "label": "Fire Station",
+        "tags": {
+            "amenity": "fire_station"
+        },
+        "aliases": [
+            "Fire House",
+            "Fire Hall"
+        ],
+        "terms": [
+            "fire brigade",
+            "fire department",
+            "fire fighters",
+            "firehouse"
+        ]
+    },
+    {
+        "label": "Fireworks Store",
+        "tags": {
+            "shop": "pyrotechnics"
+        },
+        "aliases": [],
+        "terms": [
+            "fireworks"
+        ]
+    },
+    {
+        "label": "Fish & Chips Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "fish_and_chips"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "cafe",
+            "café",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "fish and chips",
+            "french fries",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Fishing Shop",
+        "tags": {
+            "shop": "fishing"
+        },
+        "aliases": [],
+        "terms": [
+            "bait",
+            "fishing line",
+            "flies",
+            "fly",
+            "hobby",
+            "lure",
+            "reel",
+            "rod",
+            "tackle"
+        ]
+    },
+    {
+        "label": "Floorer",
+        "tags": {
+            "craft": "floorer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Flooring Supply Shop",
+        "tags": {
+            "shop": "flooring"
+        },
+        "aliases": [],
+        "terms": [
+            "tile"
+        ]
+    },
+    {
+        "label": "Florist",
+        "tags": {
+            "shop": "florist"
+        },
+        "aliases": [],
+        "terms": [
+            "bouquet",
+            "flower",
+            "flowers"
+        ]
+    },
+    {
+        "label": "Food Bank",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "food_bank"
+        },
+        "aliases": [],
+        "terms": [
+            "food pantry",
+            "soup kitchen"
+        ]
+    },
+    {
+        "label": "Food Court",
+        "tags": {
+            "amenity": "food_court"
+        },
+        "aliases": [],
+        "terms": [
+            "fast food",
+            "food",
+            "food hall",
+            "food plaza",
+            "restaurant"
+        ]
+    },
+    {
+        "label": "Footwear Decontamination Station",
+        "tags": {
+            "man_made": "footwear_decontamination"
+        },
+        "aliases": [],
+        "terms": [
+            "boot cleaning",
+            "contamination station",
+            "decontamination station",
+            "footwear cleaning",
+            "shoe cleaning"
+        ]
+    },
+    {
+        "label": "Forestry Office",
+        "tags": {
+            "office": "forestry"
+        },
+        "aliases": [],
+        "terms": [
+            "forest",
+            "ranger"
+        ]
+    },
+    {
+        "label": "Foundation Office",
+        "tags": {
+            "office": "foundation"
+        },
+        "aliases": [],
+        "terms": [
+            "nonprofit"
+        ]
+    },
+    {
+        "label": "Framing Shop",
+        "tags": {
+            "shop": "frame"
+        },
+        "aliases": [],
+        "terms": [
+            "art",
+            "frame",
+            "painting",
+            "photograph"
+        ]
+    },
+    {
+        "label": "Free Box",
+        "tags": {
+            "amenity": "give_box"
+        },
+        "aliases": [
+            "Give Box"
+        ],
+        "terms": [
+            "donations",
+            "free table",
+            "freebox",
+            "give shelf",
+            "givebox",
+            "library",
+            "share shelf"
+        ]
+    },
+    {
+        "label": "French Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "french"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Frozen Food Store",
+        "tags": {
+            "shop": "frozen_food"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Frozen Yogurt Shop",
+        "tags": {
+            "amenity": "ice_cream",
+            "cuisine": "frozen_yogurt"
+        },
+        "aliases": [],
+        "terms": [
+            "frogurt",
+            "froyo",
+            "frozen yoghurt",
+            "ice cream",
+            "yoghurt",
+            "yogurt"
+        ]
+    },
+    {
+        "label": "Fuel Shop",
+        "tags": {
+            "shop": "fuel"
+        },
+        "aliases": [],
+        "terms": [
+            "briquettes",
+            "coal",
+            "firewood",
+            "heating oil",
+            "kerosene",
+            "pellets"
+        ]
+    },
+    {
+        "label": "Funeral Home",
+        "tags": {
+            "shop": "funeral_directors"
+        },
+        "aliases": [
+            "Funeral Parlor"
+        ],
+        "terms": [
+            "memorial home",
+            "mortuary",
+            "undertaker"
+        ]
+    },
+    {
+        "label": "Furniture Store",
+        "tags": {
+            "shop": "furniture"
+        },
+        "aliases": [],
+        "terms": [
+            "chair",
+            "couch",
+            "interior",
+            "sofa",
+            "table"
+        ]
+    },
+    {
+        "label": "Gambling Hall",
+        "tags": {
+            "amenity": "gambling"
+        },
+        "aliases": [],
+        "terms": [
+            "betting",
+            "bingo",
+            "blackjack",
+            "casino",
+            "craps",
+            "gamble",
+            "gambling",
+            "keno",
+            "lottery",
+            "pachinko",
+            "poker",
+            "roulette",
+            "slot machines",
+            "slots"
+        ]
+    },
+    {
+        "label": "Garden",
+        "tags": {
+            "leisure": "garden"
+        },
+        "aliases": [],
+        "terms": [
+            "flowers",
+            "fruits",
+            "herbs",
+            "plants",
+            "vegetables"
+        ]
+    },
+    {
+        "label": "Garden Center",
+        "tags": {
+            "shop": "garden_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "landscape",
+            "mulch",
+            "nursery",
+            "plant nursery",
+            "retail plant nursery",
+            "shrub",
+            "tree"
+        ]
+    },
+    {
+        "label": "Gardener",
+        "tags": {
+            "craft": "gardener"
+        },
+        "aliases": [],
+        "terms": [
+            "grounds keeper",
+            "landscaper"
+        ]
+    },
+    {
+        "label": "Gas Station",
+        "tags": {
+            "amenity": "fuel"
+        },
+        "aliases": [],
+        "terms": [
+            "biodiesel",
+            "cng",
+            "diesel",
+            "fuel",
+            "gasoline",
+            "lng",
+            "petrol",
+            "propane"
+        ]
+    },
+    {
+        "label": "Gastroenterologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "gastroenterology"
+        },
+        "aliases": [],
+        "terms": [
+            "bowels",
+            "digestion",
+            "digestive system",
+            "esophagus",
+            "food pipe",
+            "gallstone",
+            "gastroenterology",
+            "gastrointestinal tract",
+            "gullet",
+            "intestines",
+            "large intestine",
+            "liver",
+            "oesophagus",
+            "small intestine",
+            "stomach"
+        ]
+    },
+    {
+        "label": "General Store",
+        "tags": {
+            "shop": "general"
+        },
+        "aliases": [
+            "General Merchant Store",
+            "General Merchandise Store",
+            "General Dealer"
+        ],
+        "terms": [
+            "small-town store",
+            "village shop"
+        ]
+    },
+    {
+        "label": "General Surgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "surgery"
+        },
+        "aliases": [],
+        "terms": [
+            "surgery"
+        ]
+    },
+    {
+        "label": "Georgian Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "georgian"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "German Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "german"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Gift Shop",
+        "tags": {
+            "shop": "gift"
+        },
+        "aliases": [
+            "Souvenir Shop"
+        ],
+        "terms": [
+            "present",
+            "tourist trap"
+        ]
+    },
+    {
+        "label": "Glaziery",
+        "tags": {
+            "craft": "glaziery"
+        },
+        "aliases": [],
+        "terms": [
+            "glass",
+            "stained-glass",
+            "window"
+        ]
+    },
+    {
+        "label": "Go Kart Facility",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "karting"
+        },
+        "aliases": [],
+        "terms": [
+            "go cart",
+            "kart racing",
+            "karting"
+        ]
+    },
+    {
+        "label": "Gold buyer",
+        "tags": {
+            "shop": "gold_buyer"
+        },
+        "aliases": [
+            "Gold trader"
+        ],
+        "terms": []
+    },
+    {
+        "label": "Golf Course",
+        "tags": {
+            "leisure": "golf_course"
+        },
+        "aliases": [],
+        "terms": [
+            "links"
+        ]
+    },
+    {
+        "label": "Government Office",
+        "tags": {
+            "office": "government"
+        },
+        "aliases": [],
+        "terms": [
+            "official",
+            "public office"
+        ]
+    },
+    {
+        "label": "Graphic Design Office",
+        "tags": {
+            "office": "graphic_design"
+        },
+        "aliases": [],
+        "terms": [
+            "art",
+            "design",
+            "illustrate",
+            "technology",
+            "visual"
+        ]
+    },
+    {
+        "label": "Graveyard",
+        "tags": {
+            "amenity": "grave_yard"
+        },
+        "aliases": [],
+        "terms": [
+            "burial ground",
+            "cemetary",
+            "cemetery",
+            "churchyard",
+            "columbarium",
+            "grave yard",
+            "mausoleum",
+            "tomb"
+        ]
+    },
+    {
+        "label": "Greek Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "greek"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "gyros",
+            "lunch",
+            "olives",
+            "pitas",
+            "table"
+        ]
+    },
+    {
+        "label": "Greengrocer",
+        "tags": {
+            "shop": "greengrocer"
+        },
+        "aliases": [
+            "Produce Store",
+            "Produce Shop"
+        ],
+        "terms": [
+            "fruit",
+            "produce",
+            "vegetable"
+        ]
+    },
+    {
+        "label": "Guest Apartment / Condo",
+        "tags": {
+            "tourism": "apartment"
+        },
+        "aliases": [],
+        "terms": [
+            "airbnb",
+            "b & b",
+            "b and b",
+            "b&b",
+            "bed and breakfast",
+            "bnb",
+            "holiday rental",
+            "lodging",
+            "overnight accommodations",
+            "vacation rental"
+        ]
+    },
+    {
+        "label": "Guest House",
+        "tags": {
+            "tourism": "guest_house"
+        },
+        "aliases": [],
+        "terms": [
+            "airbnb",
+            "b & b",
+            "b and b",
+            "b&b",
+            "bed and breakfast",
+            "bnb",
+            "lodging",
+            "overnight accommodations"
+        ]
+    },
+    {
+        "label": "Gym / Fitness Center",
+        "tags": {
+            "leisure": "fitness_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "gym",
+            "health",
+            "leisure",
+            "pilates",
+            "studio"
+        ]
+    },
+    {
+        "label": "Hackerspace",
+        "tags": {
+            "leisure": "hackerspace"
+        },
+        "aliases": [],
+        "terms": [
+            "hacklab",
+            "hackspace",
+            "makerspace"
+        ]
+    },
+    {
+        "label": "Hairdresser",
+        "tags": {
+            "shop": "hairdresser"
+        },
+        "aliases": [
+            "Hair Salon",
+            "Hair Stylist"
+        ],
+        "terms": [
+            "haircut"
+        ]
+    },
+    {
+        "label": "Hairdresser Supply Store",
+        "tags": {
+            "shop": "hairdresser_supply"
+        },
+        "aliases": [],
+        "terms": [
+            "barber",
+            "conditioner",
+            "razor",
+            "shampoo",
+            "shaver"
+        ]
+    },
+    {
+        "label": "Handicraft Workspace",
+        "tags": {
+            "craft": "handicraft"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Hardware Store",
+        "tags": {
+            "shop": "hardware"
+        },
+        "aliases": [
+            "Hardware Shop"
+        ],
+        "terms": [
+            "craft",
+            "diy",
+            "do it yourself",
+            "hardware",
+            "home improvement",
+            "tools"
+        ]
+    },
+    {
+        "label": "Health Food Store",
+        "tags": {
+            "shop": "health_food"
+        },
+        "aliases": [
+            "Health Food Shop"
+        ],
+        "terms": [
+            "groceries",
+            "nutritional",
+            "organic",
+            "raw food",
+            "unprocessed",
+            "vegan",
+            "vegetarian",
+            "vitamins",
+            "wholefood"
+        ]
+    },
+    {
+        "label": "Hearing Aids Store",
+        "tags": {
+            "shop": "hearing_aids"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Hematologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "haematology"
+        },
+        "aliases": [
+            "Haematologist"
+        ],
+        "terms": [
+            "anemia",
+            "blood",
+            "bone marrow",
+            "haematology",
+            "leukemia",
+            "lymphoma"
+        ]
+    },
+    {
+        "label": "Herbalist",
+        "tags": {
+            "shop": "herbalist"
+        },
+        "aliases": [],
+        "terms": [
+            "ayurveda",
+            "ayurvedic",
+            "medicinal plants",
+            "paraherbal",
+            "phytomedicine",
+            "plant medicine",
+            "traditional medicine"
+        ]
+    },
+    {
+        "label": "Hifi Store",
+        "tags": {
+            "shop": "hifi"
+        },
+        "aliases": [],
+        "terms": [
+            "audio",
+            "hi-fi",
+            "high fidelity",
+            "speakers",
+            "stereo",
+            "video"
+        ]
+    },
+    {
+        "label": "Hindu Temple",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "hindu"
+        },
+        "aliases": [],
+        "terms": [
+            "alayam",
+            "devasthana",
+            "kovil",
+            "kshetram",
+            "mandir",
+            "religion",
+            "religious",
+            "shrine",
+            "temple"
+        ]
+    },
+    {
+        "label": "History Museum",
+        "tags": {
+            "tourism": "museum",
+            "museum": "history"
+        },
+        "aliases": [],
+        "terms": [
+            "artifacts",
+            "dioramas",
+            "exhibitions",
+            "exhibits",
+            "foundation",
+            "hall",
+            "institution"
+        ]
+    },
+    {
+        "label": "Holiday Cottage",
+        "tags": {
+            "tourism": "chalet"
+        },
+        "aliases": [],
+        "terms": [
+            "chalet",
+            "holiday cabin",
+            "holiday home",
+            "lodge",
+            "lodging",
+            "overnight accommodations",
+            "vacation cabin",
+            "vacation home"
+        ]
+    },
+    {
+        "label": "Homeless Shelter",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "shelter",
+            "social_facility:for": "homeless"
+        },
+        "aliases": [],
+        "terms": [
+            "displaced",
+            "houseless",
+            "unhoused"
+        ]
+    },
+    {
+        "label": "Homeopath",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "homeopathy"
+        },
+        "aliases": [
+            "Homeopathy Practitioner"
+        ],
+        "terms": []
+    },
+    {
+        "label": "Honey Store",
+        "tags": {
+            "shop": "honey"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Hookah Lounge",
+        "tags": {
+            "amenity": "hookah_lounge"
+        },
+        "aliases": [
+            "Shisha Bar"
+        ],
+        "terms": [
+            "flavored tobacco",
+            "nargile",
+            "shisha",
+            "waterpipe"
+        ]
+    },
+    {
+        "label": "Horseback Riding Center",
+        "tags": {
+            "leisure": "horse_riding"
+        },
+        "aliases": [],
+        "terms": [
+            "equestrian center",
+            "equestrian facility",
+            "horse farm",
+            "horse park",
+            "horse ranch",
+            "horse riding",
+            "horse riding center",
+            "horse riding facility",
+            "riding facility",
+            "riding stables",
+            "stables"
+        ]
+    },
+    {
+        "label": "Horse Race Course",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "horse_racing"
+        },
+        "aliases": [
+            "Horse Racecourse",
+            "Hippodrome"
+        ],
+        "terms": [
+            "equestrian race course",
+            "gallop",
+            "horse race",
+            "horse race betting",
+            "horse racing",
+            "horseracing",
+            "race course",
+            "racecourse"
+        ]
+    },
+    {
+        "label": "Hospice",
+        "tags": {
+            "healthcare": "hospice"
+        },
+        "aliases": [],
+        "terms": [
+            "illness",
+            "terminal"
+        ]
+    },
+    {
+        "label": "Hospital Grounds",
+        "tags": {
+            "amenity": "hospital"
+        },
+        "aliases": [],
+        "terms": [
+            "clinic",
+            "doctor",
+            "emergency room",
+            "health",
+            "infirmary",
+            "institution",
+            "sanatorium",
+            "sanitarium",
+            "sick",
+            "surgery",
+            "ward"
+        ]
+    },
+    {
+        "label": "Hostel",
+        "tags": {
+            "tourism": "hostel"
+        },
+        "aliases": [],
+        "terms": [
+            "backpacker",
+            "bunk beds",
+            "dormitories",
+            "dorms",
+            "lodging",
+            "overnight accommodations",
+            "youth hostel"
+        ]
+    },
+    {
+        "label": "Hot Dog Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "hot_dog"
+        },
+        "aliases": [],
+        "terms": [
+            "ballpark",
+            "frank",
+            "frankfurter",
+            "hotdog stand",
+            "sandwich",
+            "sausage",
+            "wiener"
+        ]
+    },
+    {
+        "label": "Hotel",
+        "tags": {
+            "tourism": "hotel"
+        },
+        "aliases": [],
+        "terms": [
+            "concierge",
+            "inn",
+            "lodge",
+            "lodging",
+            "overnight accommodations",
+            "suite"
+        ]
+    },
+    {
+        "label": "Hot Pot Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "hotpot"
+        },
+        "aliases": [],
+        "terms": [
+            "beijing",
+            "budae jjigae",
+            "canton",
+            "chhnang pleurng",
+            "china",
+            "fondue",
+            "guangdong",
+            "hotpot",
+            "jeongol",
+            "jjigae",
+            "kimchi jjigae",
+            "lau",
+            "mu kratha",
+            "nabemono",
+            "peking",
+            "shabu shabu",
+            "sichaun",
+            "sin jum",
+            "sukiyaki",
+            "teochew",
+            "teoswa",
+            "yao hon"
+        ]
+    },
+    {
+        "label": "Household Linen Shop",
+        "tags": {
+            "shop": "household_linen"
+        },
+        "aliases": [],
+        "terms": [
+            "bedspreads",
+            "blankets",
+            "curtains",
+            "domestic cloths",
+            "handkerchieves",
+            "napkins",
+            "pillow cases",
+            "robes",
+            "sheets",
+            "towels"
+        ]
+    },
+    {
+        "label": "Houseware Store",
+        "tags": {
+            "shop": "houseware"
+        },
+        "aliases": [
+            "Household Goods Store"
+        ],
+        "terms": [
+            "cookware",
+            "home",
+            "home goods",
+            "kitchenware"
+        ]
+    },
+    {
+        "label": "Hunting Shop",
+        "tags": {
+            "shop": "hunting"
+        },
+        "aliases": [],
+        "terms": [
+            "arrows",
+            "bows",
+            "bullets",
+            "crossbows",
+            "hobby",
+            "rifles",
+            "traps"
+        ]
+    },
+    {
+        "label": "HVAC Workplace",
+        "tags": {
+            "craft": "hvac"
+        },
+        "aliases": [],
+        "terms": [
+            "air conditioning",
+            "heating",
+            "ventilation"
+        ]
+    },
+    {
+        "label": "Ice Cream Shop",
+        "tags": {
+            "amenity": "ice_cream"
+        },
+        "aliases": [],
+        "terms": [
+            "froyo",
+            "frozen",
+            "gelato",
+            "sherbet",
+            "sorbet",
+            "sundae",
+            "yogurt"
+        ]
+    },
+    {
+        "label": "Ice Rink",
+        "tags": {
+            "leisure": "ice_rink"
+        },
+        "aliases": [],
+        "terms": [
+            "curling",
+            "hockey",
+            "skating"
+        ]
+    },
+    {
+        "label": "Indian Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "indian"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "chaat",
+            "dinner",
+            "dosa",
+            "eat",
+            "lassi",
+            "lunch",
+            "momos",
+            "paneer tikka",
+            "pani puri",
+            "pav bhaji",
+            "samosa",
+            "vada pav"
+        ]
+    },
+    {
+        "label": "Indian Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "indian"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "biryani",
+            "breakfast",
+            "butter chicken",
+            "chaat",
+            "curry",
+            "dal makhni",
+            "dine",
+            "dining",
+            "dinner",
+            "dosa",
+            "eat",
+            "garlic naan",
+            "grill",
+            "lassi",
+            "lunch",
+            "paneer tikka",
+            "roti",
+            "samosa",
+            "thali"
+        ]
+    },
+    {
+        "label": "Indoor Play Center",
+        "tags": {
+            "leisure": "indoor_play"
+        },
+        "aliases": [],
+        "terms": [
+            "ball pit",
+            "children's play center",
+            "indoor playground"
+        ]
+    },
+    {
+        "label": "Industrial Brewery",
+        "tags": {
+            "man_made": "works",
+            "product": "beer"
+        },
+        "aliases": [],
+        "terms": [
+            "alcohol",
+            "beer",
+            "bier",
+            "booze",
+            "cider"
+        ]
+    },
+    {
+        "label": "Information Technology Office",
+        "tags": {
+            "office": "it"
+        },
+        "aliases": [],
+        "terms": [
+            "computer",
+            "information",
+            "it office",
+            "software",
+            "technology"
+        ]
+    },
+    {
+        "label": "Insulator",
+        "tags": {
+            "craft": "insulation"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Insurance Office",
+        "tags": {
+            "office": "insurance"
+        },
+        "aliases": [],
+        "terms": [
+            "actuary",
+            "insurer",
+            "risk management"
+        ]
+    },
+    {
+        "label": "Interior Decoration Store",
+        "tags": {
+            "shop": "interior_decoration"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Internet Cafe",
+        "tags": {
+            "amenity": "internet_cafe"
+        },
+        "aliases": [],
+        "terms": [
+            "cafe",
+            "coffee",
+            "cybercafe",
+            "lanhouse",
+            "net",
+            "taxiphone",
+            "teleboutique"
+        ]
+    },
+    {
+        "label": "Internist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "internal"
+        },
+        "aliases": [],
+        "terms": [
+            "internal general practitioner",
+            "internal medicine",
+            "physician"
+        ]
+    },
+    {
+        "label": "Irish Pub",
+        "tags": {
+            "amenity": "pub",
+            "theme": "irish"
+        },
+        "aliases": [],
+        "terms": [
+            "irish bar"
+        ]
+    },
+    {
+        "label": "Italian Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "italian"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "pasta",
+            "pizza",
+            "table"
+        ]
+    },
+    {
+        "label": "Japanese Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "japanese"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Jewelry Store",
+        "tags": {
+            "shop": "jewelry"
+        },
+        "aliases": [
+            "Jewelry Shop"
+        ],
+        "terms": [
+            "bracelet",
+            "diamond",
+            "earrings",
+            "gem",
+            "gold",
+            "jeweler",
+            "jeweller",
+            "jewellery",
+            "necklace",
+            "pins",
+            "ring",
+            "silver"
+        ]
+    },
+    {
+        "label": "Jewish Synagogue",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "jewish"
+        },
+        "aliases": [],
+        "terms": [
+            "jewish",
+            "religion",
+            "religious"
+        ]
+    },
+    {
+        "label": "Joiner",
+        "tags": {
+            "craft": "joiner"
+        },
+        "aliases": [],
+        "terms": [
+            "furniture"
+        ]
+    },
+    {
+        "label": "Juice Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "juice"
+        },
+        "aliases": [],
+        "terms": [
+            "beverages",
+            "cafe",
+            "café",
+            "fruit drinks",
+            "juice bar",
+            "shakes",
+            "smoothies"
+        ]
+    },
+    {
+        "label": "Karaoke Box",
+        "tags": {
+            "amenity": "karaoke_box"
+        },
+        "aliases": [],
+        "terms": [
+            "karaoke club",
+            "karaoke room",
+            "karaoke television",
+            "ktv",
+            "sing along"
+        ]
+    },
+    {
+        "label": "Kebab Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "kebab"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "doner kebab",
+            "drive-in",
+            "döner kebab",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Key Cutter",
+        "tags": {
+            "craft": "key_cutter"
+        },
+        "aliases": [],
+        "terms": [
+            "key duplication"
+        ]
+    },
+    {
+        "label": "Kingdom Hall of Jehovah's Witnesses",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "christian",
+            "denomination": "jehovahs_witness"
+        },
+        "aliases": [],
+        "terms": [
+            "christian",
+            "church",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "religion",
+            "religious"
+        ]
+    },
+    {
+        "label": "Kiosk",
+        "tags": {
+            "shop": "kiosk"
+        },
+        "aliases": [],
+        "terms": [
+            "beverages",
+            "cigarettes",
+            "mall kiosk",
+            "newsagent",
+            "newspaper",
+            "newsstand",
+            "snacks",
+            "sweets"
+        ]
+    },
+    {
+        "label": "Kitchen Design Store",
+        "tags": {
+            "shop": "kitchen"
+        },
+        "aliases": [],
+        "terms": [
+            "cabinets",
+            "countertops",
+            "sinks"
+        ]
+    },
+    {
+        "label": "Kitchen Garden",
+        "tags": {
+            "leisure": "garden",
+            "garden:style": "kitchen"
+        },
+        "aliases": [],
+        "terms": [
+            "cook's garden",
+            "culinary garden",
+            "edible garden",
+            "potager garden",
+            "vegetable garden"
+        ]
+    },
+    {
+        "label": "Korean Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "korean"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Labor Union Office",
+        "tags": {
+            "office": "union"
+        },
+        "aliases": [],
+        "terms": [
+            "trade union",
+            "union office"
+        ]
+    },
+    {
+        "label": "La Luz del Mundo Temple",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "christian",
+            "denomination": "la_luz_del_mundo"
+        },
+        "aliases": [],
+        "terms": [
+            "christian",
+            "church",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "religion",
+            "religious",
+            "the light of the world church"
+        ]
+    },
+    {
+        "label": "Laundry",
+        "tags": {
+            "shop": "laundry"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Lawn & Garden Equipment Store",
+        "tags": {
+            "shop": "groundskeeping"
+        },
+        "aliases": [],
+        "terms": [
+            "chainsaw",
+            "cultivator",
+            "garden machinery",
+            "garden power tools",
+            "groundskeeping",
+            "mower",
+            "string trimmer",
+            "snow blower"
+        ]
+    },
+    {
+        "label": "Law Office",
+        "tags": {
+            "office": "lawyer"
+        },
+        "aliases": [],
+        "terms": [
+            "advocate",
+            "attorney",
+            "barrister",
+            "counsellor",
+            "counselor",
+            "defender",
+            "lawyer",
+            "legal",
+            "prosecutor",
+            "solicitor"
+        ]
+    },
+    {
+        "label": "Leather Store",
+        "tags": {
+            "shop": "leather"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "LGBTQ+ Bar",
+        "tags": {
+            "amenity": "bar",
+            "lgbtq": "primary"
+        },
+        "aliases": [],
+        "terms": [
+            "gay bar",
+            "lesbian bar",
+            "lgb bar",
+            "lgbt bar",
+            "lgbtq bar"
+        ]
+    },
+    {
+        "label": "LGBTQ+ Community Center",
+        "tags": {
+            "amenity": "community_centre",
+            "lgbtq": "primary"
+        },
+        "aliases": [],
+        "terms": [
+            "lgb event",
+            "lgb hall",
+            "lgbt event",
+            "lgbt hall",
+            "lgbtq event",
+            "lgbtq hall"
+        ]
+    },
+    {
+        "label": "LGBTQ+ Erotic Store",
+        "tags": {
+            "shop": "erotic",
+            "lgbtq": "primary"
+        },
+        "aliases": [],
+        "terms": [
+            "18+",
+            "porn",
+            "sex"
+        ]
+    },
+    {
+        "label": "LGBTQ+ Nightclub",
+        "tags": {
+            "amenity": "nightclub",
+            "lgbtq": "primary"
+        },
+        "aliases": [],
+        "terms": [
+            "gay nightclub",
+            "lesbian nightclub",
+            "lgb nightclub",
+            "lgbt nightclub",
+            "lgbtq nightclub"
+        ]
+    },
+    {
+        "label": "LGBTQ+ Pub",
+        "tags": {
+            "amenity": "pub",
+            "lgbtq": "primary"
+        },
+        "aliases": [],
+        "terms": [
+            "gay pub",
+            "lesbian pub",
+            "lgb pub",
+            "lgbt pub",
+            "lgbtq pub"
+        ]
+    },
+    {
+        "label": "Liaison Office",
+        "tags": {
+            "office": "diplomatic",
+            "diplomatic": "liaison"
+        },
+        "aliases": [],
+        "terms": [
+            "diplomatic mission"
+        ]
+    },
+    {
+        "label": "Library",
+        "tags": {
+            "amenity": "library"
+        },
+        "aliases": [],
+        "terms": [
+            "book",
+            "public library",
+            "reading"
+        ]
+    },
+    {
+        "label": "Lighthouse",
+        "tags": {
+            "man_made": "lighthouse"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Lighting Store",
+        "tags": {
+            "shop": "lighting"
+        },
+        "aliases": [],
+        "terms": [
+            "fluorescent lighting",
+            "lamps",
+            "leds",
+            "light fixtures",
+            "lightbulbs"
+        ]
+    },
+    {
+        "label": "Liquor Store",
+        "tags": {
+            "shop": "alcohol"
+        },
+        "aliases": [],
+        "terms": [
+            "alcohol",
+            "beer",
+            "booze",
+            "wine"
+        ]
+    },
+    {
+        "label": "Locksmith",
+        "tags": {
+            "shop": "locksmith"
+        },
+        "aliases": [],
+        "terms": [
+            "key",
+            "lockpick"
+        ]
+    },
+    {
+        "label": "Lottery Shop",
+        "tags": {
+            "shop": "lottery"
+        },
+        "aliases": [],
+        "terms": [
+            "gamble",
+            "gambling",
+            "lotto tickets",
+            "scratch-offs"
+        ]
+    },
+    {
+        "label": "Love Hotel",
+        "tags": {
+            "amenity": "love_hotel"
+        },
+        "aliases": [],
+        "terms": [
+            "romantic hotel",
+            "short stay hotel"
+        ]
+    },
+    {
+        "label": "Mall",
+        "tags": {
+            "shop": "mall"
+        },
+        "aliases": [
+            "Shopping Mall",
+            "Shopping Center"
+        ],
+        "terms": [
+            "shopping"
+        ]
+    },
+    {
+        "label": "Marina",
+        "tags": {
+            "leisure": "marina"
+        },
+        "aliases": [],
+        "terms": [
+            "boats",
+            "docks",
+            "harbor",
+            "harbour",
+            "moorings",
+            "yachts"
+        ]
+    },
+    {
+        "label": "Marketplace",
+        "tags": {
+            "amenity": "marketplace"
+        },
+        "aliases": [],
+        "terms": [
+            "bazaar"
+        ]
+    },
+    {
+        "label": "Massage Shop",
+        "tags": {
+            "shop": "massage"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Medical Laboratory",
+        "tags": {
+            "healthcare": "laboratory"
+        },
+        "aliases": [],
+        "terms": [
+            "blood check",
+            "diagnostic",
+            "medical lab"
+        ]
+    },
+    {
+        "label": "Medical Supply Store",
+        "tags": {
+            "shop": "medical_supply"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Metalworker",
+        "tags": {
+            "craft": "metal_construction"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Mexican Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "mexican"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "burritos",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "enchiladas",
+            "fajitas",
+            "grill",
+            "lunch",
+            "nachos",
+            "quesadillas",
+            "salsa",
+            "table",
+            "tacos",
+            "tamales",
+            "tortillas"
+        ]
+    },
+    {
+        "label": "Mexican Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "mexican"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "burritos",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "enchiladas",
+            "fajitas",
+            "grill",
+            "lunch",
+            "nachos",
+            "quesadillas",
+            "salsa",
+            "table",
+            "tacos",
+            "tamales",
+            "tortillas"
+        ]
+    },
+    {
+        "label": "Midwife",
+        "tags": {
+            "healthcare": "midwife"
+        },
+        "aliases": [],
+        "terms": [
+            "baby",
+            "childbirth",
+            "delivery",
+            "labor",
+            "labour",
+            "maternity",
+            "pregnancy",
+            "pregnant",
+            "women's healthcare"
+        ]
+    },
+    {
+        "label": "Military Surplus Store",
+        "tags": {
+            "shop": "military_surplus"
+        },
+        "aliases": [],
+        "terms": [
+            "armor",
+            "army surplus",
+            "army-navy store",
+            "navy surplus",
+            "tactical gear",
+            "war surplus shop",
+            "weapons"
+        ]
+    },
+    {
+        "label": "Miniature Golf",
+        "tags": {
+            "leisure": "miniature_golf"
+        },
+        "aliases": [],
+        "terms": [
+            "crazy golf",
+            "mini golf",
+            "putt-putt"
+        ]
+    },
+    {
+        "label": "Mobile Phone Accessory Store",
+        "tags": {
+            "shop": "mobile_phone_accessories"
+        },
+        "aliases": [],
+        "terms": [
+            "cell phone",
+            "phone case",
+            "smartphone"
+        ]
+    },
+    {
+        "label": "Mobile Phone Store",
+        "tags": {
+            "shop": "mobile_phone"
+        },
+        "aliases": [],
+        "terms": [
+            "cell phone",
+            "smartphone"
+        ]
+    },
+    {
+        "label": "Model Shop",
+        "tags": {
+            "shop": "model"
+        },
+        "aliases": [],
+        "terms": [
+            "hobby",
+            "model building",
+            "model figures",
+            "model kits",
+            "model railroading",
+            "model store",
+            "rail transport modelling",
+            "scale models"
+        ]
+    },
+    {
+        "label": "Monastery Grounds",
+        "tags": {
+            "amenity": "monastery"
+        },
+        "aliases": [],
+        "terms": [
+            "abbey",
+            "basilica",
+            "bethel",
+            "cathedral",
+            "chancel",
+            "chantry",
+            "chapel",
+            "church",
+            "fold",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "minster",
+            "mission",
+            "monastery",
+            "mosque",
+            "oratory",
+            "parish",
+            "sacellum",
+            "sanctuary",
+            "shrine",
+            "synagogue",
+            "tabernacle",
+            "temple"
+        ]
+    },
+    {
+        "label": "Money Lender",
+        "tags": {
+            "shop": "money_lender"
+        },
+        "aliases": [],
+        "terms": [
+            "payday loan"
+        ]
+    },
+    {
+        "label": "Money Transfer Station",
+        "tags": {
+            "amenity": "money_transfer"
+        },
+        "aliases": [],
+        "terms": [
+            "bill",
+            "cable",
+            "cash to cash",
+            "check",
+            "currency",
+            "exchange",
+            "finance",
+            "money order",
+            "person to person",
+            "wire transfer"
+        ]
+    },
+    {
+        "label": "Motel",
+        "tags": {
+            "tourism": "motel"
+        },
+        "aliases": [],
+        "terms": [
+            "lodging",
+            "motor hotel",
+            "overnight accommodations"
+        ]
+    },
+    {
+        "label": "Motorcycle Dealership",
+        "tags": {
+            "shop": "motorcycle"
+        },
+        "aliases": [],
+        "terms": [
+            "bike",
+            "motorbike"
+        ]
+    },
+    {
+        "label": "Motorcycle Rental",
+        "tags": {
+            "amenity": "motorcycle_rental"
+        },
+        "aliases": [],
+        "terms": [
+            "chopper",
+            "cruiser",
+            "dirt bike",
+            "hog",
+            "minibike",
+            "moped",
+            "motor scooter",
+            "motorbike",
+            "sidecar",
+            "sportbike"
+        ]
+    },
+    {
+        "label": "Motorcycle Repair Shop",
+        "tags": {
+            "shop": "motorcycle_repair"
+        },
+        "aliases": [
+            "Motorcycle Repair Workshop"
+        ],
+        "terms": [
+            "auto",
+            "bike",
+            "garage",
+            "motorbike",
+            "motorcycle",
+            "repair",
+            "service"
+        ]
+    },
+    {
+        "label": "Mountain Lodge",
+        "tags": {
+            "tourism": "alpine_hut"
+        },
+        "aliases": [
+            "Alpine Hut",
+            "Mountain Hut",
+            "Mountain Shelter",
+            "Mountain Refuge",
+            "Mountain Hostel"
+        ],
+        "terms": [
+            "cabin",
+            "climbing hut",
+            "lodge",
+            "lodging",
+            "overnight accommodations",
+            "refuge",
+            "refuge hut",
+            "wilderness hut"
+        ]
+    },
+    {
+        "label": "Moving Company Office",
+        "tags": {
+            "office": "moving_company"
+        },
+        "aliases": [],
+        "terms": [
+            "movers",
+            "relocation"
+        ]
+    },
+    {
+        "label": "Multifaith Place of Worship",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "multifaith"
+        },
+        "aliases": [
+            "Multifaith Space",
+            "Multifaith Centre",
+            "Multifaith Prayer Room"
+        ],
+        "terms": [
+            "ecumenic"
+        ]
+    },
+    {
+        "label": "Multilevel Parking Garage",
+        "tags": {
+            "amenity": "parking",
+            "parking": "multi-storey"
+        },
+        "aliases": [],
+        "terms": [
+            "car",
+            "indoor parking",
+            "multistorey car park",
+            "parkade",
+            "parking building",
+            "parking deck",
+            "parking garage",
+            "parking ramp",
+            "parking structure"
+        ]
+    },
+    {
+        "label": "Museum",
+        "tags": {
+            "tourism": "museum"
+        },
+        "aliases": [],
+        "terms": [
+            "archaeological",
+            "archeological",
+            "art",
+            "art museum",
+            "cultural",
+            "excavation",
+            "exhibition",
+            "foundation",
+            "gallery",
+            "hall",
+            "history",
+            "institution",
+            "nature",
+            "painting",
+            "photograph",
+            "science",
+            "sculpture",
+            "technology"
+        ]
+    },
+    {
+        "label": "Musical Instrument Store",
+        "tags": {
+            "shop": "musical_instrument"
+        },
+        "aliases": [],
+        "terms": [
+            "accordion",
+            "brass instruments",
+            "cello",
+            "clarinet",
+            "drum",
+            "flute",
+            "guitar",
+            "hobby",
+            "keyboard",
+            "piano",
+            "saxophone",
+            "trumpet",
+            "violin"
+        ]
+    },
+    {
+        "label": "Music Store",
+        "tags": {
+            "shop": "music"
+        },
+        "aliases": [],
+        "terms": [
+            "casette",
+            "casette store",
+            "cd store",
+            "cds",
+            "compact discs",
+            "hobby",
+            "record store",
+            "tape cassettes",
+            "vinyl records"
+        ]
+    },
+    {
+        "label": "Muslim Mosque",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "muslim"
+        },
+        "aliases": [],
+        "terms": [
+            "islam",
+            "islamic center",
+            "masjid",
+            "muslim",
+            "religion",
+            "religious"
+        ]
+    },
+    {
+        "label": "Nail Salon",
+        "tags": {
+            "shop": "beauty",
+            "beauty": "nails"
+        },
+        "aliases": [],
+        "terms": [
+            "manicure",
+            "nails",
+            "pedicure"
+        ]
+    },
+    {
+        "label": "Nature Reserve",
+        "tags": {
+            "leisure": "nature_reserve"
+        },
+        "aliases": [],
+        "terms": [
+            "protected",
+            "wildlife"
+        ]
+    },
+    {
+        "label": "Naturopath",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "naturopathy"
+        },
+        "aliases": [
+            "Naturopathy Practitioner"
+        ],
+        "terms": []
+    },
+    {
+        "label": "Nephrologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "nephrology"
+        },
+        "aliases": [],
+        "terms": [
+            "kidney",
+            "kidney medicine",
+            "kidneys",
+            "nephrology",
+            "renal"
+        ]
+    },
+    {
+        "label": "Neurologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "neurology"
+        },
+        "aliases": [],
+        "terms": [
+            "brain",
+            "nerves",
+            "nervous system",
+            "neurology",
+            "neurosurgery"
+        ]
+    },
+    {
+        "label": "Neurosurgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "neurosurgery"
+        },
+        "aliases": [
+            "Brain Surgeon"
+        ],
+        "terms": [
+            "brain",
+            "neurological surgery"
+        ]
+    },
+    {
+        "label": "Newspaper Office",
+        "tags": {
+            "office": "newspaper"
+        },
+        "aliases": [],
+        "terms": [
+            "newsroom"
+        ]
+    },
+    {
+        "label": "Newsstand",
+        "tags": {
+            "shop": "newsagent"
+        },
+        "aliases": [
+            "Newspaper / Magazine Shop"
+        ],
+        "terms": []
+    },
+    {
+        "label": "NGO Office",
+        "tags": {
+            "office": "ngo"
+        },
+        "aliases": [],
+        "terms": [
+            "ngo",
+            "non government",
+            "non-government",
+            "organisation",
+            "organization"
+        ]
+    },
+    {
+        "label": "Nightclub",
+        "tags": {
+            "amenity": "nightclub"
+        },
+        "aliases": [],
+        "terms": [
+            "club",
+            "dance club",
+            "dancing",
+            "disco",
+            "discotheque",
+            "night club"
+        ]
+    },
+    {
+        "label": "Nonprofit Organization Office",
+        "tags": {
+            "office": "association"
+        },
+        "aliases": [],
+        "terms": [
+            "association",
+            "non-profit",
+            "nonprofit",
+            "organization",
+            "society"
+        ]
+    },
+    {
+        "label": "Noodle Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "noodle"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "cellophane noodles",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "rice noodles",
+            "soba noodles",
+            "soup",
+            "table"
+        ]
+    },
+    {
+        "label": "Notary Office",
+        "tags": {
+            "office": "notary"
+        },
+        "aliases": [],
+        "terms": [
+            "clerk",
+            "deeds",
+            "estate",
+            "signature",
+            "wills"
+        ]
+    },
+    {
+        "label": "Nursery / Childcare",
+        "tags": {
+            "amenity": "childcare"
+        },
+        "aliases": [],
+        "terms": [
+            "daycare",
+            "orphanage",
+            "playgroup"
+        ]
+    },
+    {
+        "label": "Nursing Home",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "nursing_home",
+            "social_facility:for": "senior"
+        },
+        "aliases": [],
+        "terms": [
+            "assisted living",
+            "elderly",
+            "living",
+            "nursing",
+            "old",
+            "retired",
+            "retirement",
+            "retirement home",
+            "senior"
+        ]
+    },
+    {
+        "label": "Nutrition Supplements Store",
+        "tags": {
+            "shop": "nutrition_supplements"
+        },
+        "aliases": [],
+        "terms": [
+            "health",
+            "protein",
+            "supplement",
+            "vitamin"
+        ]
+    },
+    {
+        "label": "Nuts Shop",
+        "tags": {
+            "shop": "nuts"
+        },
+        "aliases": [],
+        "terms": [
+            "almonds",
+            "brazil nuts",
+            "cashews",
+            "chestnuts",
+            "coconuts",
+            "dried fruits",
+            "hazelnuts",
+            "macadamia",
+            "nuts",
+            "peanuts",
+            "pecans",
+            "pistachios",
+            "seeds",
+            "walnuts"
+        ]
+    },
+    {
+        "label": "Observatory",
+        "tags": {
+            "man_made": "observatory"
+        },
+        "aliases": [],
+        "terms": [
+            "astronomical",
+            "meteorological"
+        ]
+    },
+    {
+        "label": "Obstetrician / Gynecologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "gynaecology"
+        },
+        "aliases": [
+            "Gynecologist",
+            "Obstetrician"
+        ],
+        "terms": [
+            "egg",
+            "gynaecologist",
+            "gynaecology",
+            "gynecology",
+            "ob/gyn",
+            "obgyn",
+            "obstetrics",
+            "ovulation",
+            "reproductive",
+            "woman's doctor",
+            "women's doctor"
+        ]
+    },
+    {
+        "label": "Occupational Therapist",
+        "tags": {
+            "healthcare": "occupational_therapist"
+        },
+        "aliases": [],
+        "terms": [
+            "therapist",
+            "therapy"
+        ]
+    },
+    {
+        "label": "Oncologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "oncology"
+        },
+        "aliases": [],
+        "terms": [
+            "cancer",
+            "chemotherapy",
+            "oncology",
+            "tumor"
+        ]
+    },
+    {
+        "label": "Online Retailer Outpost",
+        "tags": {
+            "shop": "outpost"
+        },
+        "aliases": [],
+        "terms": [
+            "online",
+            "pick up",
+            "pickup"
+        ]
+    },
+    {
+        "label": "Ophthalmologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "ophthalmology"
+        },
+        "aliases": [],
+        "terms": [
+            "eye",
+            "eyes",
+            "glasses",
+            "ocular",
+            "ophthalmology"
+        ]
+    },
+    {
+        "label": "Optician",
+        "tags": {
+            "shop": "optician"
+        },
+        "aliases": [],
+        "terms": [
+            "eye",
+            "glasses",
+            "spectacles"
+        ]
+    },
+    {
+        "label": "Optometrist",
+        "tags": {
+            "healthcare": "optometrist"
+        },
+        "aliases": [],
+        "terms": [
+            "eye",
+            "glasses",
+            "lasik",
+            "lenses",
+            "vision"
+        ]
+    },
+    {
+        "label": "Organic Supermarket",
+        "tags": {
+            "shop": "supermarket",
+            "organic": "only"
+        },
+        "aliases": [],
+        "terms": [
+            "natural foods"
+        ]
+    },
+    {
+        "label": "Orthodontist",
+        "tags": {
+            "healthcare": "dentist",
+            "healthcare:speciality": "orthodontics"
+        },
+        "aliases": [],
+        "terms": [
+            "braces",
+            "dentistry",
+            "dentofacial orthopedics",
+            "headgear",
+            "jaw alignment",
+            "teeth",
+            "tooth"
+        ]
+    },
+    {
+        "label": "Orthopedic Surgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "orthopaedics"
+        },
+        "aliases": [
+            "Orthopedics",
+            "Orthopaedics"
+        ],
+        "terms": [
+            "orthopedic surgery"
+        ]
+    },
+    {
+        "label": "Osteopath",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "osteopathy"
+        },
+        "aliases": [
+            "Osteopathy Practitioner"
+        ],
+        "terms": []
+    },
+    {
+        "label": "Otolaryngologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "otolaryngology"
+        },
+        "aliases": [
+            "Otorhinolaryngologist"
+        ],
+        "terms": [
+            "ear",
+            "ent",
+            "head and neck surgery",
+            "nose",
+            "ohns",
+            "orl",
+            "orl–h&n",
+            "otorhinolaryngology",
+            "skull",
+            "throat"
+        ]
+    },
+    {
+        "label": "Outdoors Store",
+        "tags": {
+            "shop": "outdoor"
+        },
+        "aliases": [],
+        "terms": [
+            "camping",
+            "climbing",
+            "hiking",
+            "hobby",
+            "outdoor equipment",
+            "outdoor supplies",
+            "outfitter"
+        ]
+    },
+    {
+        "label": "Painter",
+        "tags": {
+            "craft": "painter"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Paint Store",
+        "tags": {
+            "shop": "paint"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Parish Hall",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "parish_hall"
+        },
+        "aliases": [],
+        "terms": [
+            "parish center"
+        ]
+    },
+    {
+        "label": "Park",
+        "tags": {
+            "leisure": "park"
+        },
+        "aliases": [],
+        "terms": [
+            "esplanade",
+            "estate",
+            "forest",
+            "garden",
+            "grass",
+            "green",
+            "grounds",
+            "lawn",
+            "lot",
+            "meadow",
+            "parkland",
+            "place",
+            "playground",
+            "plaza",
+            "pleasure garden",
+            "recreation area",
+            "square",
+            "tract",
+            "village green",
+            "woodland"
+        ]
+    },
+    {
+        "label": "Parking",
+        "tags": {
+            "amenity": "parking"
+        },
+        "aliases": [],
+        "terms": [
+            "automobile parking",
+            "car parking",
+            "rv parking",
+            "truck parking",
+            "vehicle parking"
+        ]
+    },
+    {
+        "label": "Parquet Layer",
+        "tags": {
+            "craft": "parquet_layer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Party Supply Store",
+        "tags": {
+            "shop": "party"
+        },
+        "aliases": [],
+        "terms": [
+            "balloons",
+            "costumes",
+            "decorations",
+            "invitations"
+        ]
+    },
+    {
+        "label": "Pasta Store",
+        "tags": {
+            "shop": "pasta"
+        },
+        "aliases": [
+            "Pasta Shop"
+        ],
+        "terms": [
+            "fresh pasta",
+            "ravioli",
+            "spaghetti"
+        ]
+    },
+    {
+        "label": "Pastry Shop",
+        "tags": {
+            "shop": "pastry"
+        },
+        "aliases": [],
+        "terms": [
+            "cake shop",
+            "cakery",
+            "chimney cake shop",
+            "cookies",
+            "patisserie"
+        ]
+    },
+    {
+        "label": "Pathologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "pathology"
+        },
+        "aliases": [],
+        "terms": [
+            "anatomic pathology",
+            "anatomical pathology",
+            "autopsy",
+            "pathology"
+        ]
+    },
+    {
+        "label": "Pawnshop",
+        "tags": {
+            "shop": "pawnbroker"
+        },
+        "aliases": [
+            "Pawnbroker",
+            "Pawn Shop"
+        ],
+        "terms": [
+            "collateral",
+            "loan",
+            "secondhand"
+        ]
+    },
+    {
+        "label": "Payment Center",
+        "tags": {
+            "amenity": "payment_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "bill pay",
+            "cash",
+            "check",
+            "currency",
+            "finance",
+            "money",
+            "tax pay"
+        ]
+    },
+    {
+        "label": "Pediatrician",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "paediatrics"
+        },
+        "aliases": [
+            "Paediatrician"
+        ],
+        "terms": [
+            "adolescents",
+            "children",
+            "infants",
+            "paediatrics"
+        ]
+    },
+    {
+        "label": "Perfume Store",
+        "tags": {
+            "shop": "perfumery"
+        },
+        "aliases": [],
+        "terms": [
+            "cologne",
+            "fragrance",
+            "perfume"
+        ]
+    },
+    {
+        "label": "Permanent Polling Place",
+        "tags": {
+            "amenity": "polling_station"
+        },
+        "aliases": [],
+        "terms": [
+            "ballot box",
+            "ballot drop",
+            "democracy",
+            "elections",
+            "polling place",
+            "vote",
+            "voting booth",
+            "voting machine"
+        ]
+    },
+    {
+        "label": "Pet Groomer",
+        "tags": {
+            "shop": "pet_grooming"
+        },
+        "aliases": [],
+        "terms": [
+            "cat",
+            "cat grooming",
+            "dog",
+            "dog grooming"
+        ]
+    },
+    {
+        "label": "Pet Store",
+        "tags": {
+            "shop": "pet"
+        },
+        "aliases": [
+            "Pet Shop"
+        ],
+        "terms": [
+            "animal",
+            "cat",
+            "dog",
+            "fish",
+            "kitten",
+            "puppy",
+            "reptile"
+        ]
+    },
+    {
+        "label": "Petting Zoo",
+        "tags": {
+            "tourism": "zoo",
+            "zoo": "petting_zoo"
+        },
+        "aliases": [],
+        "terms": [
+            "children's farm",
+            "children's zoo",
+            "farm animals",
+            "petting farm"
+        ]
+    },
+    {
+        "label": "Pharmacy Counter",
+        "tags": {
+            "amenity": "pharmacy"
+        },
+        "aliases": [],
+        "terms": [
+            "apothecary",
+            "chemist",
+            "dispensary",
+            "drug store",
+            "drugstore",
+            "medicine",
+            "prescription"
+        ]
+    },
+    {
+        "label": "Photographer",
+        "tags": {
+            "craft": "photographer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Photographic Laboratory",
+        "tags": {
+            "craft": "photographic_laboratory"
+        },
+        "aliases": [],
+        "terms": [
+            "film"
+        ]
+    },
+    {
+        "label": "Photography Store",
+        "tags": {
+            "shop": "photo"
+        },
+        "aliases": [],
+        "terms": [
+            "camera",
+            "film",
+            "lens",
+            "photo"
+        ]
+    },
+    {
+        "label": "Physical Therapist",
+        "tags": {
+            "healthcare": "physiotherapist"
+        },
+        "aliases": [
+            "Physiotherapist"
+        ],
+        "terms": [
+            "physical",
+            "therapist",
+            "therapy"
+        ]
+    },
+    {
+        "label": "Picnic Site",
+        "tags": {
+            "tourism": "picnic_site"
+        },
+        "aliases": [],
+        "terms": [
+            "camp"
+        ]
+    },
+    {
+        "label": "Piercing Studio",
+        "tags": {
+            "shop": "piercing"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Pizza Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "pizza"
+        },
+        "aliases": [],
+        "terms": [
+            "deep dish",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "lunch",
+            "slice",
+            "table",
+            "thin crust"
+        ]
+    },
+    {
+        "label": "Pizza Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "pizza"
+        },
+        "aliases": [
+            "Pizzeria"
+        ],
+        "terms": [
+            "bar",
+            "deep dish",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "lunch",
+            "slice",
+            "table",
+            "thin crust"
+        ]
+    },
+    {
+        "label": "Place of Worship",
+        "tags": {
+            "amenity": "place_of_worship"
+        },
+        "aliases": [],
+        "terms": [
+            "abbey",
+            "basilica",
+            "bethel",
+            "cathedral",
+            "chancel",
+            "chantry",
+            "chapel",
+            "church",
+            "fold",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "minster",
+            "mission",
+            "mosque",
+            "oratory",
+            "parish",
+            "religion",
+            "religious",
+            "sacellum",
+            "sanctuary",
+            "shrine",
+            "synagogue",
+            "tabernacle",
+            "temple"
+        ]
+    },
+    {
+        "label": "Planetarium",
+        "tags": {
+            "amenity": "planetarium"
+        },
+        "aliases": [],
+        "terms": [
+            "astronomy",
+            "museum",
+            "observatory"
+        ]
+    },
+    {
+        "label": "Plasterer",
+        "tags": {
+            "craft": "plasterer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Plastic Surgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "plastic_surgery"
+        },
+        "aliases": [],
+        "terms": [
+            "aesthetic surgery",
+            "cosmetic surgery",
+            "craniofacial surgery",
+            "plastic surgery",
+            "reconstructive surgery"
+        ]
+    },
+    {
+        "label": "Plumber",
+        "tags": {
+            "craft": "plumber"
+        },
+        "aliases": [],
+        "terms": [
+            "pipe",
+            "plumbing"
+        ]
+    },
+    {
+        "label": "Podiatrist",
+        "tags": {
+            "healthcare": "podiatrist"
+        },
+        "aliases": [
+            "Chiropodist",
+            "Podiatric Surgeon"
+        ],
+        "terms": [
+            "ankle",
+            "feet",
+            "foot",
+            "leg",
+            "legs",
+            "nails",
+            "podiatry"
+        ]
+    },
+    {
+        "label": "Police",
+        "tags": {
+            "amenity": "police"
+        },
+        "aliases": [],
+        "terms": [
+            "badge",
+            "constable",
+            "constabulary",
+            "cop",
+            "detective",
+            "enforcement",
+            "fed",
+            "law",
+            "officer",
+            "patrol"
+        ]
+    },
+    {
+        "label": "Political Party Office",
+        "tags": {
+            "office": "political_party"
+        },
+        "aliases": [],
+        "terms": [
+            "activist",
+            "candidate",
+            "election"
+        ]
+    },
+    {
+        "label": "Pool Supply Store",
+        "tags": {
+            "shop": "swimming_pool"
+        },
+        "aliases": [],
+        "terms": [
+            "hot tub equipment store",
+            "hot tub maintenance store",
+            "hot tub supply store",
+            "pool shop",
+            "pool store",
+            "swimming pool equipment store",
+            "swimming pool installation store",
+            "swimming pool maintenance store",
+            "swimming pool supply shop"
+        ]
+    },
+    {
+        "label": "Post Office",
+        "tags": {
+            "amenity": "post_office"
+        },
+        "aliases": [],
+        "terms": [
+            "letter",
+            "mail",
+            "package",
+            "parcel",
+            "postal service",
+            "shipping"
+        ]
+    },
+    {
+        "label": "Post Sorting Office",
+        "tags": {
+            "amenity": "post_depot"
+        },
+        "aliases": [],
+        "terms": [
+            "mail processing and distribution center",
+            "post depot"
+        ]
+    },
+    {
+        "label": "Pottery Maker",
+        "tags": {
+            "craft": "pottery"
+        },
+        "aliases": [],
+        "terms": [
+            "ceramic",
+            "kiln",
+            "pot",
+            "vase"
+        ]
+    },
+    {
+        "label": "Pottery Store",
+        "tags": {
+            "shop": "pottery"
+        },
+        "aliases": [],
+        "terms": [
+            "ceramic",
+            "pot",
+            "vase"
+        ]
+    },
+    {
+        "label": "Primary Care Physician",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "general"
+        },
+        "aliases": [
+            "General Practitioner"
+        ],
+        "terms": [
+            "family doctor",
+            "family physician",
+            "family practitioner",
+            "gp"
+        ]
+    },
+    {
+        "label": "Printer Ink Store",
+        "tags": {
+            "shop": "printer_ink"
+        },
+        "aliases": [],
+        "terms": [
+            "copier ink",
+            "fax ink",
+            "ink cartridges",
+            "toner"
+        ]
+    },
+    {
+        "label": "Prison Grounds",
+        "tags": {
+            "amenity": "prison"
+        },
+        "aliases": [],
+        "terms": [
+            "cell",
+            "correctional facility",
+            "detention center",
+            "jail"
+        ]
+    },
+    {
+        "label": "Private Investigator Office",
+        "tags": {
+            "office": "private_investigator"
+        },
+        "aliases": [],
+        "terms": [
+            "pi",
+            "private detective",
+            "private eye"
+        ]
+    },
+    {
+        "label": "Produce Stand",
+        "tags": {
+            "shop": "farm"
+        },
+        "aliases": [
+            "Farm Shop",
+            "Farm Stand"
+        ],
+        "terms": [
+            "baked goods",
+            "fresh food",
+            "fruits",
+            "greengrocer",
+            "orchard",
+            "organics",
+            "vegetables"
+        ]
+    },
+    {
+        "label": "Property Management / Leasing Office",
+        "tags": {
+            "office": "property_management"
+        },
+        "aliases": [],
+        "terms": [
+            "property rental"
+        ]
+    },
+    {
+        "label": "Psychiatrist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "psychiatry"
+        },
+        "aliases": [],
+        "terms": [
+            "psychiatry",
+            "psychology",
+            "psychotherapy"
+        ]
+    },
+    {
+        "label": "Psychic",
+        "tags": {
+            "shop": "psychic"
+        },
+        "aliases": [],
+        "terms": [
+            "astrology",
+            "crystal ball",
+            "divination",
+            "fortune teller",
+            "seer",
+            "spirit"
+        ]
+    },
+    {
+        "label": "Psychotherapist",
+        "tags": {
+            "healthcare": "psychotherapist"
+        },
+        "aliases": [
+            "Clinical Psychologist"
+        ],
+        "terms": [
+            "anxiety",
+            "counselor",
+            "depression",
+            "mental health",
+            "mind",
+            "psychology",
+            "psychotherapy",
+            "suicide",
+            "therapist",
+            "therapy"
+        ]
+    },
+    {
+        "label": "Pub",
+        "tags": {
+            "amenity": "pub"
+        },
+        "aliases": [],
+        "terms": [
+            "alcohol",
+            "bar",
+            "beer",
+            "bier",
+            "booze",
+            "dive",
+            "drink",
+            "tavern"
+        ]
+    },
+    {
+        "label": "Public Bath",
+        "tags": {
+            "amenity": "public_bath"
+        },
+        "aliases": [],
+        "terms": [
+            "foot bath",
+            "hot springs",
+            "onsen"
+        ]
+    },
+    {
+        "label": "Public Bookcase",
+        "tags": {
+            "amenity": "public_bookcase"
+        },
+        "aliases": [],
+        "terms": [
+            "book exchange shelf",
+            "book sharing",
+            "book swap",
+            "bookcrossing",
+            "community bookshelf",
+            "library",
+            "little free library",
+            "share a book",
+            "sharing books",
+            "sidewalk library",
+            "street library"
+        ]
+    },
+    {
+        "label": "Public Prosecutor's Office",
+        "tags": {
+            "office": "government",
+            "government": "prosecutor"
+        },
+        "aliases": [],
+        "terms": [
+            "attorney general",
+            "district attorney",
+            "prosecution"
+        ]
+    },
+    {
+        "label": "Pulmonologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "pulmonology"
+        },
+        "aliases": [
+            "Pneumologist",
+            "Respiratory Physician",
+            "Respirologist"
+        ],
+        "terms": [
+            "asthma",
+            "chest medicine",
+            "lung",
+            "lungs",
+            "pneumology",
+            "pneumonia",
+            "pneumonologist",
+            "pneumonology",
+            "pulmonology",
+            "respiratory medicine",
+            "respiratory tract",
+            "respirology"
+        ]
+    },
+    {
+        "label": "Quaker Friends Meeting House",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "christian",
+            "denomination": "quaker"
+        },
+        "aliases": [],
+        "terms": [
+            "christian",
+            "church",
+            "house of god",
+            "house of prayer",
+            "house of worship",
+            "religion",
+            "religious"
+        ]
+    },
+    {
+        "label": "Quasi-NGO Office",
+        "tags": {
+            "office": "quango"
+        },
+        "aliases": [],
+        "terms": [
+            "ngo",
+            "non government",
+            "non-government",
+            "organisation",
+            "organization",
+            "quasi autonomous",
+            "quasi-autonomous"
+        ]
+    },
+    {
+        "label": "Radio / Electronic Component Store",
+        "tags": {
+            "shop": "radiotechnics"
+        },
+        "aliases": [],
+        "terms": [
+            "antenna",
+            "transistor"
+        ]
+    },
+    {
+        "label": "Radiologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "radiology"
+        },
+        "aliases": [
+            "Roentgenologist"
+        ],
+        "terms": [
+            "computed tomography",
+            "ct",
+            "magnetic resonance imaging",
+            "medical ultrasonography",
+            "medical ultrasound",
+            "mri",
+            "radiology",
+            "sonography",
+            "ultrasonography"
+        ]
+    },
+    {
+        "label": "Radio Station",
+        "tags": {
+            "amenity": "studio",
+            "studio": "radio"
+        },
+        "aliases": [],
+        "terms": [
+            "am radio",
+            "fm radio",
+            "radio broadcast",
+            "radio studio"
+        ]
+    },
+    {
+        "label": "Ramen Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "ramen"
+        },
+        "aliases": [
+            "Ramen Shop"
+        ],
+        "terms": [
+            "japanese",
+            "noodles",
+            "ramen-ten",
+            "ramen-ya",
+            "soup"
+        ]
+    },
+    {
+        "label": "Ranger Station",
+        "tags": {
+            "amenity": "ranger_station"
+        },
+        "aliases": [],
+        "terms": [
+            "backcountry office",
+            "permit center",
+            "permit centre",
+            "visitor center",
+            "visitor centre",
+            "warden center",
+            "warden centre",
+            "warden office"
+        ]
+    },
+    {
+        "label": "Real Estate Office",
+        "tags": {
+            "office": "estate_agent"
+        },
+        "aliases": [],
+        "terms": [
+            "estate agent",
+            "real estate",
+            "real estate agent"
+        ]
+    },
+    {
+        "label": "Recording Studio",
+        "tags": {
+            "amenity": "studio",
+            "studio": "audio"
+        },
+        "aliases": [],
+        "terms": [
+            "audio mixing",
+            "audio production",
+            "audio recording",
+            "audio studio"
+        ]
+    },
+    {
+        "label": "Recycling Center",
+        "tags": {
+            "amenity": "recycling",
+            "recycling_type": "centre"
+        },
+        "aliases": [],
+        "terms": [
+            "bottle",
+            "can",
+            "dump",
+            "garbage",
+            "glass",
+            "recycle",
+            "rubbish",
+            "scrap",
+            "trash"
+        ]
+    },
+    {
+        "label": "Register Office",
+        "tags": {
+            "office": "government",
+            "government": "register_office"
+        },
+        "aliases": [],
+        "terms": [
+            "birth",
+            "certificate",
+            "clerk",
+            "death",
+            "marriage"
+        ]
+    },
+    {
+        "label": "Rehabilitation Facility",
+        "tags": {
+            "healthcare": "rehabilitation"
+        },
+        "aliases": [],
+        "terms": [
+            "rehab",
+            "therapist",
+            "therapy"
+        ]
+    },
+    {
+        "label": "Religious Office",
+        "tags": {
+            "office": "religion"
+        },
+        "aliases": [],
+        "terms": [
+            "rector",
+            "vicar"
+        ]
+    },
+    {
+        "label": "Religious Store",
+        "tags": {
+            "shop": "religion"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Rental Shop",
+        "tags": {
+            "shop": "rental"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Repair Shop",
+        "tags": {
+            "shop": "repair"
+        },
+        "aliases": [],
+        "terms": [
+            "broken",
+            "fixit shop",
+            "maintenance",
+            "mend",
+            "patch",
+            "refurbish",
+            "rehabilitate",
+            "tinker"
+        ]
+    },
+    {
+        "label": "Research Institute Grounds",
+        "tags": {
+            "amenity": "research_institute"
+        },
+        "aliases": [],
+        "terms": [
+            "applied research",
+            "experimentation",
+            "r & d",
+            "r and d",
+            "r&d",
+            "research and development",
+            "research institution",
+            "research laboratory",
+            "research labs"
+        ]
+    },
+    {
+        "label": "Research Office",
+        "tags": {
+            "office": "research"
+        },
+        "aliases": [],
+        "terms": [
+            "r and d",
+            "r&d",
+            "research and development",
+            "research lab",
+            "rnd"
+        ]
+    },
+    {
+        "label": "Residential Garden",
+        "tags": {
+            "leisure": "garden",
+            "garden:type": "residential"
+        },
+        "aliases": [],
+        "terms": [
+            "back garden",
+            "backyard",
+            "domestic garden",
+            "front garden",
+            "front yard"
+        ]
+    },
+    {
+        "label": "Resort",
+        "tags": {
+            "leisure": "resort"
+        },
+        "aliases": [],
+        "terms": [
+            "recreation center",
+            "sanatorium",
+            "ski and snowboard resort",
+            "vacation resort",
+            "winter sports resort"
+        ]
+    },
+    {
+        "label": "Restaurant",
+        "tags": {
+            "amenity": "restaurant"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "brasserie",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "coffee",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Rheumatologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "rheumatology"
+        },
+        "aliases": [],
+        "terms": [
+            "lupus",
+            "oteoporosis",
+            "rheuma",
+            "rheumatology"
+        ]
+    },
+    {
+        "label": "Rice Store",
+        "tags": {
+            "shop": "rice"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Rigger",
+        "tags": {
+            "craft": "rigger"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Roofer",
+        "tags": {
+            "craft": "roofer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Rural Supplies Store",
+        "tags": {
+            "shop": "country_store"
+        },
+        "aliases": [
+            "Country Store"
+        ],
+        "terms": []
+    },
+    {
+        "label": "RV Dealership",
+        "tags": {
+            "shop": "caravan"
+        },
+        "aliases": [],
+        "terms": [
+            "auto",
+            "camper",
+            "recreational vehicle"
+        ]
+    },
+    {
+        "label": "RV Park",
+        "tags": {
+            "tourism": "caravan_site"
+        },
+        "aliases": [],
+        "terms": [
+            "camper",
+            "motor home"
+        ]
+    },
+    {
+        "label": "Saddler",
+        "tags": {
+            "craft": "saddler"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Safari Park",
+        "tags": {
+            "tourism": "zoo",
+            "zoo": "safari_park"
+        },
+        "aliases": [],
+        "terms": [
+            "drive-in zoo",
+            "drive-through zoo"
+        ]
+    },
+    {
+        "label": "Sailmaker",
+        "tags": {
+            "craft": "sailmaker"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Sample Collection Facility",
+        "tags": {
+            "healthcare": "sample_collection"
+        },
+        "aliases": [],
+        "terms": [
+            "blood sample collection",
+            "diagnostic",
+            "laboratory",
+            "medical",
+            "urine sample collection"
+        ]
+    },
+    {
+        "label": "Sandwich Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "sandwich"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "cafe",
+            "café",
+            "deli",
+            "deli sandwich",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "meat",
+            "table"
+        ]
+    },
+    {
+        "label": "Sauna",
+        "tags": {
+            "leisure": "sauna"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Sawmill",
+        "tags": {
+            "craft": "sawmill"
+        },
+        "aliases": [],
+        "terms": [
+            "lumber"
+        ]
+    },
+    {
+        "label": "Scaffolder",
+        "tags": {
+            "craft": "scaffolder"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Scrap Yard",
+        "tags": {
+            "industrial": "scrap_yard"
+        },
+        "aliases": [],
+        "terms": [
+            "car",
+            "junk",
+            "metal",
+            "salvage",
+            "scrap",
+            "u-pull-it",
+            "vehicle",
+            "wreck",
+            "yard"
+        ]
+    },
+    {
+        "label": "Scuba Diving Shop",
+        "tags": {
+            "shop": "scuba_diving"
+        },
+        "aliases": [],
+        "terms": [
+            "diving",
+            "scuba",
+            "snorkel"
+        ]
+    },
+    {
+        "label": "Sculptor",
+        "tags": {
+            "craft": "sculptor"
+        },
+        "aliases": [],
+        "terms": [
+            "sculpter"
+        ]
+    },
+    {
+        "label": "Seafood Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "seafood"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "clams",
+            "crab",
+            "crustaceans",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "fish",
+            "grill",
+            "lobsters",
+            "lunch",
+            "molluscs",
+            "octopus",
+            "oysters",
+            "shellfish",
+            "shrimp",
+            "squid",
+            "table"
+        ]
+    },
+    {
+        "label": "Seafood Shop",
+        "tags": {
+            "shop": "seafood"
+        },
+        "aliases": [
+            "Fishmonger"
+        ],
+        "terms": [
+            "fish"
+        ]
+    },
+    {
+        "label": "Secondhand Clothing Store",
+        "tags": {
+            "shop": "clothes",
+            "second_hand": "only"
+        },
+        "aliases": [],
+        "terms": [
+            "blouses",
+            "clothes",
+            "consignment",
+            "dresses",
+            "pants",
+            "preowned",
+            "second hand",
+            "shirts",
+            "shorts",
+            "skirts",
+            "slacks",
+            "suits",
+            "used",
+            "vintage"
+        ]
+    },
+    {
+        "label": "Security Office",
+        "tags": {
+            "office": "security"
+        },
+        "aliases": [],
+        "terms": [
+            "mall cop",
+            "protective agent",
+            "safety office",
+            "security agent",
+            "security guard",
+            "security inspector",
+            "security officer",
+            "watchman",
+            "watchmen"
+        ]
+    },
+    {
+        "label": "Senior Assisted Living Facility",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "assisted_living",
+            "social_facility:for": "senior"
+        },
+        "aliases": [],
+        "terms": [
+            "assisted living",
+            "care home",
+            "elderly",
+            "living",
+            "old",
+            "retired",
+            "retirement",
+            "retirement home",
+            "senior"
+        ]
+    },
+    {
+        "label": "Sewing Supply Shop",
+        "tags": {
+            "shop": "sewing"
+        },
+        "aliases": [],
+        "terms": [
+            "haberdashery"
+        ]
+    },
+    {
+        "label": "Shinto Shrine",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "shinto"
+        },
+        "aliases": [],
+        "terms": [
+            "kami",
+            "religion",
+            "religious",
+            "torii"
+        ]
+    },
+    {
+        "label": "Shoemaker",
+        "tags": {
+            "craft": "shoemaker"
+        },
+        "aliases": [],
+        "terms": [
+            "cobbler"
+        ]
+    },
+    {
+        "label": "Shoe Repair Shop",
+        "tags": {
+            "shop": "shoe_repair"
+        },
+        "aliases": [],
+        "terms": [
+            "cobbler"
+        ]
+    },
+    {
+        "label": "Shoe Store",
+        "tags": {
+            "shop": "shoes"
+        },
+        "aliases": [],
+        "terms": [
+            "boots",
+            "cleats",
+            "clogs",
+            "footwear",
+            "heels",
+            "loafers",
+            "oxfords",
+            "sandals",
+            "shoes",
+            "slippers",
+            "sneakers"
+        ]
+    },
+    {
+        "label": "Shooting Range Facility",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "shooting"
+        },
+        "aliases": [],
+        "terms": [
+            "firing range",
+            "gun practice",
+            "gun range",
+            "shooting club",
+            "shooting gallery",
+            "shooting practice",
+            "target practice"
+        ]
+    },
+    {
+        "label": "Signmaker",
+        "tags": {
+            "craft": "signmaker"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Sikh Temple",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "sikh"
+        },
+        "aliases": [],
+        "terms": [
+            "gurudwara",
+            "religion",
+            "religious",
+            "temple"
+        ]
+    },
+    {
+        "label": "Slaughterhouse",
+        "tags": {
+            "industrial": "slaughterhouse"
+        },
+        "aliases": [],
+        "terms": [
+            "abattoir",
+            "beef",
+            "butchery",
+            "calf",
+            "chicken",
+            "cow",
+            "killing house",
+            "meat",
+            "pig",
+            "pork",
+            "poultry",
+            "shambles",
+            "stockyard"
+        ]
+    },
+    {
+        "label": "Social Center",
+        "tags": {
+            "amenity": "social_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "community center",
+            "community hall",
+            "event",
+            "fraternal",
+            "fraternity",
+            "hall",
+            "organization",
+            "professional",
+            "society",
+            "sorority",
+            "union",
+            "vetern"
+        ]
+    },
+    {
+        "label": "Social Facility",
+        "tags": {
+            "amenity": "social_facility"
+        },
+        "aliases": [],
+        "terms": [
+            "community",
+            "group home",
+            "halfway house",
+            "nonprofit",
+            "social services"
+        ]
+    },
+    {
+        "label": "Social Services Day Care / Day Center",
+        "tags": {
+            "amenity": "social_facility",
+            "social_facility": "day_care"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Spanish Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "spanish"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Speech Therapist",
+        "tags": {
+            "healthcare": "speech_therapist"
+        },
+        "aliases": [],
+        "terms": [
+            "speech",
+            "therapist",
+            "therapy",
+            "voice"
+        ]
+    },
+    {
+        "label": "Spice Shop",
+        "tags": {
+            "shop": "spices"
+        },
+        "aliases": [],
+        "terms": [
+            "chili",
+            "cinnamon",
+            "curry",
+            "ginger",
+            "herbs",
+            "pepper",
+            "saffron",
+            "salt",
+            "spice store",
+            "spices",
+            "turmeric",
+            "wasabi"
+        ]
+    },
+    {
+        "label": "Sporting Goods Store",
+        "tags": {
+            "shop": "sports"
+        },
+        "aliases": [],
+        "terms": [
+            "athletics",
+            "equestrian",
+            "fitness",
+            "hobby"
+        ]
+    },
+    {
+        "label": "Sports Center / Complex",
+        "tags": {
+            "leisure": "sports_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "athletic center",
+            "athletic centre",
+            "recreation center",
+            "recreation centre",
+            "sports centre",
+            "sports complex"
+        ]
+    },
+    {
+        "label": "Stadium",
+        "tags": {
+            "leisure": "stadium"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Stationery Store",
+        "tags": {
+            "shop": "stationery"
+        },
+        "aliases": [
+            "Office Supply Store"
+        ],
+        "terms": [
+            "card",
+            "paper",
+            "stationary"
+        ]
+    },
+    {
+        "label": "Steakhouse",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "steak_house"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "beef",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "chop house",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "steak house",
+            "table"
+        ]
+    },
+    {
+        "label": "Stonemason",
+        "tags": {
+            "craft": "stonemason"
+        },
+        "aliases": [],
+        "terms": [
+            "masonry"
+        ]
+    },
+    {
+        "label": "Storage Rental",
+        "tags": {
+            "shop": "storage_rental"
+        },
+        "aliases": [],
+        "terms": [
+            "device storage",
+            "garages",
+            "self storage",
+            "self-service storage",
+            "storage lockers",
+            "storage units"
+        ]
+    },
+    {
+        "label": "Street-side Parking",
+        "tags": {
+            "amenity": "parking",
+            "parking": "street_side"
+        },
+        "aliases": [],
+        "terms": [
+            "automobile parking",
+            "car parking",
+            "road-side parking",
+            "roadside parking",
+            "street parking",
+            "streetside parking",
+            "vehicle parking"
+        ]
+    },
+    {
+        "label": "Strip club",
+        "tags": {
+            "amenity": "stripclub"
+        },
+        "aliases": [],
+        "terms": [
+            "18+",
+            "adult",
+            "cabaret",
+            "gentlemen",
+            "lap dance",
+            "porn",
+            "sex",
+            "strip",
+            "striptease"
+        ]
+    },
+    {
+        "label": "Studio",
+        "tags": {
+            "amenity": "studio"
+        },
+        "aliases": [],
+        "terms": [
+            "radio",
+            "recording",
+            "television",
+            "tv studio"
+        ]
+    },
+    {
+        "label": "Suits Store",
+        "tags": {
+            "shop": "clothes",
+            "clothes": "suits"
+        },
+        "aliases": [],
+        "terms": [
+            "businessman",
+            "necktie",
+            "tie"
+        ]
+    },
+    {
+        "label": "Supermarket",
+        "tags": {
+            "shop": "supermarket"
+        },
+        "aliases": [],
+        "terms": [
+            "food market",
+            "grocery",
+            "grocery store",
+            "market",
+            "shop",
+            "store"
+        ]
+    },
+    {
+        "label": "Surface Parking Lot",
+        "tags": {
+            "amenity": "parking",
+            "parking": "surface"
+        },
+        "aliases": [],
+        "terms": [
+            "at-grade parking",
+            "automobile parking",
+            "car lot",
+            "car park",
+            "car parking",
+            "ground level parking",
+            "open air parking",
+            "parking lot",
+            "rv parking",
+            "surface lot",
+            "surface parking",
+            "truck parking",
+            "vehicle parking"
+        ]
+    },
+    {
+        "label": "Surveyor Office",
+        "tags": {
+            "office": "surveyor"
+        },
+        "aliases": [],
+        "terms": [
+            "surveying"
+        ]
+    },
+    {
+        "label": "Sushi Fast Food",
+        "tags": {
+            "amenity": "fast_food",
+            "cuisine": "sushi"
+        },
+        "aliases": [],
+        "terms": [
+            "breakfast",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive thru",
+            "drive-in",
+            "drive-through",
+            "eat",
+            "food truck",
+            "lunch",
+            "restaurant",
+            "table",
+            "takeaway",
+            "takeout"
+        ]
+    },
+    {
+        "label": "Sushi Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "sushi"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Swimming Pool Facility",
+        "tags": {
+            "leisure": "sports_centre",
+            "sport": "swimming"
+        },
+        "aliases": [],
+        "terms": [
+            "dive",
+            "water"
+        ]
+    },
+    {
+        "label": "Swinger Club",
+        "tags": {
+            "amenity": "swingerclub"
+        },
+        "aliases": [
+            "Sex Club"
+        ],
+        "terms": [
+            "18+",
+            "adult",
+            "lifestyle club",
+            "porn",
+            "sex",
+            "strip",
+            "swinger"
+        ]
+    },
+    {
+        "label": "Tabletop Game Store",
+        "tags": {
+            "shop": "games"
+        },
+        "aliases": [],
+        "terms": [
+            "board game",
+            "card game",
+            "dice game",
+            "game shop",
+            "hobby",
+            "larp",
+            "live action role-playing game",
+            "miniature wargame",
+            "role-playing",
+            "strategy game",
+            "wargame"
+        ]
+    },
+    {
+        "label": "Tailor",
+        "tags": {
+            "shop": "tailor"
+        },
+        "aliases": [],
+        "terms": [
+            "clothes",
+            "suit"
+        ]
+    },
+    {
+        "label": "Tanning Salon",
+        "tags": {
+            "shop": "beauty",
+            "beauty": "tanning"
+        },
+        "aliases": [],
+        "terms": [
+            "solarium",
+            "sunbed"
+        ]
+    },
+    {
+        "label": "Taoist Temple",
+        "tags": {
+            "amenity": "place_of_worship",
+            "religion": "taoist"
+        },
+        "aliases": [],
+        "terms": [
+            "daoist",
+            "monastery",
+            "religion",
+            "religious",
+            "temple"
+        ]
+    },
+    {
+        "label": "Tattoo Parlor",
+        "tags": {
+            "shop": "tattoo"
+        },
+        "aliases": [],
+        "terms": [
+            "ink",
+            "piercing"
+        ]
+    },
+    {
+        "label": "Tax Advisor Office",
+        "tags": {
+            "office": "tax_advisor"
+        },
+        "aliases": [],
+        "terms": [
+            "tax",
+            "tax consultant"
+        ]
+    },
+    {
+        "label": "Tax and Revenue Office",
+        "tags": {
+            "office": "government",
+            "government": "tax"
+        },
+        "aliases": [],
+        "terms": [
+            "fiscal authorities",
+            "revenue office",
+            "tax office"
+        ]
+    },
+    {
+        "label": "Teahouse",
+        "tags": {
+            "amenity": "cafe",
+            "cuisine": "tea"
+        },
+        "aliases": [],
+        "terms": [
+            "black tea",
+            "green tea",
+            "hot drinks",
+            "oolong tea",
+            "tea",
+            "tea drink",
+            "tea house",
+            "tea room",
+            "tearoom",
+            "white tea",
+            "yellow tea"
+        ]
+    },
+    {
+        "label": "Tea Store",
+        "tags": {
+            "shop": "tea"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Telecom Office",
+        "tags": {
+            "office": "telecommunication"
+        },
+        "aliases": [],
+        "terms": [
+            "communication",
+            "internet service provider",
+            "isp",
+            "network",
+            "telephone",
+            "voice"
+        ]
+    },
+    {
+        "label": "Telecom Retail Store",
+        "tags": {
+            "shop": "telecommunication"
+        },
+        "aliases": [],
+        "terms": [
+            "communication",
+            "internet service provider",
+            "isp",
+            "network",
+            "telephone",
+            "voice"
+        ]
+    },
+    {
+        "label": "Telephone",
+        "tags": {
+            "amenity": "telephone"
+        },
+        "aliases": [],
+        "terms": [
+            "pay phone",
+            "payphone",
+            "phone",
+            "phone booth",
+            "public phone",
+            "public telephone"
+        ]
+    },
+    {
+        "label": "Television Station",
+        "tags": {
+            "amenity": "studio",
+            "studio": "television"
+        },
+        "aliases": [],
+        "terms": [
+            "television broadcast",
+            "television studio",
+            "tv broadcast",
+            "tv station",
+            "tv studio"
+        ]
+    },
+    {
+        "label": "Thai Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "thai"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Theater",
+        "tags": {
+            "amenity": "theatre"
+        },
+        "aliases": [],
+        "terms": [
+            "musical",
+            "performance",
+            "play",
+            "theatre"
+        ]
+    },
+    {
+        "label": "Theme Park",
+        "tags": {
+            "tourism": "theme_park"
+        },
+        "aliases": [],
+        "terms": [
+            "amusement park",
+            "fun park"
+        ]
+    },
+    {
+        "label": "Therapist Office",
+        "tags": {
+            "office": "therapist"
+        },
+        "aliases": [],
+        "terms": [
+            "therapy"
+        ]
+    },
+    {
+        "label": "Thrift Store",
+        "tags": {
+            "shop": "second_hand"
+        },
+        "aliases": [
+            "Thrift Shop",
+            "Consignment Store",
+            "Resale Shop",
+            "Secondhand Shop"
+        ],
+        "terms": [
+            "preowned",
+            "resale",
+            "second-hand",
+            "used",
+            "vintage"
+        ]
+    },
+    {
+        "label": "Ticket Seller",
+        "tags": {
+            "shop": "ticket"
+        },
+        "aliases": [
+            "Ticket Vendor",
+            "Ticket Booth"
+        ],
+        "terms": [
+            "box office"
+        ]
+    },
+    {
+        "label": "Tiler",
+        "tags": {
+            "craft": "tiler"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Tile Shop",
+        "tags": {
+            "shop": "tiles"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Tinsmith",
+        "tags": {
+            "craft": "tinsmith"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Tire Store",
+        "tags": {
+            "shop": "tyres"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Tobacco Shop",
+        "tags": {
+            "shop": "tobacco"
+        },
+        "aliases": [],
+        "terms": [
+            "cigarettes",
+            "cigars"
+        ]
+    },
+    {
+        "label": "Tool Rental",
+        "tags": {
+            "shop": "tool_hire"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Tour Guide Office",
+        "tags": {
+            "office": "guide"
+        },
+        "aliases": [],
+        "terms": [
+            "dive guide",
+            "mountain guide",
+            "tour guide"
+        ]
+    },
+    {
+        "label": "Tourist Information Office",
+        "tags": {
+            "tourism": "information",
+            "information": "office"
+        },
+        "aliases": [],
+        "terms": [
+            "information office",
+            "tour guide",
+            "tourism office",
+            "tourist information center",
+            "tourist office",
+            "visitors center",
+            "visitors information center",
+            "welcome center"
+        ]
+    },
+    {
+        "label": "Town Hall",
+        "tags": {
+            "amenity": "townhall"
+        },
+        "aliases": [],
+        "terms": [
+            "city",
+            "courthouse",
+            "government",
+            "municipal",
+            "village"
+        ]
+    },
+    {
+        "label": "Toy Store",
+        "tags": {
+            "shop": "toys"
+        },
+        "aliases": [],
+        "terms": [
+            "games",
+            "hobby",
+            "teddy"
+        ]
+    },
+    {
+        "label": "Trade Shop",
+        "tags": {
+            "shop": "trade"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Traditional Chinese Medicine Practitioner",
+        "tags": {
+            "healthcare": "alternative",
+            "healthcare:speciality": "traditional_chinese_medicine"
+        },
+        "aliases": [],
+        "terms": [
+            "die da",
+            "dit da",
+            "reiki",
+            "shiatsu",
+            "tcm",
+            "tui na"
+        ]
+    },
+    {
+        "label": "Trail Riding Station",
+        "tags": {
+            "tourism": "trail_riding_station"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Trampoline Park",
+        "tags": {
+            "leisure": "trampoline_park"
+        },
+        "aliases": [],
+        "terms": [
+            "bounce",
+            "jump",
+            "spring"
+        ]
+    },
+    {
+        "label": "Translation Office",
+        "tags": {
+            "office": "translator"
+        },
+        "aliases": [],
+        "terms": [
+            "translation",
+            "translation agency",
+            "translator"
+        ]
+    },
+    {
+        "label": "Trauma Surgeon",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "trauma"
+        },
+        "aliases": [],
+        "terms": [
+            "surgery",
+            "trauma surgery"
+        ]
+    },
+    {
+        "label": "Travel Agency",
+        "tags": {
+            "shop": "travel_agency"
+        },
+        "aliases": [],
+        "terms": [
+            "cruises",
+            "flights",
+            "holiday",
+            "hotels",
+            "tickets",
+            "tour operator",
+            "tours",
+            "travel packages",
+            "vacation"
+        ]
+    },
+    {
+        "label": "Trophy Shop",
+        "tags": {
+            "shop": "trophy"
+        },
+        "aliases": [],
+        "terms": [
+            "awards",
+            "engravings",
+            "medals",
+            "plaques",
+            "trophy store"
+        ]
+    },
+    {
+        "label": "Turkish Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "turkish"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Ukrainian Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "ukrainian"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Underground Parking",
+        "tags": {
+            "amenity": "parking",
+            "parking": "underground"
+        },
+        "aliases": [],
+        "terms": [
+            "automobile parking",
+            "car lot",
+            "car parking",
+            "rv parking",
+            "subsurface parking",
+            "truck parking",
+            "vehicle parking"
+        ]
+    },
+    {
+        "label": "Underwear Store",
+        "tags": {
+            "shop": "clothes",
+            "clothes": "underwear"
+        },
+        "aliases": [],
+        "terms": [
+            "boutique",
+            "boxers",
+            "bras",
+            "brassieres",
+            "briefs",
+            "dessous",
+            "fashion",
+            "lingerie",
+            "panties",
+            "slips",
+            "socks",
+            "stockings",
+            "underclothes",
+            "undergarments",
+            "underpants",
+            "undies"
+        ]
+    },
+    {
+        "label": "Upholsterer",
+        "tags": {
+            "craft": "upholsterer"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Urologist",
+        "tags": {
+            "amenity": "doctors",
+            "healthcare:speciality": "urology"
+        },
+        "aliases": [],
+        "terms": [
+            "adrenal glands",
+            "bladder",
+            "epididymis",
+            "kidney",
+            "penis",
+            "prostate",
+            "reproductive",
+            "scrotum",
+            "testicles",
+            "testis",
+            "ureters",
+            "urethra",
+            "urinary",
+            "urology"
+        ]
+    },
+    {
+        "label": "Used Car Dealership",
+        "tags": {
+            "shop": "car",
+            "second_hand": "only"
+        },
+        "aliases": [],
+        "terms": [
+            "automobile",
+            "automotive"
+        ]
+    },
+    {
+        "label": "Vacant Shop",
+        "tags": {
+            "shop": "vacant"
+        },
+        "aliases": [],
+        "terms": [
+            "empty"
+        ]
+    },
+    {
+        "label": "Vacuum Cleaner Store",
+        "tags": {
+            "shop": "vacuum_cleaner"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Vehicle Inspection",
+        "tags": {
+            "amenity": "vehicle_inspection"
+        },
+        "aliases": [],
+        "terms": [
+            "car inspection"
+        ]
+    },
+    {
+        "label": "Veterinary",
+        "tags": {
+            "amenity": "veterinary"
+        },
+        "aliases": [],
+        "terms": [
+            "animal hospital",
+            "pet clinic",
+            "pet doctor",
+            "veterinarian"
+        ]
+    },
+    {
+        "label": "Veterinary Pharmacy",
+        "tags": {
+            "amenity": "veterinary_pharmacy"
+        },
+        "aliases": [
+            "Animal Pharmacy"
+        ],
+        "terms": [
+            "animal medication",
+            "pet clinic",
+            "pet doctor",
+            "pet meds",
+            "pet pharmacy",
+            "pet prescriptions",
+            "vet pharmacy",
+            "veterinarian",
+            "veterinary compounding",
+            "veterinary supplies"
+        ]
+    },
+    {
+        "label": "Video Game Store",
+        "tags": {
+            "shop": "video_games"
+        },
+        "aliases": [],
+        "terms": [
+            "hobby"
+        ]
+    },
+    {
+        "label": "Video Store",
+        "tags": {
+            "shop": "video"
+        },
+        "aliases": [],
+        "terms": [
+            "dvd",
+            "hobby",
+            "vhs",
+            "video casette",
+            "video cassette"
+        ]
+    },
+    {
+        "label": "Vietnamese Restaurant",
+        "tags": {
+            "amenity": "restaurant",
+            "cuisine": "vietnamese"
+        },
+        "aliases": [],
+        "terms": [
+            "bar",
+            "breakfast",
+            "cafe",
+            "café",
+            "canteen",
+            "dine",
+            "dining",
+            "dinner",
+            "drive-in",
+            "eat",
+            "grill",
+            "lunch",
+            "table"
+        ]
+    },
+    {
+        "label": "Village Hall",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "village_hall"
+        },
+        "aliases": [],
+        "terms": [
+            "village community center"
+        ]
+    },
+    {
+        "label": "Visitor Center",
+        "tags": {
+            "tourism": "information",
+            "information": "visitor_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "visitors center",
+            "visitors information center",
+            "welcome center"
+        ]
+    },
+    {
+        "label": "Waste Transfer Station",
+        "tags": {
+            "amenity": "waste_transfer_station"
+        },
+        "aliases": [],
+        "terms": [
+            "dump",
+            "garbage",
+            "recycling",
+            "rubbish",
+            "scrap",
+            "trash"
+        ]
+    },
+    {
+        "label": "Wastewater Plant",
+        "tags": {
+            "man_made": "wastewater_plant"
+        },
+        "aliases": [],
+        "terms": [
+            "reclamation plant",
+            "sewage",
+            "wastewater treatment plant",
+            "wastewater treatment works",
+            "water treatment plant",
+            "wwtp"
+        ]
+    },
+    {
+        "label": "Watches Shop",
+        "tags": {
+            "shop": "watches"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Watchmaker",
+        "tags": {
+            "craft": "watchmaker"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Watermill",
+        "tags": {
+            "man_made": "watermill"
+        },
+        "aliases": [],
+        "terms": [
+            "mill",
+            "water",
+            "water wheel",
+            "waterwheel",
+            "wheel"
+        ]
+    },
+    {
+        "label": "Water Park",
+        "tags": {
+            "leisure": "water_park"
+        },
+        "aliases": [],
+        "terms": [
+            "dive",
+            "pool",
+            "swim"
+        ]
+    },
+    {
+        "label": "Watersport / Swim Shop",
+        "tags": {
+            "shop": "water_sports"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Water Utility Office",
+        "tags": {
+            "office": "water_utility"
+        },
+        "aliases": [],
+        "terms": [
+            "utility",
+            "water board"
+        ]
+    },
+    {
+        "label": "Weapon Shop",
+        "tags": {
+            "shop": "weapons"
+        },
+        "aliases": [],
+        "terms": [
+            "ammo",
+            "gun",
+            "knife",
+            "knives"
+        ]
+    },
+    {
+        "label": "Wedding Clothes Store",
+        "tags": {
+            "shop": "clothes",
+            "clothes": "wedding"
+        },
+        "aliases": [],
+        "terms": [
+            "boutique",
+            "bridal",
+            "bride",
+            "bridegroom",
+            "bridesmaid",
+            "groom",
+            "groomsman",
+            "marriage outfits",
+            "tuxedo",
+            "wedding dress",
+            "wedding gown"
+        ]
+    },
+    {
+        "label": "Wholesale Store",
+        "tags": {
+            "shop": "wholesale"
+        },
+        "aliases": [],
+        "terms": [
+            "cash and carry",
+            "warehouse club"
+        ]
+    },
+    {
+        "label": "Wig Shop",
+        "tags": {
+            "shop": "wigs"
+        },
+        "aliases": [],
+        "terms": [
+            "hair extensions",
+            "hair extentions"
+        ]
+    },
+    {
+        "label": "Wildlife Park",
+        "tags": {
+            "tourism": "zoo",
+            "zoo": "wildlife_park"
+        },
+        "aliases": [],
+        "terms": [
+            "indigenous animals"
+        ]
+    },
+    {
+        "label": "Window Blind Store",
+        "tags": {
+            "shop": "window_blind"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Window Construction",
+        "tags": {
+            "craft": "window_construction"
+        },
+        "aliases": [],
+        "terms": [
+            "glass"
+        ]
+    },
+    {
+        "label": "Winery",
+        "tags": {
+            "craft": "winery"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Wine Shop",
+        "tags": {
+            "shop": "wine"
+        },
+        "aliases": [],
+        "terms": []
+    },
+    {
+        "label": "Workwear Store",
+        "tags": {
+            "shop": "clothes",
+            "clothes": "workwear"
+        },
+        "aliases": [],
+        "terms": [
+            "craftsman",
+            "safety footwear"
+        ]
+    },
+    {
+        "label": "Yoga Studio",
+        "tags": {
+            "leisure": "fitness_centre",
+            "sport": "yoga"
+        },
+        "aliases": [],
+        "terms": [
+            "asanas",
+            "meditation",
+            "modern yoga",
+            "studio"
+        ]
+    },
+    {
+        "label": "Youth Center",
+        "tags": {
+            "amenity": "community_centre",
+            "community_centre": "youth_centre"
+        },
+        "aliases": [],
+        "terms": [
+            "youth centre",
+            "youth club"
+        ]
+    },
+    {
+        "label": "Zoo",
+        "tags": {
+            "tourism": "zoo"
+        },
+        "aliases": [],
+        "terms": [
+            "animal"
+        ]
+    }
+]

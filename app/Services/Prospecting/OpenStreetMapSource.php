@@ -7,6 +7,7 @@ use App\DataTransferObjects\NormalisedBusiness;
 use App\DataTransferObjects\ProspectingSearchCriteria;
 use App\DataTransferObjects\ProspectingSearchResult;
 use App\Support\ContactValues;
+use App\Support\OpenStreetMapCategories;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -16,48 +17,6 @@ class OpenStreetMapSource implements ProspectingSource
     private const OVERPASS_QUERY_TIMEOUT = 20;
 
     private const REQUEST_TIMEOUT = 25;
-
-    /**
-     * Common search terms mapped to OSM amenity/shop/office tags.
-     *
-     * @var array<string, array<string, string>>
-     */
-    private const CATEGORY_MAP = [
-        'dentist' => ['amenity' => 'dentist'],
-        'dental' => ['amenity' => 'dentist'],
-        'doctor' => ['amenity' => 'doctors'],
-        'pharmacy' => ['amenity' => 'pharmacy'],
-        'restaurant' => ['amenity' => 'restaurant'],
-        'cafe' => ['amenity' => 'cafe'],
-        'pub' => ['amenity' => 'pub'],
-        'bar' => ['amenity' => 'bar'],
-        'hairdresser' => ['shop' => 'hairdresser'],
-        'salon' => ['shop' => 'beauty'],
-        'beauty' => ['shop' => 'beauty'],
-        'gym' => ['leisure' => 'fitness_centre'],
-        'fitness' => ['leisure' => 'fitness_centre'],
-        'accountant' => ['office' => 'accountant'],
-        'lawyer' => ['office' => 'lawyer'],
-        'solicitor' => ['office' => 'lawyer'],
-        'estate agent' => ['office' => 'estate_agent'],
-        'real estate' => ['office' => 'estate_agent'],
-        'insurance' => ['office' => 'insurance'],
-        'plumber' => ['craft' => 'plumber'],
-        'electrician' => ['craft' => 'electrician'],
-        'carpenter' => ['craft' => 'carpenter'],
-        'manufacturing' => ['man_made' => 'works'],
-        'manufacturer' => ['man_made' => 'works'],
-        'factory' => ['man_made' => 'works'],
-        'baker' => ['shop' => 'bakery'],
-        'butcher' => ['shop' => 'butcher'],
-        'supermarket' => ['shop' => 'supermarket'],
-        'car repair' => ['shop' => 'car_repair'],
-        'mechanic' => ['shop' => 'car_repair'],
-        'garage' => ['shop' => 'car_repair'],
-        'hotel' => ['tourism' => 'hotel'],
-        'vet' => ['amenity' => 'veterinary'],
-        'veterinary' => ['amenity' => 'veterinary'],
-    ];
 
     public function __construct(private readonly ?string $apiKey = null) {}
 
@@ -95,21 +54,7 @@ class OpenStreetMapSource implements ProspectingSource
      */
     private function resolveTag(string $searchQuery): ?array
     {
-        $normalised = strtolower(trim($searchQuery));
-
-        // Direct match
-        if (isset(self::CATEGORY_MAP[$normalised])) {
-            return self::CATEGORY_MAP[$normalised];
-        }
-
-        // Partial match — find first category key that's contained in the query
-        foreach (self::CATEGORY_MAP as $keyword => $tag) {
-            if (str_contains($normalised, $keyword)) {
-                return $tag;
-            }
-        }
-
-        return null;
+        return OpenStreetMapCategories::tagsFor($searchQuery);
     }
 
     /**
@@ -117,16 +62,22 @@ class OpenStreetMapSource implements ProspectingSource
      */
     private function buildOverpassQuery(array $tag, ProspectingSearchCriteria $criteria): string
     {
-        $key = array_key_first($tag);
-        $value = $tag[$key];
+        $conditions = collect($tag)
+            ->map(fn (string $value, string $key): string => sprintf(
+                '["%s"="%s"]',
+                $this->escapeOverpassLiteral($key),
+                $this->escapeOverpassLiteral($value),
+            ))
+            ->implode('');
         $radius = min($criteria->radiusMetres(), 50_000); // Overpass safe cap: 50km
         $timeout = self::OVERPASS_QUERY_TIMEOUT;
 
         return <<<OVERPASS
         [out:json][timeout:{$timeout}];
         (
-            node["{$key}"="{$value}"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            way["{$key}"="{$value}"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node{$conditions}(around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way{$conditions}(around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation{$conditions}(around:{$radius},{$criteria->latitude},{$criteria->longitude});
         );
         out center body 200;
         OVERPASS;
@@ -134,19 +85,34 @@ class OpenStreetMapSource implements ProspectingSource
 
     private function searchByName(ProspectingSearchCriteria $criteria): ProspectingSearchResult
     {
-        $escapedName = addslashes($criteria->query);
+        $escapedName = json_encode(
+            preg_quote(trim($criteria->query), '/'),
+            JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+        );
         $radius = min($criteria->radiusMetres(), 50_000); // Overpass safe cap: 50km
         $timeout = self::OVERPASS_QUERY_TIMEOUT;
 
         $query = <<<OVERPASS
         [out:json][timeout:{$timeout}];
         (
-            node["name"~"{$escapedName}",i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            node["name"~"{$escapedName}",i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            node["name"~"{$escapedName}",i]["office"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            way["name"~"{$escapedName}",i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            way["name"~"{$escapedName}",i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
-            way["name"~"{$escapedName}",i]["office"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["office"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["craft"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["healthcare"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            node["name"~{$escapedName},i]["tourism"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["office"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["craft"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["healthcare"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            way["name"~{$escapedName},i]["tourism"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["amenity"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["shop"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["office"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["craft"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["healthcare"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
+            relation["name"~{$escapedName},i]["tourism"](around:{$radius},{$criteria->latitude},{$criteria->longitude});
         );
         out center body 200;
         OVERPASS;
@@ -284,6 +250,7 @@ class OpenStreetMapSource implements ProspectingSource
             ?? $tags['industrial']
             ?? $tags['man_made']
             ?? null;
+        $category = OpenStreetMapCategories::labelForTags($tags) ?? $category;
 
         return new NormalisedBusiness(
             title: $tags['name'],
@@ -301,6 +268,15 @@ class OpenStreetMapSource implements ProspectingSource
             rawData: $element,
             phoneNumbers: $phoneNumbers,
             emailAddresses: $emailAddresses,
+        );
+    }
+
+    private function escapeOverpassLiteral(string $value): string
+    {
+        return str_replace(
+            ['\\', '"'],
+            ['\\\\', '\\"'],
+            $value,
         );
     }
 }

@@ -298,6 +298,40 @@ it('uses industrial tags for manufacturing searches', function (): void {
     ));
 });
 
+it('uses complete OSM preset tags for specialised categories', function (): void {
+    config()->set('services.osm.endpoints', [
+        'https://overpass-primary.test/api/interpreter',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://overpass-primary.test/*' => Http::response([
+            'elements' => [[
+                'type' => 'node',
+                'id' => 123,
+                'lat' => 51.5,
+                'lon' => -0.1,
+                'tags' => [
+                    'name' => 'Casa Italia',
+                    'amenity' => 'restaurant',
+                    'cuisine' => 'italian',
+                ],
+            ]],
+        ]),
+    ]);
+
+    $result = (new OpenStreetMapSource)->search(
+        new ProspectingSearchCriteria('Italian Restaurant', 51.5, -0.1, 5),
+    );
+
+    Http::assertSent(fn (Request $request): bool => str_contains(
+        (string) $request['data'],
+        '["amenity"="restaurant"]["cuisine"="italian"]',
+    ));
+
+    expect($result->businesses[0]->category)->toBe('Italian Restaurant');
+});
+
 it('reports OSM as unused when every Overpass endpoint fails', function (): void {
     config()->set('services.osm.endpoints', [
         'https://overpass-primary.test/api/interpreter',
