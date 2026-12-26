@@ -47,7 +47,11 @@ class ViewLead extends ViewRecord
                             'completed_at' => null,
                         ],
                     );
-                    RunProspectAnalysisJob::dispatch($record, auth()->id());
+                    RunProspectAnalysisJob::dispatch(
+                        $record,
+                        auth()->id(),
+                        filament()->getTenant()?->getKey(),
+                    );
                     Notification::make()
                         ->title(__('leads.analysis_queued'))
                         ->success()

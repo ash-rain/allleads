@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Ai\Agents\ProspectScoringAgent;
 use App\Models\AiSetting;
+use App\Models\Business;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadProspectAnalysis;
@@ -29,6 +30,7 @@ class RunProspectAnalysisJob implements ShouldQueue
     public function __construct(
         public readonly Lead $lead,
         public readonly int $userId,
+        public readonly ?int $businessId = null,
     ) {}
 
     public function handle(): void
@@ -44,11 +46,14 @@ class RunProspectAnalysisJob implements ShouldQueue
             ]
         );
 
-        $setting = $this->lead->business?->aiSettingOrCreate() ?? AiSetting::singleton();
+        $business = $this->businessId
+            ? Business::findOrFail($this->businessId)
+            : $this->lead->business;
+        $setting = $business?->aiSettingOrCreate() ?? AiSetting::singleton();
 
         $result = AiProviderContext::using(
             $setting,
-            fn () => (new ProspectScoringAgent($this->lead, $this->lead->business))->prompt(
+            fn () => (new ProspectScoringAgent($this->lead, $business))->prompt(
                 $this->buildUserPrompt(),
                 provider: $setting->provider,
                 model: $setting->model,

@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadProspectAnalysis;
+use App\Models\User;
 use App\Notifications\ProspectAnalysisFailedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -49,6 +50,41 @@ it('RunProspectAnalysisJob creates a completed analysis', function (): void {
         ->and($analysis->result['company_fit'])->toBe('Great fit for web services.');
 
     expect(LeadActivity::where('lead_id', $lead->id)->where('event', 'prospect_analysis_completed')->exists())->toBeTrue();
+});
+
+it('uses the dispatching tenant AI settings when the lead has no business', function (): void {
+    config()->set('ai.providers.openrouter.key');
+
+    $business = Business::factory()->create();
+    $lead = Lead::withoutEvents(
+        fn () => Lead::factory()->create(['business_id' => null])
+    );
+    $user = User::factory()->create();
+    $setting = $business->aiSettingOrCreate();
+    $setting->update([
+        'provider' => 'openrouter',
+        'model' => 'tenant-model',
+        'openrouter_api_key' => 'tenant-key',
+    ]);
+
+    ProspectScoringAgent::fake([[
+        'prospect_score' => 80,
+        'company_fit' => 'Strong fit.',
+        'contact_intel' => 'Decision maker identified.',
+        'opportunity' => 'Automation opportunity.',
+        'competitive_intel' => 'No specialist solution.',
+        'outreach_strategy' => 'Lead with a tailored question.',
+    ]]);
+
+    RunProspectAnalysisJob::dispatchSync($lead, $user->id, $business->id);
+
+    ProspectScoringAgent::assertPrompted(
+        fn ($prompt): bool => $prompt->model === 'tenant-model'
+            && $prompt->provider->providerCredentials()['key'] === 'tenant-key'
+    );
+
+    expect(LeadProspectAnalysis::where('lead_id', $lead->id)->value('status'))
+        ->toBe(LeadProspectAnalysis::STATUS_COMPLETED);
 });
 
 it('RunProspectAnalysisJob marks analysis as failed and notifies on error', function (): void {

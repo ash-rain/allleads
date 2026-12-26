@@ -36,7 +36,8 @@ class ProspectAnalysis extends Component
 
         RunProspectAnalysisJob::dispatch(
             Lead::findOrFail($this->leadId),
-            auth()->id()
+            auth()->id(),
+            filament()->getTenant()?->getKey()
         );
 
         $this->analysisStatus = LeadProspectAnalysis::STATUS_PENDING;

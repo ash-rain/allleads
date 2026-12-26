@@ -156,6 +156,7 @@ class LeadResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
+
                 Tables\Columns\TextColumn::make('conversations_count')
                     ->label(__('leads.field_conversations'))
                     ->icon('heroicon-m-chat-bubble-left-ellipsis')
@@ -196,141 +197,6 @@ class LeadResource extends Resource
                         default => 'gray',
                     })
                     ->sortable(),
-                Tables\Columns\TextColumn::make('review_rating')
-                    ->label(__('leads.field_review_rating'))
-                    ->badge()
-                    ->color(fn ($state) => match (true) {
-                        $state >= 4.5 => 'success',
-                        $state >= 3.5 => 'warning',
-                        $state >= 2.5 => 'gray',
-                        default => 'danger',
-                    })
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('prospect_score')
-                    ->label(__('leads.field_prospect_score'))
-                    ->icon('heroicon-o-cpu-chip')
-                    ->badge()
-                    ->getStateUsing(function (Lead $record): string {
-                        $score = $record->prospectAnalysis?->result['prospect_score'] ?? null;
-
-                        return $score !== null ? (string) $score : "\u{00A0}";
-                    })
-                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
-                    ->color(function (Lead $record): string {
-                        $score = $record->prospectAnalysis?->result['prospect_score'] ?? null;
-
-                        return match (true) {
-                            $score === null => 'gray',
-                            $score >= 70 => 'success',
-                            $score >= 40 => 'warning',
-                            default => 'danger',
-                        };
-                    })
-                    ->url(fn (Lead $record) => IntelligenceDashboard::getUrl(['lead' => $record->id]))
-                    ->sortable(query: function (Builder $query, string $direction): Builder {
-                        return $query->orderBy(
-                            DB::table('lead_prospect_analyses')
-                                ->selectRaw(self::jsonScoreExpression('prospect_score'))
-                                ->whereColumn('lead_id', 'leads.id')
-                                ->limit(1),
-                            $direction
-                        );
-                    }),
-
-                Tables\Columns\TextColumn::make('website_score')
-                    ->label(__('leads.field_website_score'))
-                    ->icon(fn (Lead $record): string => ! empty($record->website) ? 'heroicon-o-globe-alt' : 'heroicon-o-x-circle')
-                    ->iconColor(fn (Lead $record): string => ! empty($record->website) ? 'success' : 'danger')
-                    ->badge()
-                    ->getStateUsing(function (Lead $record): string {
-                        $score = $record->websiteAnalysis?->result['overall_score'] ?? null;
-
-                        return $score !== null ? (string) $score : "\u{00A0}";
-                    })
-                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
-                    ->color(function (Lead $record): string {
-                        $score = $record->websiteAnalysis?->result['overall_score'] ?? null;
-
-                        return match (true) {
-                            $score === null => 'gray',
-                            $score >= 70 => 'success',
-                            $score >= 40 => 'warning',
-                            default => 'danger',
-                        };
-                    })
-                    ->url(fn (Lead $record) => WebsiteAnalysisPage::getUrl(['lead' => $record->id]))
-                    ->sortable(query: function (Builder $query, string $direction): Builder {
-                        return $query->orderBy(
-                            DB::table('lead_website_analyses')
-                                ->selectRaw(self::jsonScoreExpression('overall_score'))
-                                ->whereColumn('lead_id', 'leads.id')
-                                ->limit(1),
-                            $direction
-                        );
-                    }),
-
-                Tables\Columns\TextColumn::make('trend_score')
-                    ->label(__('leads.field_trend_score'))
-                    ->icon('heroicon-o-arrow-trending-up')
-                    ->badge()
-                    ->getStateUsing(function (Lead $record): string {
-                        $score = $record->trendAnalysis?->result['relevance_score'] ?? null;
-
-                        return $score !== null ? (string) $score : "\u{00A0}";
-                    })
-                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
-                    ->color(function (Lead $record): string {
-                        $score = $record->trendAnalysis?->result['relevance_score'] ?? null;
-
-                        return match (true) {
-                            $score === null => 'gray',
-                            $score >= 70 => 'success',
-                            $score >= 40 => 'warning',
-                            default => 'danger',
-                        };
-                    })
-                    ->url(fn (Lead $record) => TrendAnalysisPage::getUrl(['lead' => $record->id]))
-                    ->sortable(query: function (Builder $query, string $direction): Builder {
-                        return $query->orderBy(
-                            DB::table('lead_trend_analyses')
-                                ->selectRaw(self::jsonScoreExpression('relevance_score'))
-                                ->whereColumn('lead_id', 'leads.id')
-                                ->limit(1),
-                            $direction
-                        );
-                    }),
-
-                Tables\Columns\TextColumn::make('geo_score')
-                    ->label(__('leads.field_geo_score'))
-                    ->icon('heroicon-o-signal')
-                    ->badge()
-                    ->getStateUsing(function (Lead $record): string {
-                        $score = $record->geoAnalysis?->result['geo_score'] ?? null;
-
-                        return $score !== null ? (string) $score : "\u{00A0}";
-                    })
-                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
-                    ->color(function (Lead $record): string {
-                        $score = $record->geoAnalysis?->result['geo_score'] ?? null;
-
-                        return match (true) {
-                            $score === null => 'gray',
-                            $score >= 70 => 'success',
-                            $score >= 40 => 'warning',
-                            default => 'danger',
-                        };
-                    })
-                    ->url(fn (Lead $record) => GeoAnalysisPage::getUrl(['lead' => $record->id]))
-                    ->sortable(query: function (Builder $query, string $direction): Builder {
-                        return $query->orderBy(
-                            DB::table('lead_geo_analyses')
-                                ->selectRaw(self::jsonScoreExpression('geo_score'))
-                                ->whereColumn('lead_id', 'leads.id')
-                                ->limit(1),
-                            $direction
-                        );
-                    }),
 
                 Tables\Columns\TextColumn::make('avg_intelligence_score')
                     ->label(__('leads.field_intelligence_score'))
@@ -421,6 +287,100 @@ class LeadResource extends Resource
                         ");
                     })
                     ->toggleable(),
+
+                Tables\Columns\TextColumn::make('prospect_score')
+                    ->label(__('leads.field_prospect_score'))
+                    ->icon('heroicon-o-cpu-chip')
+                    ->badge()
+                    ->getStateUsing(function (Lead $record): string {
+                        $score = $record->prospectAnalysis?->result['prospect_score'] ?? null;
+
+                        return $score !== null ? (string) $score : "\u{00A0}";
+                    })
+                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
+                    ->color(function (Lead $record): string {
+                        $score = $record->prospectAnalysis?->result['prospect_score'] ?? null;
+
+                        return match (true) {
+                            $score === null => 'gray',
+                            $score >= 70 => 'success',
+                            $score >= 40 => 'warning',
+                            default => 'danger',
+                        };
+                    })
+                    ->url(fn (Lead $record) => IntelligenceDashboard::getUrl(['lead' => $record->id]))
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        return $query->orderBy(
+                            DB::table('lead_prospect_analyses')
+                                ->selectRaw(self::jsonScoreExpression('prospect_score'))
+                                ->whereColumn('lead_id', 'leads.id')
+                                ->limit(1),
+                            $direction
+                        );
+                    }),
+
+                Tables\Columns\TextColumn::make('website_score')
+                    ->label(__('leads.field_website_score'))
+                    ->icon(fn (Lead $record): string => ! empty($record->website) ? 'heroicon-o-globe-alt' : 'heroicon-o-x-circle')
+                    ->iconColor(fn (Lead $record): string => ! empty($record->website) ? 'success' : 'danger')
+                    ->badge()
+                    ->getStateUsing(function (Lead $record): string {
+                        $score = $record->websiteAnalysis?->result['overall_score'] ?? null;
+
+                        return $score !== null ? (string) $score : "\u{00A0}";
+                    })
+                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
+                    ->color(function (Lead $record): string {
+                        $score = $record->websiteAnalysis?->result['overall_score'] ?? null;
+
+                        return match (true) {
+                            $score === null => 'gray',
+                            $score >= 70 => 'success',
+                            $score >= 40 => 'warning',
+                            default => 'danger',
+                        };
+                    })
+                    ->url(fn (Lead $record) => WebsiteAnalysisPage::getUrl(['lead' => $record->id]))
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        return $query->orderBy(
+                            DB::table('lead_website_analyses')
+                                ->selectRaw(self::jsonScoreExpression('overall_score'))
+                                ->whereColumn('lead_id', 'leads.id')
+                                ->limit(1),
+                            $direction
+                        );
+                    }),
+
+                Tables\Columns\TextColumn::make('geo_score')
+                    ->label(__('leads.field_geo_score'))
+                    ->icon('heroicon-o-signal')
+                    ->badge()
+                    ->getStateUsing(function (Lead $record): string {
+                        $score = $record->geoAnalysis?->result['geo_score'] ?? null;
+
+                        return $score !== null ? (string) $score : "\u{00A0}";
+                    })
+                    ->formatStateUsing(fn (string $state): string => is_numeric($state) ? $state : '')
+                    ->color(function (Lead $record): string {
+                        $score = $record->geoAnalysis?->result['geo_score'] ?? null;
+
+                        return match (true) {
+                            $score === null => 'gray',
+                            $score >= 70 => 'success',
+                            $score >= 40 => 'warning',
+                            default => 'danger',
+                        };
+                    })
+                    ->url(fn (Lead $record) => GeoAnalysisPage::getUrl(['lead' => $record->id]))
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        return $query->orderBy(
+                            DB::table('lead_geo_analyses')
+                                ->selectRaw(self::jsonScoreExpression('geo_score'))
+                                ->whereColumn('lead_id', 'leads.id')
+                                ->limit(1),
+                            $direction
+                        );
+                    }),
 
                 Tables\Columns\TextColumn::make('assignee.name')
                     ->label(__('leads.field_assignee'))
@@ -671,7 +631,11 @@ class LeadResource extends Resource
                                     continue;
                                 }
 
-                                RunProspectAnalysisJob::dispatch($lead, auth()->id());
+                                RunProspectAnalysisJob::dispatch(
+                                    $lead,
+                                    auth()->id(),
+                                    filament()->getTenant()?->getKey(),
+                                );
                                 $dispatched++;
                             }
 

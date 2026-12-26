@@ -93,7 +93,11 @@ class ProspectAnalysisPage extends Page
                         ],
                     );
 
-                    RunProspectAnalysisJob::dispatch($this->lead, auth()->id());
+                    RunProspectAnalysisJob::dispatch(
+                        $this->lead,
+                        auth()->id(),
+                        filament()->getTenant()?->getKey(),
+                    );
 
                     Notification::make()
                         ->title(__('leads.analysis_queued'))
