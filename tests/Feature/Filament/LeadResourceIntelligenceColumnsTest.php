@@ -152,7 +152,7 @@ it('sorts by website score descending', function (): void {
         ->assertSeeText('25');
 });
 
-it('sorts by average intelligence score descending', function (): void {
+it('sorts by average intelligence score descending by default', function (): void {
     $admin = actingAsAdmin();
     $business = Business::factory()->create();
     $business->users()->attach($admin, ['role' => 'owner']);
@@ -179,7 +179,6 @@ it('sorts by average intelligence score descending', function (): void {
     ]);
 
     Livewire::test(ListLeads::class, ['tenant' => $business])
-        ->sortTable('avg_intelligence_score', 'desc')
         ->assertCanSeeTableRecords([$leadHigh, $leadLow], inOrder: true);
 });
 

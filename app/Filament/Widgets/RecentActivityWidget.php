@@ -2,10 +2,13 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\LeadResource\Pages\ViewLead;
 use App\Models\LeadActivity;
+use Filament\Facades\Filament;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Database\Eloquent\Builder;
 
 class RecentActivityWidget extends BaseWidget
 {
@@ -18,7 +21,14 @@ class RecentActivityWidget extends BaseWidget
         return $table
             ->heading(__('common.recent_activity'))
             ->query(
-                LeadActivity::with(['lead', 'actor'])
+                LeadActivity::with(['lead.business', 'actor'])
+                    ->whereHas(
+                        'lead',
+                        fn (Builder $query) => $query->where(
+                            'business_id',
+                            Filament::getTenant()?->getKey(),
+                        ),
+                    )
                     ->latest()
                     ->limit(20)
             )
@@ -31,8 +41,11 @@ class RecentActivityWidget extends BaseWidget
                 Tables\Columns\TextColumn::make('lead.title')
                     ->label(__('common.lead'))
                     ->searchable()
-                    ->url(fn ($record) => $record->lead_id
-                        ? '/app/leads/'.$record->lead_id
+                    ->url(fn (LeadActivity $record) => $record->lead
+                        ? ViewLead::getUrl(
+                            ['record' => $record->lead_id],
+                            tenant: $record->lead->business,
+                        )
                         : null),
 
                 Tables\Columns\TextColumn::make('event')

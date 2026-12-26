@@ -400,7 +400,7 @@ class LeadResource extends Resource
                     ->sortable()
                     ->toggleable(),
             ])
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort('avg_intelligence_score', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->withCount(['messages', 'drafts']))
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
